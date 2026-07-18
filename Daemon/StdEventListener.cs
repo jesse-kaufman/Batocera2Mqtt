@@ -20,7 +20,11 @@ public sealed class StdinEventListener(
       if (string.IsNullOrWhiteSpace(line))
         continue;
 
-      var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+      var parts = line.Split(
+        '|',
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+      );
+
       await dispatcher.DispatchAsync(parts[0], parts[1..], ct);
     }
   }
