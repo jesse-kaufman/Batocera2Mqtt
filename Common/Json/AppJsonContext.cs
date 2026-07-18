@@ -5,7 +5,7 @@ using Batocera2Mqtt.Features.CurrentGame.Models;
 namespace Batocera2Mqtt.Common.Json;
 
 [JsonSourceGenerationOptions(
-  PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower, // HA discovery keys: state_topic, unique_id
+  PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
   DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
 )]
 [JsonSerializable(typeof(SensorDiscovery))]
