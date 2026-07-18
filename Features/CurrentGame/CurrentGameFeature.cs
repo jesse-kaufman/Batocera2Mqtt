@@ -22,7 +22,7 @@ public sealed class CurrentGameFeature(MqttConnection mqtt) : ISensorFeature
 
   public Task AnnounceAsync(CancellationToken ct) =>
     mqtt.PublishJsonAsync(
-      "homeassistant/sensor/batocera/current_game/config",
+      "test/sensor/batocera/current_game/config",
       new SensorDiscovery(
         Name: "Current Game",
         UniqueId: "batocera_current_game",
