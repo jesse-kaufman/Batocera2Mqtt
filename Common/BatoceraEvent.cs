@@ -1,0 +1,28 @@
+namespace Batocera2Mqtt.Common;
+
+public enum BatoceraEvent
+{
+  // Current game
+  GameSystemSelected,
+  GameSelected,
+  GameStart,
+  GameEnd,
+
+  // Controllers
+  ControllerConnected,
+  ControllerDisconnected,
+
+  // System state
+  Sleep,
+  Wake,
+  Shutdown,
+  Reboot,
+  Quit,
+
+  // Screensaver
+  ScreensaverStart,
+  ScreensaverStop,
+
+  // Achievements
+  Achievements,
+}
