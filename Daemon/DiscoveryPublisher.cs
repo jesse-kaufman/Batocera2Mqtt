@@ -7,13 +7,20 @@ public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration confi
 {
   private readonly string _prefix = config["DiscoveryPrefix"] ?? "homeassistant";
 
-  public Task AnnounceSensorAsync(string objectId, SensorDiscovery sensor, CancellationToken ct) =>
+  /// <summary>
+  /// Publishes a sensor discovery announcement for Home Assistant to ingest.
+  /// </summary>
+  /// <param name="sensorId">Unique ID for sensor topic.</param>
+  /// <param name="sensor">Sensor discovery object.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task AnnounceSensorAsync(string sensorId, SensorDiscovery sensor, CancellationToken ct) =>
     mqtt.PublishJsonAsync(
-      $"{_prefix}/sensor/batocera/{objectId}/config",
+      $"{_prefix}/sensor/batocera/{sensorId}/config",
       sensor with
       {
+        StateTopic = "batocera/state",
         Device = DeviceInfo.Default,
-        UniqueId = $"batocera_{objectId}",
+        UniqueId = $"batocera_{sensorId}",
       },
       AppJsonContext.Default.SensorDiscovery,
       retain: true,

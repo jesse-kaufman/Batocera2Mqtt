@@ -2,7 +2,7 @@ namespace Batocera2Mqtt.Common.Models;
 
 public sealed record SensorDiscovery(
   string Name,
-  string StateTopic,
+  string? StateTopic,
   string? UniqueId = null,
   DeviceInfo? Device = null,
   string? Icon = null,

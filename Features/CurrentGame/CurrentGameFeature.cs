@@ -23,18 +23,30 @@ public sealed class CurrentGameFeature(
     };
 
   /// <inheritdoc />
-  public Task AnnounceAsync(CancellationToken ct) =>
+  public Task AnnounceAsync(CancellationToken ct)
+  {
     discovery.AnnounceSensorAsync(
-      "state",
+      "current_game",
       new SensorDiscovery(
-        Name: "Batocera",
-        StateTopic: "batocera/state",
-        ValueTemplate: "{{ value_json.state }}",
-        JsonAttributesTopic: "batocera/state",
-        JsonAttributesTemplate: "{{ value_json.attributes | tojson }}"
+        Name: "Current Game",
+        StateTopic: null,
+        ValueTemplate: "{{ value_json.attributes.current_game | default('none') }}"
       ),
       ct
     );
+
+    discovery.AnnounceSensorAsync(
+      "game_system",
+      new SensorDiscovery(
+        Name: "Game System",
+        StateTopic: null,
+        Icon: "mdi:gamepad-variant",
+        ValueTemplate: "{{ value_json.attributes.system_name | default('none') }}"
+      ),
+      ct
+    );
+    return Task.CompletedTask;
+  }
 
   //
   // Main sensor discovery moves to DeviceFeature; CurrentGame will announce

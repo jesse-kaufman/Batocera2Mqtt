@@ -13,7 +13,7 @@ public sealed class DeviceFeature(DiscoveryPublisher discovery) : ISensorFeature
       "state",
       new SensorDiscovery(
         Name: "Batocera",
-        StateTopic: "batocera/state",
+        StateTopic: null,
         ValueTemplate: "{{ value_json.state }}",
         JsonAttributesTopic: "batocera/state",
         JsonAttributesTemplate: "{{ value_json.attributes | tojson }}"
