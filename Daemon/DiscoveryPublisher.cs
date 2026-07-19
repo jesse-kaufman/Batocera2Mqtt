@@ -7,6 +7,7 @@ public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration confi
 {
   private readonly string _prefix = config["DiscoveryPrefix"] ?? "homeassistant";
   private readonly string _deviceId = config["DeviceId"] ?? "batocera";
+  private readonly string _deviceName = config["DeviceName"] ?? "Batocera";
   private const string StateTopic = "batocera/state";
 
   /// <summary>
@@ -21,7 +22,7 @@ public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration confi
       sensor with
       {
         StateTopic = StateTopic,
-        Device = DeviceInfo.Default,
+        Device = new DeviceInfo(_deviceId, _deviceName),
         UniqueId = $"batocera_{sensorId}",
       },
       AppJsonContext.Default.SensorDiscovery,
