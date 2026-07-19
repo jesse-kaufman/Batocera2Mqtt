@@ -1,4 +1,4 @@
-using Batocera2Mqtt.Common;
+using Batocera2Mqtt.Common.Events;
 
 namespace Batocera2Mqtt.Features;
 
