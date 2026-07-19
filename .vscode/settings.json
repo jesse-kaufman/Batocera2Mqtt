@@ -1,0 +1,31 @@
+{
+  "markdown.extension.list.indentationSize": "inherit",
+  "[csharp]": {
+    "editor.defaultFormatter": "csharpier.csharpier-vscode"
+  },
+  "[xml]": {
+    "editor.defaultFormatter": "csharpier.csharpier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "diffEditor.ignoreTrimWhitespace": false,
+  "editor.rulers": [
+    80,
+    {
+      "column": 100,
+      "color": "#FFBF0020"
+    },
+    {
+      "column": 120,
+      "color": "#ff000025"
+    }
+  ],
+  "files.associations": {
+    "*.css": "tailwindcss",
+    "appsettings*.json": "jsonc"
+  },
+  // Spellchecking
+  "cSpell.diagnosticLevel": "Information",
+  "dotnet.formatting.organizeImportsOnFormat": true,
+}
