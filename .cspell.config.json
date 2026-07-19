@@ -3,6 +3,7 @@
   "language": "en",
   "ignorePaths": [
     ".gitignore",
-    ".editorconfig"
+    ".editorconfig",
+    "game-systems.json"
   ],
 }
