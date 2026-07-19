@@ -1,5 +1,6 @@
 using Batocera2Mqtt.Common.Events;
 using Batocera2Mqtt.Features.Device;
+using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
@@ -49,7 +50,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     return deviceState.UpdateAsync(
-      "idle",
+      DeviceStatus.Idle,
       a =>
         a with
         {
@@ -76,7 +77,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     return deviceState.UpdateAsync(
-      "idle",
+      DeviceStatus.Idle,
       a =>
         a with
         {
@@ -106,7 +107,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await deviceState.UpdateAsync(
-      "playing",
+      DeviceStatus.Playing,
       a =>
         a with
         {
@@ -128,7 +129,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct) =>
     deviceState.UpdateAsync(
-      "idle",
+      DeviceStatus.Idle,
       a => a with { RomPath = null, RomFilename = null, CurrentGame = null },
       ct
     );

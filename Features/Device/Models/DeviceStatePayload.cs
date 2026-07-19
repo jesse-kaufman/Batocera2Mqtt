@@ -1,3 +1,3 @@
 namespace Batocera2Mqtt.Features.Device.Models;
 
-public sealed record DeviceStatePayload(string State, DeviceAttributes Attributes);
+public sealed record DeviceStatePayload(DeviceStatus State, DeviceAttributes Attributes);
