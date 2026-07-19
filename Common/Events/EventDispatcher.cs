@@ -12,8 +12,7 @@ public sealed class EventDispatcher(
     ["game-start"] = BatoceraEvent.GameStart,
     ["game-end"] = BatoceraEvent.GameEnd,
     ["game-selected"] = BatoceraEvent.GameSelected,
-    ["system-selected"] = BatoceraEvent.GameSystemSelected,
-    // add as features need them
+    ["game-system-selected"] = BatoceraEvent.GameSystemSelected,
   };
 
   public async Task DispatchAsync(string rawName, string[] args, CancellationToken ct)
