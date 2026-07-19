@@ -7,6 +7,9 @@ public sealed partial class EventDispatcher(
   ILogger<EventDispatcher> logger
 )
 {
+  /// <summary>
+  /// Maps Batocera event strings to the corresponding BatoceraEvent values.
+  /// </summary>
   private static readonly Dictionary<string, BatoceraEvent> NameMap = new()
   {
     ["game-start"] = BatoceraEvent.GameStart,
@@ -15,6 +18,13 @@ public sealed partial class EventDispatcher(
     ["game-system-selected"] = BatoceraEvent.GameSystemSelected,
   };
 
+  /// <summary>
+  /// Handles incoming events from Batocera and dispatches the associated feature's
+  /// event handler using the mapping above.
+  /// </summary>
+  /// <param name="rawName">Raw string value of name.</param>
+  /// <param name="data">Additional data sent by Batocera.</param>
+  /// <param name="ct">Cancellation token.</param>
   public async Task DispatchAsync(string rawName, string[] data, CancellationToken ct)
   {
     if (!NameMap.TryGetValue(rawName, out var eventType))
