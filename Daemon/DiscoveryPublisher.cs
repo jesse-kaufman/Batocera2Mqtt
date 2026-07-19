@@ -6,6 +6,8 @@ namespace Batocera2Mqtt.Daemon;
 public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration config)
 {
   private readonly string _prefix = config["DiscoveryPrefix"] ?? "homeassistant";
+  private readonly string _deviceId = config["DeviceId"] ?? "batocera";
+  private const string StateTopic = "batocera/state";
 
   /// <summary>
   /// Publishes a sensor discovery announcement for Home Assistant to ingest.
@@ -15,10 +17,10 @@ public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration confi
   /// <param name="ct">Cancellation token.</param>
   public Task AnnounceSensorAsync(string sensorId, SensorDiscovery sensor, CancellationToken ct) =>
     mqtt.PublishJsonAsync(
-      $"{_prefix}/sensor/batocera/{sensorId}/config",
+      $"{_prefix}/sensor/{_deviceId}/{sensorId}/config",
       sensor with
       {
-        StateTopic = "batocera/state",
+        StateTopic = StateTopic,
         Device = DeviceInfo.Default,
         UniqueId = $"batocera_{sensorId}",
       },

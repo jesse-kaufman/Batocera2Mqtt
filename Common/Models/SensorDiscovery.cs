@@ -1,15 +1,16 @@
 namespace Batocera2Mqtt.Common.Models;
 
-public sealed record SensorDiscovery(
-  string Name,
-  string? StateTopic,
-  string? UniqueId = null,
-  DeviceInfo? Device = null,
-  string? Icon = null,
-  string? DeviceClass = null,
-  string? UnitOfMeasurement = null,
-  string? AvailabilityTopic = null,
-  string? ValueTemplate = null,
-  string? JsonAttributesTopic = null,
-  string? JsonAttributesTemplate = null
-);
+public sealed record class SensorDiscovery
+{
+  public required string Name { get; init; }
+  public string? StateTopic { get; init; } = "batocera/state";
+  public string? UniqueId { get; init; }
+  public DeviceInfo? Device { get; init; }
+  public string? Icon { get; init; }
+  public string? DeviceClass { get; init; }
+  public string? UnitOfMeasurement { get; init; }
+  public string? AvailabilityTopic { get; init; }
+  public string? ValueTemplate { get; init; }
+  public string? JsonAttributesTopic { get; init; }
+  public string? JsonAttributesTemplate { get; init; }
+}

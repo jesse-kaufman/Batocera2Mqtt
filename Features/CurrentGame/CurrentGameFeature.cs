@@ -27,22 +27,24 @@ public sealed class CurrentGameFeature(
   {
     discovery.AnnounceSensorAsync(
       "current_game",
-      new SensorDiscovery(
-        Name: "Current Game",
-        StateTopic: null,
-        ValueTemplate: "{{ value_json.attributes.current_game | default('none') }}"
-      ),
+      new SensorDiscovery
+      {
+        Name = "Current Game",
+        StateTopic = null,
+        ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
+      },
       ct
     );
 
     discovery.AnnounceSensorAsync(
       "game_system",
-      new SensorDiscovery(
-        Name: "Game System",
-        StateTopic: null,
-        Icon: "mdi:gamepad-variant",
-        ValueTemplate: "{{ value_json.attributes.system_name | default('none') }}"
-      ),
+      new SensorDiscovery
+      {
+        Name = "Game System",
+        StateTopic = null,
+        Icon = "mdi:gamepad-variant",
+        ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
+      },
       ct
     );
     return Task.CompletedTask;

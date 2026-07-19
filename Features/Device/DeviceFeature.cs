@@ -11,13 +11,13 @@ public sealed class DeviceFeature(DiscoveryPublisher discovery) : ISensorFeature
   public Task AnnounceAsync(CancellationToken ct) =>
     discovery.AnnounceSensorAsync(
       "state",
-      new SensorDiscovery(
-        Name: "Batocera",
-        StateTopic: null,
-        ValueTemplate: "{{ value_json.state }}",
-        JsonAttributesTopic: "batocera/state",
-        JsonAttributesTemplate: "{{ value_json.attributes | tojson }}"
-      ),
+      new SensorDiscovery()
+      {
+        Name = "Batocera",
+        ValueTemplate = "{{ value_json.state }}",
+        JsonAttributesTopic = "batocera/state",
+        JsonAttributesTemplate = "{{ value_json.attributes | tojson }}",
+      },
       ct
     );
 
