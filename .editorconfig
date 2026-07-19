@@ -135,6 +135,7 @@ dotnet_diagnostic.rcs1261.severity = warning
 dotnet_diagnostic.rcs9001.severity = warning
 dotnet_diagnostic.rcs9003.severity = warning
 dotnet_diagnostic.rcs9005.severity = warning
+dotnet_diagnostic.CA1822.severity = warning
 
 #### .NET Code Quality Rules ####
 dotnet_diagnostic.CA1001.severity = warning
