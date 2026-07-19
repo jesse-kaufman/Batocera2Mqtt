@@ -13,7 +13,7 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
   {
     var options = new MqttClientOptionsBuilder()
       .WithTcpServer(config["Mqtt:Host"], int.Parse(config["Mqtt:Port"] ?? "1883"))
-      .WithCredentials(config["Mqtt:User"], config["Mqtt:Password"])
+      .WithCredentials(config["Mqtt:Username"], config["Mqtt:Password"])
       .WithClientId(config["Mqtt:ClientId"] ?? "batocera2mqtt")
       .Build();
     await _client.ConnectAsync(options, ct);
