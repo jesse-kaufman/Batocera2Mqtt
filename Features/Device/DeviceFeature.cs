@@ -4,24 +4,20 @@ using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features.Device;
 
-public sealed class DeviceFeature(MqttConnection mqtt) : ISensorFeature
+public sealed class DeviceFeature(DiscoveryPublisher discovery) : ISensorFeature
 {
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
 
   public Task AnnounceAsync(CancellationToken ct) =>
-    mqtt.PublishJsonAsync(
-      "test/sensor/batocera/state/config",
+    discovery.AnnounceSensorAsync(
+      "state",
       new SensorDiscovery(
         Name: "Batocera",
-        UniqueId: "batocera_state",
         StateTopic: "batocera/state",
-        Device: DeviceInfo.Default,
         ValueTemplate: "{{ value_json.state }}",
         JsonAttributesTopic: "batocera/state",
         JsonAttributesTemplate: "{{ value_json.attributes | tojson }}"
       ),
-      AppJsonContext.Default.SensorDiscovery,
-      retain: true,
       ct
     );
 

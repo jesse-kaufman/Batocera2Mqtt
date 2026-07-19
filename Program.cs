@@ -14,4 +14,5 @@ builder.Services.AddHostedService<StdinEventListener>();
 builder.Services.AddSingleton<GameSystemCatalog>();
 builder.Services.AddSingleton<DeviceState>();
 builder.Services.AddSingleton<ISensorFeature, DeviceFeature>();
+builder.Services.AddSingleton<DiscoveryPublisher>();
 builder.Build().Run();

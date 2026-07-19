@@ -6,8 +6,11 @@ using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalog systems)
-  : ISensorFeature
+public sealed class CurrentGameFeature(
+  DeviceState deviceState,
+  GameSystemCatalog systems,
+  DiscoveryPublisher discovery
+) : ISensorFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -20,7 +23,18 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
     };
 
   /// <inheritdoc />
-  public Task AnnounceAsync(CancellationToken ct) => Task.CompletedTask;
+  public Task AnnounceAsync(CancellationToken ct) =>
+    discovery.AnnounceSensorAsync(
+      "state",
+      new SensorDiscovery(
+        Name: "Batocera",
+        StateTopic: "batocera/state",
+        ValueTemplate: "{{ value_json.state }}",
+        JsonAttributesTopic: "batocera/state",
+        JsonAttributesTemplate: "{{ value_json.attributes | tojson }}"
+      ),
+      ct
+    );
 
   //
   // Main sensor discovery moves to DeviceFeature; CurrentGame will announce
