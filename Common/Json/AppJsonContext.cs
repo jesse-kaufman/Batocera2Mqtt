@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Features.CurrentGame.Models;
+using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Common.Json;
 
@@ -11,7 +12,8 @@ namespace Batocera2Mqtt.Common.Json;
 )]
 [JsonSerializable(typeof(SensorDiscovery))]
 [JsonSerializable(typeof(DeviceInfo))]
-[JsonSerializable(typeof(GameAttributes))]
+[JsonSerializable(typeof(DeviceAttributes))]
+[JsonSerializable(typeof(DeviceStatePayload))]
 [JsonSerializable(
   typeof(Dictionary<string, GameSystemInfo>),
   TypeInfoPropertyName = "GameSystemsFile"
@@ -19,5 +21,4 @@ namespace Batocera2Mqtt.Common.Json;
 public sealed partial class AppJsonContext : JsonSerializerContext
 {
   public JsonTypeInfo DictionaryStringGameSystemInfo { get; internal set; }
-  
 }

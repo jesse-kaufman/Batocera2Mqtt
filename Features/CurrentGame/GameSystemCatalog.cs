@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Batocera2Mqtt.Common.Json;
+using Batocera2Mqtt.Features.CurrentGame.Models;
 
-namespace Batocera2Mqtt.Features.CurrentGame.Models;
+namespace Batocera2Mqtt.Features.CurrentGame;
 
 public sealed class GameSystemCatalog(IConfiguration config, ILogger<GameSystemCatalog> logger)
 {
