@@ -10,11 +10,11 @@ public sealed class GameSystemCatalog(IConfiguration config, ILogger<GameSystemC
   public (string Name, string Icon) Lookup(string systemId) =>
     _systems.TryGetValue(systemId, out var s)
       ? (s.Name, s.Icon)
-      : (systemId, "mdi:gamepad-variant");
+      : (systemId.ToUpper(), "mdi:gamepad-variant");
 
   private static Dictionary<string, GameSystemInfo> Load(IConfiguration config, ILogger logger)
   {
-    var path = config["SystemsFile"];
+    var path = config["GameSystemsFile"];
     if (path is null || !File.Exists(path))
     {
       logger.LogWarning("Systems file not found at {Path}; using defaults", path);

@@ -6,7 +6,8 @@ using Batocera2Mqtt.Features.CurrentGame.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class CurrentGameFeature(MqttConnection mqtt) : ISensorFeature
+public sealed class CurrentGameFeature(MqttConnection mqtt, GameSystemCatalog systems)
+  : ISensorFeature
 {
   private const string StateTopic = "batocera/current_game/state";
   private const string AttrsTopic = "batocera/current_game/attributes";
@@ -34,17 +35,14 @@ public sealed class CurrentGameFeature(MqttConnection mqtt) : ISensorFeature
       ct
     );
 
-  private static string GameNameFrom(string[] args) =>
-    args.Length > 1
-      ? Path.GetFileNameWithoutExtension(string.Join(' ', args[1..])) // rejoin space-split path
-      : "unknown";
-
   private async Task PublishGameStartAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
     var romFilename = args[1];
     var gameName = args[2];
     var systemId = romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
+
+    var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await mqtt.PublishAsync(StateTopic, "playing", ct);
     await mqtt.PublishJsonAsync(
@@ -54,8 +52,8 @@ public sealed class CurrentGameFeature(MqttConnection mqtt) : ISensorFeature
         RomFilename: romFilename,
         CurrentGame: gameName,
         SystemId: systemId,
-        SystemName: systemId, // placeholder — systems file lookup comes later
-        SystemIcon: "mdi:gamepad-variant", // placeholder default
+        SystemName: systemName,
+        SystemIcon: systemIcon ?? "mdi:gamepad-variant",
         Screensaver: false
       ),
       AppJsonContext.Default.GameAttributes,

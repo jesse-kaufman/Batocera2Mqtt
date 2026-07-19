@@ -51,6 +51,10 @@
     "name": "Wii U",
     "icon": "mdi:nintendo-wii-u"
   },
+  "snes": {
+    "name": "SNES",
+    "icon": "mdi:gamepad-variant"
+  },
   "saturn": {
     "name": "Sega Saturn",
     "icon": "phu:sega-saturn"
