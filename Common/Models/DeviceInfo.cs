@@ -1,19 +1,10 @@
 namespace Batocera2Mqtt.Common.Models;
 
-public sealed record DeviceInfo(
-  string[] Identifiers,
-  string Name,
-  string? Manufacturer = null,
-  string? Model = null,
-  string? SwVersion = null
-)
+public sealed record DeviceInfo(string[] Identifiers, string Name)
 {
-  public static DeviceInfo Default { get; } =
-    new(
-      Identifiers: ["batocera"],
-      Name: "Batocera",
-      Manufacturer: "batocera2mqtt",
-      Model: "Batocera",
-      SwVersion: "0.1.0"
-    );
+  public static string Manufacturer => "batocera2mqtt";
+  public static string Model => "Batocera";
+  public static string SwVersion => "0.1.0";
+
+  public static DeviceInfo Default { get; } = new(["batocera"], "Batocera");
 }
