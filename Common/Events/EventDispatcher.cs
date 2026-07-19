@@ -15,15 +15,15 @@ public sealed partial class EventDispatcher(
     ["game-system-selected"] = BatoceraEvent.GameSystemSelected,
   };
 
-  public async Task DispatchAsync(string rawName, string[] args, CancellationToken ct)
+  public async Task DispatchAsync(string rawName, string[] data, CancellationToken ct)
   {
-    if (!NameMap.TryGetValue(rawName, out var type))
+    if (!NameMap.TryGetValue(rawName, out var eventType))
     {
       LogUnhandledEvent(rawName);
       return;
     }
-    foreach (var f in features.Where(f => f.Handles.Contains(type)))
-      await f.HandleEventAsync(type, args, ct);
+    foreach (var f in features.Where(f => f.Handles.Contains(eventType)))
+      await f.HandleEventAsync(eventType, data, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Unhandled event: {EventName}")]

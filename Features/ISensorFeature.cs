@@ -19,7 +19,7 @@ public interface ISensorFeature
   /// Handles incoming event for feature.
   /// </summary>
   /// <param name="type">Event type.</param>
-  /// <param name="args">Event data.</param>
+  /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct);
+  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct);
 }
