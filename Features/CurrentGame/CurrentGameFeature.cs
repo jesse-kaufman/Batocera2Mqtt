@@ -35,6 +35,14 @@ public sealed class CurrentGameFeature(MqttConnection mqtt, GameSystemCatalog sy
       ct
     );
 
+  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
+    type switch
+    {
+      BatoceraEvent.GameStart => PublishGameStartAsync(args, ct),
+      BatoceraEvent.GameEnd => mqtt.PublishAsync(StateTopic, "idle", ct),
+      _ => Task.CompletedTask,
+    };
+
   private async Task PublishGameStartAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
@@ -61,12 +69,4 @@ public sealed class CurrentGameFeature(MqttConnection mqtt, GameSystemCatalog sy
       ct
     );
   }
-
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
-    type switch
-    {
-      BatoceraEvent.GameStart => PublishGameStartAsync(args, ct),
-      BatoceraEvent.GameEnd => mqtt.PublishAsync(StateTopic, "idle", ct),
-      _ => Task.CompletedTask,
-    };
 }
