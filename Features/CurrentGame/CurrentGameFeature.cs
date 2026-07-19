@@ -35,7 +35,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
       _ => Task.CompletedTask,
     };
 
-  private string GetSystemId(string romPath) =>
+  private static string GetSystemId(string romPath) =>
     romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
 
   /// <summary>
