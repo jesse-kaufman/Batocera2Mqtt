@@ -4,7 +4,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Features.CurrentGame.Models;
 using Batocera2Mqtt.Features.Device.Models;
 
-namespace Batocera2Mqtt.Common.Json;
+namespace Batocera2Mqtt.Common;
 
 [JsonSourceGenerationOptions(
   PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,

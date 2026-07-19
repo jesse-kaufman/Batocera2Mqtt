@@ -1,4 +1,4 @@
-using Batocera2Mqtt.Common.Json;
+using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Features.Device.Models;
 

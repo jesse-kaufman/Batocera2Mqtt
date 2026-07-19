@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Batocera2Mqtt.Common.Json;
+using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Features.CurrentGame.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
