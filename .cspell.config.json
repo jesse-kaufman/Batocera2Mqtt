@@ -4,6 +4,7 @@
   "ignorePaths": [
     ".gitignore",
     ".editorconfig",
-    "game-systems.json"
+    "game-systems.json",
+    "SAMPLE"
   ],
 }
