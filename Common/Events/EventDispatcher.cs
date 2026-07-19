@@ -2,7 +2,7 @@ using Batocera2Mqtt.Features;
 
 namespace Batocera2Mqtt.Common.Events;
 
-public sealed class EventDispatcher(
+public sealed partial class EventDispatcher(
   IEnumerable<ISensorFeature> features,
   ILogger<EventDispatcher> logger
 )
@@ -19,10 +19,13 @@ public sealed class EventDispatcher(
   {
     if (!NameMap.TryGetValue(rawName, out var type))
     {
-      logger.LogDebug("Unhandled event: {Event}", rawName);
+      LogUnhandledEvent(rawName);
       return;
     }
     foreach (var f in features.Where(f => f.Handles.Contains(type)))
       await f.HandleEventAsync(type, args, ct);
   }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "Unhandled event: {EventName}")]
+  private partial void LogUnhandledEvent(string eventName);
 }
