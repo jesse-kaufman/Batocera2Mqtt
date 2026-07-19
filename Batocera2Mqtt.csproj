@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -10,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content
+      Update="Features/CurrentGame/game-systems.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
     <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
   </ItemGroup>

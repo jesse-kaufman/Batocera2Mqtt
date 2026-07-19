@@ -1,0 +1,82 @@
+{
+  "psx": {
+    "name": "PlayStation",
+    "icon": "phu:playstation"
+  },
+  "ps2": {
+    "name": "PlayStation 2",
+    "icon": "phu:playstation"
+  },
+  "ps3": {
+    "name": "PlayStation 3",
+    "icon": "phu:playstation-3"
+  },
+  "ps4": {
+    "name": "PlayStation 4",
+    "icon": "phu:playstation-4"
+  },
+  "xbox": {
+    "name": "XBox",
+    "icon": "phu:xbox"
+  },
+  "xbox360": {
+    "name": "XBox 360",
+    "icon": "phu:xbox"
+  },
+  "gba": {
+    "name": "GameBoy Advance",
+    "icon": "mdi:nintendo-game-boy"
+  },
+  "gbc": {
+    "name": "GameBoy Color",
+    "icon": "mdi:nintendo-game-boy"
+  },
+  "mastersystem": {
+    "name": "Sega Master System",
+    "icon": "phu:sega"
+  },
+  "megadrive": {
+    "name": "Sega Genesis",
+    "icon": "phu:sega"
+  },
+  "sega32x": {
+    "name": "Sega 32x",
+    "icon": "phu:sega"
+  },
+  "wii": {
+    "name": "Wii",
+    "icon": "mdi:nintendo-wii-u"
+  },
+  "wiiu": {
+    "name": "Wii U",
+    "icon": "mdi:nintendo-wii-u"
+  },
+  "saturn": {
+    "name": "Sega Saturn",
+    "icon": "phu:sega-saturn"
+  },
+  "dreamcast": {
+    "name": "Sega Dreamcast",
+    "icon": "phu:dreamcast"
+  },
+  "gamecube": {
+    "name": "GameCube",
+    "icon": "phu:gamecube"
+  },
+  "collections": {
+    "name": "Collections",
+    "icon": "mdi:set-top-box"
+  },
+  "favorites": {
+    "name": "Favorites",
+    "icon": "mdi:set-top-box"
+  },
+  "recent": {
+    "name": "Recent",
+    "icon": "mdi:set-top-box"
+  },
+  "unknown": {
+    "name": "Unknown",
+    "icon": "mdi:set-top-box"
+  }
+}
