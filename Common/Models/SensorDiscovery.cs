@@ -8,5 +8,8 @@ public sealed record SensorDiscovery(
   string? Icon = null,
   string? DeviceClass = null,
   string? UnitOfMeasurement = null,
-  string? AvailabilityTopic = null
+  string? AvailabilityTopic = null,
+  string? ValueTemplate = null,
+  string? JsonAttributesTopic = null,
+  string? JsonAttributesTemplate = null
 );
