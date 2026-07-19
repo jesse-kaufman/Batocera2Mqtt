@@ -1,5 +1,4 @@
 using Batocera2Mqtt.Common.Events;
-using Batocera2Mqtt.Features.CurrentGame.Models;
 using Batocera2Mqtt.Features.Device;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
@@ -31,8 +30,67 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
     {
       BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
       BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
+      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args, ct),
+      BatoceraEvent.GameSystemSelected => HandleGameSystemSelectedAsync(args, ct),
       _ => Task.CompletedTask,
     };
+
+  private string GetSystemId(string romPath) =>
+    romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
+
+  /// <summary>
+  /// Handles <c>system-selected</c> event. Leaves device state as-is and updates attributes.
+  /// </summary>
+  /// <param name="args">Event data.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleGameSystemSelectedAsync(string[] args, CancellationToken ct)
+  {
+    var systemId = args[0];
+    var (systemName, systemIcon) = systems.Lookup(systemId);
+
+    return deviceState.UpdateAsync(
+      "idle",
+      a =>
+        a with
+        {
+          SystemId = systemId,
+          SystemName = systemName,
+          SystemIcon = systemIcon,
+          Screensaver = false,
+        },
+      ct
+    );
+  }
+
+  /// <summary>
+  /// Handles <c>game-selected</c> event. Leaves device state as-is and updates attributes.
+  /// </summary>
+  /// <param name="args">Event data.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
+  {
+    var romPath = args[0];
+    var romFilename = args[1];
+    var gameTitle = args[2];
+    var systemId = GetSystemId(romPath);
+    var (systemName, systemIcon) = systems.Lookup(systemId);
+
+    return deviceState.UpdateAsync(
+      "idle",
+      a =>
+        a with
+        {
+          RomPath = romPath,
+          RomFilename = romFilename,
+          CurrentGame = gameTitle,
+          SystemId = systemId,
+          SystemName = systemName,
+          SystemIcon = systemIcon,
+          Screensaver = false,
+        },
+      ct
+    );
+  }
 
   /// <summary>
   /// Handles <c>game-start</c> event. Sets device state to "playing" and updates device attributes.
@@ -43,8 +101,8 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
   {
     var romPath = args[0];
     var romFilename = args[1];
-    var gameName = args[2];
-    var systemId = romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
+    var gameTitle = args[2];
+    var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await deviceState.UpdateAsync(
@@ -54,7 +112,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, GameSystemCatalo
         {
           RomPath = romPath,
           RomFilename = romFilename,
-          CurrentGame = gameName,
+          CurrentGame = gameTitle,
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
