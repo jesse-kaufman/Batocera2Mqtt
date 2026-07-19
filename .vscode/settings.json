@@ -27,5 +27,15 @@
   },
   // Spellchecking
   "cSpell.diagnosticLevel": "Information",
+  "cSpell.ignorePaths": [
+    ".gitignore",
+    ".editorconfig",
+    "game-systems.json",
+    ".vscode/*",
+    "SAMPLE"
+  ],
+  "cSpell.words": [
+    "tojson"
+  ],
   "dotnet.formatting.organizeImportsOnFormat": true,
 }
