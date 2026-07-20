@@ -9,6 +9,12 @@ public sealed class DeviceState(MqttConnection mqtt, DeviceIdentity deviceIdenti
   private DeviceAttributes _attrs = new();
   private DeviceStatus _state = DeviceStatus.Idle;
 
+  /// <summary>
+  /// Updates main device sensor.
+  /// </summary>
+  /// <param name="newState">New device status.</param>
+  /// <param name="mutate">Function for mutating attributes.</param>
+  /// <param name="ct">Cancellation token.</param>
   public Task UpdateAsync(
     DeviceStatus? newState,
     Func<DeviceAttributes, DeviceAttributes> mutate,
