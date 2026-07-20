@@ -7,8 +7,15 @@ namespace Batocera2Mqtt.Daemon;
 public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection> logger)
   : IAsyncDisposable
 {
+  /// <summary>
+  /// MQTT client.
+  /// </summary>
   private readonly IMqttClient _client = new MqttClientFactory().CreateMqttClient();
 
+  /// <summary>
+  /// Opens connection to MQTT server.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
   public async Task ConnectAsync(CancellationToken ct)
   {
     var options = new MqttClientOptionsBuilder()
@@ -20,6 +27,13 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
     logger.LogInformation("MQTT connected to {Host}", config["Mqtt:Host"]);
   }
 
+  /// <summary>
+  /// Publishes a string payload to the given topic.
+  /// </summary>
+  /// <param name="topic">Topic on which to publish.</param>
+  /// <param name="payload">Payload to publish.</param>
+  /// <param name="ct">Cancellation token/</param>
+  /// <param name="retain">True to retain message, otherwise fault (default: true).</param>
   public Task PublishAsync(
     string topic,
     string payload,
@@ -27,6 +41,14 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
     bool retain = false
   ) => _client.PublishStringAsync(topic, payload, retain: retain, cancellationToken: ct);
 
+  /// <summary>
+  /// Publishes a JSON payload to the given topic.
+  /// </summary>
+  /// <param name="topic">Topic on which to publish.</param>
+  /// <param name="payload">Payload to publish.</param>
+  /// <param name="typeInfo">Type info for payload.</param>
+  /// <param name="retain">True to retain message, otherwise fault (default: true).</param>
+  /// <param name="ct">Cancellation token/</param>
   public Task PublishJsonAsync<T>(
     string topic,
     T payload,
@@ -35,6 +57,9 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
     CancellationToken ct
   ) => PublishAsync(topic, JsonSerializer.Serialize(payload, typeInfo), ct, retain);
 
+  /// <summary>
+  /// Disposes connection to MQTT server.
+  /// </summary>
   public ValueTask DisposeAsync()
   {
     _client.Dispose();
