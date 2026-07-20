@@ -30,6 +30,7 @@ public sealed class CurrentGameFeature(
       new SensorDiscovery
       {
         Name = "Current Game",
+        Icon = "mdi:controller",
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
       },
       ct
