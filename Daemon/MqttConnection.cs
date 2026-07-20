@@ -1,10 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Batocera2Mqtt.Daemon.Options;
 using MQTTnet;
 
 namespace Batocera2Mqtt.Daemon;
 
-public sealed partial class MqttConnection(IConfiguration config, ILogger<MqttConnection> logger)
+public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
   : IAsyncDisposable
 {
   /// <summary>
@@ -19,12 +20,12 @@ public sealed partial class MqttConnection(IConfiguration config, ILogger<MqttCo
   public async Task ConnectAsync(CancellationToken ct)
   {
     var options = new MqttClientOptionsBuilder()
-      .WithTcpServer(config["Mqtt:Host"], int.Parse(config["Mqtt:Port"] ?? "1883"))
-      .WithCredentials(config["Mqtt:Username"], config["Mqtt:Password"])
-      .WithClientId(config["Mqtt:ClientId"] ?? "batocera2mqtt")
+      .WithTcpServer(config.Host, config.Port)
+      .WithCredentials(config.Username, config.Password)
+      .WithClientId(config.ClientId)
       .Build();
     await _client.ConnectAsync(options, ct);
-    LogConnected(config["Mqtt:Host"]);
+    LogConnected(config.Host);
   }
 
   /// <summary>
@@ -63,7 +64,7 @@ public sealed partial class MqttConnection(IConfiguration config, ILogger<MqttCo
   public ValueTask DisposeAsync()
   {
     _client.Dispose();
-    LogDisconnected(config["Mqtt:Host"]);
+    LogDisconnected(config.Host);
     return ValueTask.CompletedTask;
   }
 
