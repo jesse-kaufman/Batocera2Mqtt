@@ -9,17 +9,39 @@ using Batocera2Mqtt.Features.Device;
 using Microsoft.Extensions.Options;
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddSingleton<MqttConnection>();
-builder.Services.AddSingleton<EventDispatcher>();
-builder.Services.AddSingleton<ISensorFeature, CurrentGameFeature>();
-builder.Services.AddHostedService<MqttWorker>();
-builder.Services.AddHostedService<StdinEventListener>();
-builder.Services.AddSingleton<SystemCatalog>();
-builder.Services.AddSingleton<DeviceState>();
-builder.Services.AddSingleton<ISensorFeature, DeviceFeature>();
-builder.Services.AddSingleton<DiscoveryPublisher>();
-builder.Services.AddSingleton<DeviceIdentity>();
+var services = builder.Services;
 
+// Add services
+services.AddHostedService<MqttWorker>().AddHostedService<StdinEventListener>();
+
+// Add MQTT connection and abstraction
+services
+  .AddSingleton<MqttConnection>()
+  .AddSingleton<EventDispatcher>()
+  .AddSingleton<DiscoveryPublisher>();
+
+// Add device feature
+services.AddSingleton<DeviceIdentity>().AddSingleton<DeviceState>();
+
+// Add current game feature
+services
+  .AddSingleton<SystemCatalog>()
+  .AddSingleton<ISensorFeature, DeviceFeature>()
+  .AddSingleton<ISensorFeature, CurrentGameFeature>();
+
+// Setup AppSettings validators
+
+AddValidatedOptions<AppOptions, AppOptionsValidator>(
+  services.AddOptions<AppOptions>().BindConfiguration(AppOptions.SectionName)
+);
+AddValidatedOptions<DiscoveryOptions, DiscoveryOptionsValidator>(
+  services.AddOptions<DiscoveryOptions>().BindConfiguration(DiscoveryOptions.SectionName)
+);
+AddValidatedOptions<MqttOptions, MqttOptionsValidator>(
+  services.AddOptions<MqttOptions>().BindConfiguration(MqttOptions.SectionName)
+);
+
+// Sets up validators for AppSettings sections without relying on reflection for typing.
 void AddValidatedOptions<
   [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TOptions,
   [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TValidator
@@ -27,25 +49,9 @@ void AddValidatedOptions<
   where TOptions : class
   where TValidator : class, IValidateOptions<TOptions>
 {
-  builder.Services.AddSingleton<IValidateOptions<TOptions>, TValidator>();
+  services.AddSingleton<IValidateOptions<TOptions>, TValidator>();
   options.ValidateOnStart();
-  builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<TOptions>>().Value);
+  services.AddSingleton(sp => sp.GetRequiredService<IOptions<TOptions>>().Value);
 }
-
-AddValidatedOptions<AppOptions, AppOptionsValidator>(
-  builder.Services.AddOptions<AppOptions>().BindConfiguration(AppOptions.SectionName)
-);
-AddValidatedOptions<DiscoveryOptions, DiscoveryOptionsValidator>(
-  builder.Services.AddOptions<DiscoveryOptions>().BindConfiguration(DiscoveryOptions.SectionName)
-);
-AddValidatedOptions<MqttOptions, MqttOptionsValidator>(
-  builder.Services.AddOptions<MqttOptions>().BindConfiguration(MqttOptions.SectionName)
-);
-
-Console.WriteLine(
-  $"Mqtt:Password in config: {(builder.Configuration["Mqtt:Password"] is null ? "MISSING" : "present")}"
-);
-
-Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
 
 builder.Build().Run();
