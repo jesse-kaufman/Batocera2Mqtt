@@ -1,17 +1,17 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features.Device;
 
 namespace Batocera2Mqtt.Daemon;
 
 public sealed class DiscoveryPublisher(
   MqttConnection mqtt,
-  IConfiguration config,
-  DeviceIdentity deviceIdentity
+  DeviceIdentity deviceIdentity,
+  DiscoveryOptions options
 )
 {
-  private readonly string _deviceId = deviceIdentity.Id;
-  private readonly string _prefix = config["DiscoveryPrefix"] ?? "homeassistant";
+  private readonly string _prefix = options.Prefix;
 
   /// <summary>
   /// Publishes a sensor discovery announcement for Home Assistant to ingest.
@@ -21,12 +21,12 @@ public sealed class DiscoveryPublisher(
   /// <param name="ct">Cancellation token.</param>
   public Task AnnounceSensorAsync(string sensorId, SensorDiscovery sensor, CancellationToken ct) =>
     mqtt.PublishJsonAsync(
-      $"{_prefix}/sensor/{_deviceId}/{sensorId}/config",
+      $"{_prefix}/sensor/{deviceIdentity.Id}/{sensorId}/config",
       sensor with
       {
-        StateTopic = $"{_deviceId}/state",
+        StateTopic = deviceIdentity.StateTopic,
         Device = deviceIdentity.ToDeviceInfo(),
-        UniqueId = $"{_deviceId}_{sensorId}",
+        UniqueId = $"{deviceIdentity.Id}_{sensorId}",
       },
       AppJsonContext.Default.SensorDiscovery,
       retain: true,

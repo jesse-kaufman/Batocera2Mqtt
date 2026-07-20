@@ -1,20 +1,21 @@
 using System.Text.RegularExpressions;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Features.Device;
 
-public sealed partial class DeviceIdentity(IConfiguration config)
+public sealed partial class DeviceIdentity(DiscoveryOptions options)
 {
   /// <summary>
-  /// Device ID from config (default: "batocera") formatted to be safe
+  /// Device ID from options (default: "batocera") formatted to be safe
   /// for MQTT topic and Home Assistant ID.
   /// </summary>
-  public string Id { get; } = FormatDeviceId(config["DeviceId"] ?? "batocera");
+  public string Id { get; } = FormatDeviceId(options.DeviceId);
 
   /// <summary>
-  /// Home Assistant device name from config (default: "Batocera").
+  /// Home Assistant device name from options (default: "Batocera").
   /// </summary>
-  public string Name { get; } = config["DeviceName"] ?? "Batocera";
+  public string Name { get; } = options.DeviceName;
 
   /// <summary>
   /// State topic for all sensors in device.
