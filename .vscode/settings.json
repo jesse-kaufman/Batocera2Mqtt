@@ -32,12 +32,9 @@
     ".editorconfig",
     "game-systems.json",
     ".vscode/*",
-    "SAMPLE"
+    "SAMPLE",
+    "*.csproj"
   ],
-  "cSpell.words": [
-    "sszzz",
-    "tojson",
-    "xmldoc"
-  ],
-  "dotnet.formatting.organizeImportsOnFormat": true,
+  "cSpell.words": ["sszzz", "tojson", "xmldoc"],
+  "dotnet.formatting.organizeImportsOnFormat": true
 }
