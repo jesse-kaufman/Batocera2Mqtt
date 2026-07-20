@@ -15,7 +15,7 @@ public sealed partial class EventDispatcher(
     ["game-start"] = BatoceraEvent.GameStart,
     ["game-end"] = BatoceraEvent.GameEnd,
     ["game-selected"] = BatoceraEvent.GameSelected,
-    ["game-system-selected"] = BatoceraEvent.GameSystemSelected,
+    ["system-selected"] = BatoceraEvent.SystemSelected,
   };
 
   /// <summary>

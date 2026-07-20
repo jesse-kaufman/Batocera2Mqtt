@@ -11,7 +11,7 @@ builder.Services.AddSingleton<EventDispatcher>();
 builder.Services.AddSingleton<ISensorFeature, CurrentGameFeature>();
 builder.Services.AddHostedService<MqttWorker>();
 builder.Services.AddHostedService<StdinEventListener>();
-builder.Services.AddSingleton<GameSystemCatalog>();
+builder.Services.AddSingleton<SystemCatalog>();
 builder.Services.AddSingleton<DeviceState>();
 builder.Services.AddSingleton<ISensorFeature, DeviceFeature>();
 builder.Services.AddSingleton<DiscoveryPublisher>();

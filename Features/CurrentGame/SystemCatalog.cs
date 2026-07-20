@@ -4,21 +4,21 @@ using Batocera2Mqtt.Features.CurrentGame.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class GameSystemCatalog(IConfiguration config, ILogger<GameSystemCatalog> logger)
+public sealed class SystemCatalog(IConfiguration config, ILogger<SystemCatalog> logger)
 {
-  private readonly Dictionary<string, GameSystemInfo> _systems = Load(config, logger);
+  private readonly Dictionary<string, SystemInfo> _systems = Load(config, logger);
 
   public (string Name, string Icon) Lookup(string systemId) =>
     _systems.TryGetValue(systemId, out var s)
       ? (s.Name, s.Icon)
       : (systemId.ToUpper(), "mdi:gamepad-variant");
 
-  private static Dictionary<string, GameSystemInfo> Load(IConfiguration config, ILogger logger)
+  private static Dictionary<string, SystemInfo> Load(IConfiguration config, ILogger logger)
   {
     var path = config["GameSystemsFile"];
     if (path is null || !File.Exists(path))
     {
-      logger.LogWarning("Systems file not found at {Path}; using defaults", path);
+      logger.LogWarning("Game systems file not found at {Path}; using defaults", path);
       return [];
     }
 

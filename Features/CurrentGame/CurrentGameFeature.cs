@@ -8,7 +8,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 
 public sealed class CurrentGameFeature(
   DeviceState deviceState,
-  GameSystemCatalog systems,
+  SystemCatalog systems,
   DiscoveryPublisher discovery
 ) : ISensorFeature
 {
@@ -19,7 +19,7 @@ public sealed class CurrentGameFeature(
       BatoceraEvent.GameStart,
       BatoceraEvent.GameEnd,
       BatoceraEvent.GameSelected,
-      BatoceraEvent.GameSystemSelected,
+      BatoceraEvent.SystemSelected,
     };
 
   /// <inheritdoc />
@@ -60,7 +60,7 @@ public sealed class CurrentGameFeature(
       BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
       BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
       BatoceraEvent.GameSelected => HandleGameSelectedAsync(args, ct),
-      BatoceraEvent.GameSystemSelected => HandleGameSystemSelectedAsync(args, ct),
+      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args, ct),
       _ => Task.CompletedTask,
     };
 
@@ -72,7 +72,7 @@ public sealed class CurrentGameFeature(
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleGameSystemSelectedAsync(string[] args, CancellationToken ct)
+  private Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
   {
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
