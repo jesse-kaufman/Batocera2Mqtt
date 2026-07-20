@@ -7,7 +7,7 @@
     "editor.defaultFormatter": "csharpier.csharpier-vscode"
   },
   "[jsonc]": {
-    "editor.defaultFormatter": "vscode.json-language-features"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "diffEditor.ignoreTrimWhitespace": false,
   "editor.rulers": [
