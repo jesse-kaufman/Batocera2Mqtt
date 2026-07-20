@@ -4,7 +4,7 @@ using MQTTnet;
 
 namespace Batocera2Mqtt.Daemon;
 
-public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection> logger)
+public sealed partial class MqttConnection(IConfiguration config, ILogger<MqttConnection> logger)
   : IAsyncDisposable
 {
   /// <summary>
@@ -24,7 +24,7 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
       .WithClientId(config["Mqtt:ClientId"] ?? "batocera2mqtt")
       .Build();
     await _client.ConnectAsync(options, ct);
-    logger.LogInformation("MQTT connected to {Host}", config["Mqtt:Host"]);
+    LogConnected(config["Mqtt:Host"]);
   }
 
   /// <summary>
@@ -63,6 +63,13 @@ public sealed class MqttConnection(IConfiguration config, ILogger<MqttConnection
   public ValueTask DisposeAsync()
   {
     _client.Dispose();
+    LogDisconnected(config["Mqtt:Host"]);
     return ValueTask.CompletedTask;
   }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Host}")]
+  private partial void LogConnected(string host);
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT disconnected from {Host}")]
+  private partial void LogDisconnected(string host);
 }
