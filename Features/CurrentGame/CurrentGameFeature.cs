@@ -79,14 +79,7 @@ public sealed class CurrentGameFeature(
 
     return deviceState.UpdateAsync(
       DeviceStatus.Idle,
-      a =>
-        a with
-        {
-          SystemId = systemId,
-          SystemName = systemName,
-          SystemIcon = systemIcon,
-          Screensaver = false,
-        },
+      a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
       ct
     );
   }
@@ -115,7 +108,6 @@ public sealed class CurrentGameFeature(
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
-          Screensaver = false,
         },
       ct
     );
@@ -145,7 +137,6 @@ public sealed class CurrentGameFeature(
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
-          Screensaver = false,
         },
       ct
     );
