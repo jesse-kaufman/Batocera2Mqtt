@@ -30,7 +30,6 @@ public sealed class CurrentGameFeature(
       new SensorDiscovery
       {
         Name = "Current Game",
-        StateTopic = null,
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
       },
       ct
@@ -41,7 +40,6 @@ public sealed class CurrentGameFeature(
       new SensorDiscovery
       {
         Name = "Game System",
-        StateTopic = null,
         Icon = "mdi:gamepad-variant",
         ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
       },

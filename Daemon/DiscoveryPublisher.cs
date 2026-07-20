@@ -1,14 +1,17 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Features.Device;
 
 namespace Batocera2Mqtt.Daemon;
 
-public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration config)
+public sealed class DiscoveryPublisher(
+  MqttConnection mqtt,
+  IConfiguration config,
+  DeviceIdentity deviceIdentity
+)
 {
+  private readonly string _deviceId = deviceIdentity.Id;
   private readonly string _prefix = config["DiscoveryPrefix"] ?? "homeassistant";
-  private readonly string _deviceId = config["DeviceId"] ?? "batocera";
-  private readonly string _deviceName = config["DeviceName"] ?? "Batocera";
-  private const string StateTopic = "batocera/state";
 
   /// <summary>
   /// Publishes a sensor discovery announcement for Home Assistant to ingest.
@@ -21,9 +24,9 @@ public sealed class DiscoveryPublisher(MqttConnection mqtt, IConfiguration confi
       $"{_prefix}/sensor/{_deviceId}/{sensorId}/config",
       sensor with
       {
-        StateTopic = StateTopic,
-        Device = new DeviceInfo(_deviceId, _deviceName),
-        UniqueId = $"batocera_{sensorId}",
+        StateTopic = $"{_deviceId}/state",
+        Device = deviceIdentity.ToDeviceInfo(),
+        UniqueId = $"{_deviceId}_{sensorId}",
       },
       AppJsonContext.Default.SensorDiscovery,
       retain: true,

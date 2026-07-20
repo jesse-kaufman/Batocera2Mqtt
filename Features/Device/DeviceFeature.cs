@@ -4,7 +4,8 @@ using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features.Device;
 
-public sealed class DeviceFeature(DiscoveryPublisher discovery) : ISensorFeature
+public sealed class DeviceFeature(DiscoveryPublisher discovery, DeviceIdentity deviceIdentity)
+  : ISensorFeature
 {
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
 
@@ -13,9 +14,9 @@ public sealed class DeviceFeature(DiscoveryPublisher discovery) : ISensorFeature
       "state",
       new SensorDiscovery()
       {
-        Name = "Batocera",
+        Name = deviceIdentity.Name,
         ValueTemplate = "{{ value_json.state }}",
-        JsonAttributesTopic = "batocera/state",
+        JsonAttributesTopic = deviceIdentity.StateTopic,
         JsonAttributesTemplate = "{{ value_json.attributes | tojson }}",
       },
       ct
