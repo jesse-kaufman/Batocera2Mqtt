@@ -6,6 +6,7 @@ namespace Batocera2Mqtt;
 public sealed class MqttWorker(
   MqttConnection mqtt,
   IEnumerable<ISensorFeature> features,
+  DiscoveryPublisher discovery,
   ILogger<MqttWorker> logger
 ) : BackgroundService
 {
@@ -13,7 +14,7 @@ public sealed class MqttWorker(
   {
     await mqtt.ConnectAsync(ct);
     foreach (var f in features)
-      await f.AnnounceAsync(ct);
+      await f.AnnounceAsync(discovery, ct);
     logger.LogInformation("Announced {Count} features", features.Count());
     await Task.Delay(Timeout.Infinite, ct);
   }

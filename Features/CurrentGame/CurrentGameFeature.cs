@@ -1,16 +1,12 @@
 using Batocera2Mqtt.Common.Events;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Features.Device;
 using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class CurrentGameFeature(
-  DeviceState deviceState,
-  SystemCatalog systems,
-  DiscoveryPublisher discovery
-) : ISensorFeature
+public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog systems)
+  : ISensorFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -22,37 +18,28 @@ public sealed class CurrentGameFeature(
       BatoceraEvent.SystemSelected,
     };
 
-  /// <inheritdoc />
-  public Task AnnounceAsync(CancellationToken ct)
-  {
-    discovery.AnnounceSensorAsync(
+  /// <inheritdoc/>
+  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  [
+    new SensorDefinition(
       "current_game",
       new SensorDiscovery
       {
         Name = "Current Game",
         Icon = "mdi:controller",
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
-      },
-      ct
-    );
-
-    discovery.AnnounceSensorAsync(
+      }
+    ),
+    new SensorDefinition(
       "game_system",
       new SensorDiscovery
       {
         Name = "Game System",
         Icon = "mdi:gamepad-variant",
         ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
-      },
-      ct
-    );
-    return Task.CompletedTask;
-  }
-
-  //
-  // Main sensor discovery moves to DeviceFeature; CurrentGame will announce
-  // per-attribute sensors (value_template ones) here later
-  //
+      }
+    ),
+  ];
 
   /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>

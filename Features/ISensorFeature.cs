@@ -1,4 +1,6 @@
 using Batocera2Mqtt.Common.Events;
+using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features;
 
@@ -10,10 +12,17 @@ public interface ISensorFeature
   public IReadOnlySet<BatoceraEvent> Handles { get; }
 
   /// <summary>
+  /// List of sensor definitions for discovery announcements.
+  /// </summary>
+  public IReadOnlyList<SensorDefinition> Sensors { get; }
+
+  /// <summary>
   /// Publishes Home Assistant discovery config payload to discovery topic for sensor.
   /// </summary>
+  /// <param name="discovery">Discovery publisher from daemon.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task AnnounceAsync(CancellationToken ct);
+  public Task AnnounceAsync(DiscoveryPublisher discovery, CancellationToken ct) =>
+    Task.WhenAll(Sensors.Select(s => discovery.AnnounceSensorAsync(s.Id, s.Discovery, ct)));
 
   /// <summary>
   /// Handles incoming event for feature.
