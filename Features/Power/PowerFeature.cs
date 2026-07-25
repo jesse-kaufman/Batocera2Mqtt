@@ -36,11 +36,11 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
 
   private readonly DeviceAttributes _defaultAttributes = new()
   {
-    Screensaver = false,
-    CurrentGame = "None",
     ConnectedControllers = [],
     ControllerCount = 0,
+    CurrentGame = "None",
     RomFilename = "",
+    Screensaver = false,
     SystemId = "None",
     SystemName = "None",
   };
