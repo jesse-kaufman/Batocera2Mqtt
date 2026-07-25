@@ -24,7 +24,7 @@ public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device de
       new DiscoverySensor
       {
         Name = "Last Achievement",
-        Icon = "mdi:controller",
+        Icon = "mdi:trophy",
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_achievement | default('none') }}",
       }

@@ -33,7 +33,7 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) :
       new DiscoveryButton
       {
         Name = "Shutdown",
-        Icon = "mdi:gamepad-variant",
+        Icon = "mdi:power",
         CommandTopic = deviceIdentity.CommandTopic,
         PayloadPress = "shutdown",
       }
@@ -43,7 +43,7 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) :
       new DiscoveryButton
       {
         Name = "Reboot",
-        Icon = "mdi:gamepad-variant",
+        Icon = "mdi:restart",
         CommandTopic = deviceIdentity.CommandTopic,
         PayloadPress = "reboot",
       }

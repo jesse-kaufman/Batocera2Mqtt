@@ -55,7 +55,7 @@ public sealed class CurrentGameFeature(
       new DiscoveryButton
       {
         Name = "Quit game",
-        Icon = "mdi:gamepad-variant",
+        Icon = "mdi:close",
         CommandTopic = deviceIdentity.CommandTopic,
         PayloadPress = "quit",
       }
