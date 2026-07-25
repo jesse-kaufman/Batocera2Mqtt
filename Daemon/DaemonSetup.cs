@@ -7,6 +7,11 @@ namespace Batocera2Mqtt.Daemon;
 
 public static class DaemonSetup
 {
+  /// <summary>
+  /// Sets up daemon with MQTT and validate app settings.
+  /// </summary>
+  /// <param name="services">Service collection.</param>
+  /// <returns>Service collection.</returns>
   public static IServiceCollection AddDaemon(this IServiceCollection services)
   {
     services
