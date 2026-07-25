@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Features.Device;
 using Batocera2Mqtt.Features.Device.Models;

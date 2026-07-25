@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Batocera2Mqtt.Features.Device.Models;
+namespace Batocera2Mqtt.Common.Models;
 
 /// <summary>
 /// Model of attributes for main device sensor.
