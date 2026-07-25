@@ -3,7 +3,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 
-namespace Batocera2Mqtt.Features.CurrentGame;
+namespace Batocera2Mqtt.Features;
 
 public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems) : IFeature
 {

@@ -2,7 +2,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 
-namespace Batocera2Mqtt.Features.Settings;
+namespace Batocera2Mqtt.Features;
 
 /// <summary>
 /// Handles <c>settings-changed</c> and <c>controls-changed</c> events.
