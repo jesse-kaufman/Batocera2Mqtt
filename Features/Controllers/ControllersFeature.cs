@@ -39,8 +39,8 @@ public sealed class ControllersFeature(DeviceState device) : IFeature
   // --- Event Handlers ---
 
   /// <summary>
-  /// Handles <c>screensaver-start</c> event. Sets device status to "screensaver"
-  /// and sets <c>screensaver_running</c> attribute.
+  /// Handles <c>controller-connected</c> event from Batocera.
+  /// Increments number of controllers in attributes and adds controller to list.
   /// </summary>
   /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -57,7 +57,8 @@ public sealed class ControllersFeature(DeviceState device) : IFeature
     );
 
   /// <summary>
-  /// Handles <c>screensaver-stop</c> event. Sets device state to "idle" and updates device attribute.
+  /// Handles <c>controller-disconnected</c> event from Batocera.
+  /// Decrements number of controllers in attributes and removes controller from list.
   /// </summary>
   /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
