@@ -1,5 +1,7 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.Screensaver;
 
@@ -9,10 +11,13 @@ public sealed class ScreensaverFeature(Device deviceState) : IFeature
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
     new HashSet<BatoceraEvent> { BatoceraEvent.ScreensaverStart, BatoceraEvent.ScreensaverStop };
 
+  /// <inheritdoc />
+  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
+
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "screensaver",
       new DiscoverySensor
       {

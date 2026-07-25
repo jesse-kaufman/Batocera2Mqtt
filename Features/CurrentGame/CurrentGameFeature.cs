@@ -1,5 +1,7 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
@@ -16,9 +18,9 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
     };
 
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "current_game",
       new DiscoverySensor
       {
@@ -27,7 +29,7 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
       }
     ),
-    new SensorDefinition(
+    Entity.Create(
       "game_system",
       new DiscoverySensor
       {

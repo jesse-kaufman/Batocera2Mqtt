@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization.Metadata;
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Options;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Discovery;
 
 /// <summary>
 /// Handles publishing discovery payloads for Home Assistant entities.

@@ -1,4 +1,6 @@
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.Settings;
 
@@ -15,9 +17,9 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
     new HashSet<BatoceraEvent> { BatoceraEvent.SettingsChanged, BatoceraEvent.ControlsChanged };
 
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "settings_changed",
       new DiscoverySensor
       {
@@ -26,7 +28,7 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
         ValueTemplate = "{{ value_json.attributes.last_settings_change | default('none') }}",
       }
     ),
-    new SensorDefinition(
+    Entity.Create(
       "controls_changed",
       new DiscoverySensor
       {

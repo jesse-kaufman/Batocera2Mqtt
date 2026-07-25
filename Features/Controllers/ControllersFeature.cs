@@ -1,5 +1,7 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.Controllers;
 
@@ -14,9 +16,9 @@ public sealed class ControllersFeature(Device device) : IFeature
     };
 
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "controller_count",
       new DiscoverySensor
       {
@@ -28,6 +30,9 @@ public sealed class ControllersFeature(Device device) : IFeature
       }
     ),
   ];
+
+  /// <inheritdoc />
+  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
 
   /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>

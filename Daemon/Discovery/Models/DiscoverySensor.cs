@@ -1,6 +1,4 @@
-using Batocera2Mqtt.Daemon;
-
-namespace Batocera2Mqtt.Common.Models;
+namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 /// <summary>
 /// Discovery payload for a Home Assistant sensor.

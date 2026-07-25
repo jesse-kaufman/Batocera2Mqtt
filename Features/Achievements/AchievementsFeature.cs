@@ -1,5 +1,7 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.Achievements;
 
@@ -10,9 +12,9 @@ public sealed class AchievementsFeature(Device device) : IFeature
     new HashSet<BatoceraEvent> { BatoceraEvent.Achievements };
 
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "achievement",
       new DiscoverySensor
       {
@@ -22,6 +24,9 @@ public sealed class AchievementsFeature(Device device) : IFeature
       }
     ),
   ];
+
+  /// <inheritdoc />
+  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
 
   /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>

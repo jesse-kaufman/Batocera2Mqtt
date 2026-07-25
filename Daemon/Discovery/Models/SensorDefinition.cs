@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Common.Models;
+namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 /// <summary>
 /// Sensor definition containing sensor ID and discovery configuration.

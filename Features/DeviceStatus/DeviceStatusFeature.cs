@@ -1,4 +1,6 @@
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features.DeviceStatus;
 
@@ -8,9 +10,12 @@ public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeatur
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
 
   /// <inheritdoc />
-  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
+
+  /// <inheritdoc />
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
-    new SensorDefinition(
+    Entity.Create(
       "state",
       new DiscoverySensor()
       {

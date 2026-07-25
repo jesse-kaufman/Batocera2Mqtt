@@ -1,4 +1,5 @@
 using Batocera2Mqtt.Daemon;
+using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Features;
 
 namespace Batocera2Mqtt;

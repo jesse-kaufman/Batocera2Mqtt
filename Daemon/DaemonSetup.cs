@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Options;
 using Microsoft.Extensions.Options;
 

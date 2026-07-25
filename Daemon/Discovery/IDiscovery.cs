@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Discovery;
 
 public interface IDiscovery
 {

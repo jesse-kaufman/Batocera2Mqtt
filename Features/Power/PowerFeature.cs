@@ -1,5 +1,6 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon.Discovery;
 
 namespace Batocera2Mqtt.Features.Power;
 
@@ -19,7 +20,7 @@ public sealed class PowerFeature(Device deviceState) : IFeature
     };
 
   /// <inheritdoc/>
-  public IReadOnlyList<SensorDefinition> Sensors { get; } = [];
+  public IReadOnlyList<IEntityDefinition> Entities { get; } = [];
 
   /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>

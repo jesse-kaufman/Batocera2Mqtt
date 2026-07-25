@@ -1,4 +1,6 @@
-namespace Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Common.Models;
+
+namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 public record class DiscoveryBase
 {
