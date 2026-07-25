@@ -19,7 +19,7 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   /// <summary>
   /// Base MQTT topic for device.
   /// </summary>
-  public string BaseTopic => $"batocera2mqtt-v2/{Id}";
+  public string BaseTopic => $"batocera2mqtt-v3/{Id}";
 
   /// <summary>
   /// State topic for all sensors in device.
