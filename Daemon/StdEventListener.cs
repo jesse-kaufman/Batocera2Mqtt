@@ -1,6 +1,3 @@
-// Daemon/StdinEventListener.cs
-using Batocera2Mqtt.Common.Events;
-
 namespace Batocera2Mqtt.Daemon;
 
 public sealed class StdinEventListener(

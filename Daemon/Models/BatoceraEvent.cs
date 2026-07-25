@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Common.Events;
+namespace Batocera2Mqtt.Daemon.Models;
 
 public enum BatoceraEvent
 {
