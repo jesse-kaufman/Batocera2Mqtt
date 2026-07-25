@@ -8,6 +8,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, ControllersFeature>()
       .AddSingleton<IFeature, CurrentGameFeature>()
       .AddSingleton<IFeature, DeviceStatusFeature>()
+      .AddSingleton<IFeature, PowerFeature>()
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>();
 }
