@@ -17,12 +17,14 @@ public sealed class ControllersFeature(DeviceState device) : IFeature
   public IReadOnlyList<SensorDefinition> Sensors { get; } =
   [
     new SensorDefinition(
-      "screensaver",
+      "controller_count",
       new SensorDiscovery
       {
-        Name = "Screensaver",
+        Name = "Controller Count",
         Icon = "mdi:controller",
-        ValueTemplate = "{{ value_json.attributes.screensaver | default('none') }}",
+        ValueTemplate = "{{ value_json.attributes.controller_count | default('none') }}",
+        JsonAttributesTemplate =
+          "{{ {'connected_controllers': value_json.attributes.connected_controllers} | tojson }}",
       }
     ),
   ];
