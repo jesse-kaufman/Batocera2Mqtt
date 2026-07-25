@@ -17,9 +17,19 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   public string Name { get; } = options.DeviceName;
 
   /// <summary>
+  /// Base MQTT topic for device.
+  /// </summary>
+  public string BaseTopic => $"batocera2mqtt-v2/{Id}";
+
+  /// <summary>
   /// State topic for all sensors in device.
   /// </summary>
-  public string StateTopic => $"{Id}/state";
+  public string StateTopic => $"{BaseTopic}/state";
+
+  /// <summary>
+  /// Command topic for all sensors in device.
+  /// </summary>
+  public string CommandTopic => $"{BaseTopic}/command";
 
   /// <summary>
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
