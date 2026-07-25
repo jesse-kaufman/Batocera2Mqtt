@@ -14,6 +14,7 @@ public enum BatoceraEvent
 
   // System state
   Sleep,
+  Suspend,
   Wake,
   Shutdown,
   Reboot,

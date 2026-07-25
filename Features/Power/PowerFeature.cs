@@ -8,7 +8,15 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
-    new HashSet<BatoceraEvent> { BatoceraEvent.Shutdown, BatoceraEvent.Reboot };
+    new HashSet<BatoceraEvent>
+    {
+      BatoceraEvent.Quit,
+      BatoceraEvent.Reboot,
+      BatoceraEvent.Shutdown,
+      BatoceraEvent.Sleep,
+      BatoceraEvent.Suspend,
+      BatoceraEvent.Wake,
+    };
 
   /// <inheritdoc/>
   public IReadOnlyList<SensorDefinition> Sensors { get; } = [];
@@ -17,8 +25,12 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.Shutdown => HandleShutdownAsync(args, ct),
+      BatoceraEvent.Quit => HandleShutdownAsync(args, ct),
       BatoceraEvent.Reboot => HandleRebootAsync(ct),
+      BatoceraEvent.Shutdown => HandleShutdownAsync(args, ct),
+      BatoceraEvent.Sleep => HandleSleepAsync(ct),
+      BatoceraEvent.Suspend => HandleSleepAsync(ct),
+      BatoceraEvent.Wake => HandleWakeAsync(ct),
       _ => Task.CompletedTask,
     };
 
@@ -36,8 +48,7 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   // --- Event Handlers ---
 
   /// <summary>
-  /// Handles <c>shutdown</c> event. Sets device status to "shutdown"
-  /// and sets additional attributes.
+  /// Handles <c>shutdown</c> event. Sets device status to "shutdown" and resets attributes.
   /// </summary>
   /// <param name="_">Ignored</param>
   /// <param name="ct">Cancellation token.</param>
@@ -45,9 +56,23 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     deviceState.UpdateAsync(DeviceStatus.Off, _ => _defaultAttributes, ct);
 
   /// <summary>
-  /// Handles <c>reboot</c> event. Sets device state to "rebooting" and updates device attribute.
+  /// Handles <c>sleep</c> event. Sets device status to "sleep" and resets attributes.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleSleepAsync(CancellationToken ct) =>
+    deviceState.UpdateAsync(DeviceStatus.Sleeping, _ => _defaultAttributes, ct);
+
+  /// <summary>
+  /// Handles <c>reboot</c> event. Sets device status to "reboot" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleRebootAsync(CancellationToken ct) =>
     deviceState.UpdateAsync(DeviceStatus.Rebooting, _ => _defaultAttributes, ct);
+
+  /// <summary>
+  /// Handles <c>wake</c> event. Sets device status to "idle".
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleWakeAsync(CancellationToken ct) =>
+    deviceState.UpdateAsync(DeviceStatus.Idle, a => a, ct);
 }

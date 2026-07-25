@@ -22,7 +22,11 @@ public sealed partial class EventDispatcher(
     ["controller-connected"] = BatoceraEvent.ControllerConnected,
     ["controller-disconnected"] = BatoceraEvent.ControllerDisconnected,
     ["shutdown"] = BatoceraEvent.Shutdown,
+    ["quit"] = BatoceraEvent.Quit,
+    ["sleep"] = BatoceraEvent.Sleep,
+    ["wake"] = BatoceraEvent.Wake,
     ["reboot"] = BatoceraEvent.Reboot,
+    ["suspend"] = BatoceraEvent.Suspend,
   };
 
   /// <summary>
