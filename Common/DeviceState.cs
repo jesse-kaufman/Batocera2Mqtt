@@ -6,8 +6,15 @@ namespace Batocera2Mqtt.Common;
 
 public sealed class DeviceState(MqttConnection mqtt, DeviceIdentity deviceIdentity)
 {
-  private DeviceAttributes _attrs = new();
-  private DeviceStatus _state = DeviceStatus.Idle;
+  /// <summary>
+  /// State of main sensor on Batocera device.
+  /// </summary>
+  public DeviceStatus State { get; private set; } = DeviceStatus.Idle;
+
+  /// <summary>
+  /// Attributes on main sensor of Batocera device.
+  /// </summary>
+  public DeviceAttributes Attributes { get; private set; } = new();
 
   /// <summary>
   /// Updates main device sensor.
@@ -22,13 +29,18 @@ public sealed class DeviceState(MqttConnection mqtt, DeviceIdentity deviceIdenti
   )
   {
     if (newState is not null)
-      _state = newState.Value;
-    _attrs = mutate(_attrs) with { Timestamp = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz") };
+      State = newState.Value;
+
+    Attributes = mutate(Attributes) with
+    {
+      Timestamp = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz"),
+    };
+
     return mqtt.PublishJsonAsync(
       deviceIdentity.StateTopic,
-      new DeviceStatePayload(_state, _attrs),
+      new DeviceStatePayload(State, Attributes),
       AppJsonContext.Default.DeviceStatePayload,
-      retain: true,
+      true,
       ct
     );
   }
