@@ -4,14 +4,14 @@ namespace Batocera2Mqtt.Daemon.Options;
 
 public sealed class DiscoveryOptions
 {
-  public const string SectionName = "Mqtt";
+  public const string SectionName = "Discovery";
 
   [Required(AllowEmptyStrings = false)]
-  public string Prefix { get; set; } = "homeassistant";
+  public string Prefix { get; set; } = "";
 
   [Required(AllowEmptyStrings = false)]
-  public string DeviceId { get; set; } = "batocera";
+  public string DeviceId { get; set; } = "";
 
   [Required(AllowEmptyStrings = false)]
-  public string DeviceName { get; set; } = "Batocera";
+  public string DeviceName { get; set; } = "";
 }

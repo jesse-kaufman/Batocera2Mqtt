@@ -10,16 +10,16 @@ public sealed class MqttOptions
   public const string SectionName = "Mqtt";
 
   [Required(AllowEmptyStrings = false)]
-  public string Host { get; set; } = "localhost";
+  public string Host { get; set; } = "";
 
   [Required]
-  public int Port { get; set; } = 1883;
+  public int Port { get; set; }
 
   [Required(AllowEmptyStrings = false)]
-  public string Username { get; set; } = "batocera-mqtt";
+  public string Username { get; set; } = "";
 
   [Required(AllowEmptyStrings = false)]
-  public string? ClientId { get; set; } = "batocera2mqtt";
+  public string? ClientId { get; set; } = "";
 
   [Required(AllowEmptyStrings = false)]
   public string? Password { get; set; }
