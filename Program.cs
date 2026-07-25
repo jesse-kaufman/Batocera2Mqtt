@@ -29,11 +29,11 @@ services.AddSingleton<DeviceIdentity>().AddSingleton<DeviceState>();
 // Add current game feature
 services
   .AddSingleton<SystemCatalog>()
-  .AddSingleton<IFeature, DeviceFeature>()
   .AddSingleton<IFeature, AchievementsFeature>()
-  .AddSingleton<IFeature, ScreensaverFeature>()
   .AddSingleton<IFeature, ControllersFeature>()
-  .AddSingleton<IFeature, CurrentGameFeature>();
+  .AddSingleton<IFeature, CurrentGameFeature>()
+  .AddSingleton<IFeature, DeviceFeature>()
+  .AddSingleton<IFeature, ScreensaverFeature>();
 
 // Setup AppSettings validators
 
