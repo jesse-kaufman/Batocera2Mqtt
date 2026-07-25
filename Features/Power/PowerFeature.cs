@@ -1,10 +1,9 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.Power;
 
-public sealed class PowerFeature(DeviceState deviceState) : IFeature
+public sealed class PowerFeature(Device deviceState) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -47,8 +46,8 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     SystemName = "None",
   };
 
-  private DeviceAttributes MaybeSetLastGameEnd(DeviceStatus state) =>
-    state == DeviceStatus.Playing
+  private DeviceAttributes MaybeSetLastGameEnd(DeviceState state) =>
+    state == DeviceState.Playing
       ? _defaultAttributes with
       {
         LastGameEnd = DateTime.UtcNow,
@@ -64,7 +63,7 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   /// <param name="_">Ignored</param>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleShutdownAsync(string[] _, CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Off, _ => MaybeSetLastGameEnd(deviceState.State), ct);
+    deviceState.UpdateAsync(DeviceState.Off, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
   /// Handles <c>suspend</c>/<c>sleep</c> events.
@@ -72,23 +71,19 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleSleepAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Sleeping, _ => MaybeSetLastGameEnd(deviceState.State), ct);
+    deviceState.UpdateAsync(DeviceState.Sleeping, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
   /// Handles <c>reboot</c> event. Sets device status to "reboot" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleRebootAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(
-      DeviceStatus.Rebooting,
-      _ => MaybeSetLastGameEnd(deviceState.State),
-      ct
-    );
+    deviceState.UpdateAsync(DeviceState.Rebooting, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
   /// Handles <c>resume</c>/<c>wake</c> events. Sets device status to "idle".
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleWakeAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Idle, a => a, ct);
+    deviceState.UpdateAsync(DeviceState.Idle, a => a, ct);
 }

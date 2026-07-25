@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Features.CurrentGame.Models;
-using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Common;
 

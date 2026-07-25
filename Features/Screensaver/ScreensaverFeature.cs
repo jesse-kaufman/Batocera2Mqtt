@@ -1,10 +1,9 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.Screensaver;
 
-public sealed class ScreensaverFeature(DeviceState deviceState) : IFeature
+public sealed class ScreensaverFeature(Device deviceState) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -42,12 +41,12 @@ public sealed class ScreensaverFeature(DeviceState deviceState) : IFeature
   /// <param name="_">Ignored</param>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleScreensaverStartAsync(string[] _, CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Screensaver, a => a with { Screensaver = true }, ct);
+    deviceState.UpdateAsync(DeviceState.Screensaver, a => a with { Screensaver = true }, ct);
 
   /// <summary>
   /// Handles <c>screensaver-stop</c> event. Sets device state to "idle" and updates device attribute.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleScreensaverStopAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Idle, a => a with { Screensaver = true }, ct);
+    deviceState.UpdateAsync(DeviceState.Idle, a => a with { Screensaver = true }, ct);
 }

@@ -1,4 +1,3 @@
-using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
 
 namespace Batocera2Mqtt.Features.Settings;
@@ -9,7 +8,7 @@ namespace Batocera2Mqtt.Features.Settings;
 /// - Updates "Last settings change" and "Last control mapping change" attributes on device".
 /// </summary>
 /// <param name="device">Device instance to update.</param>
-public sealed class SettingsFeature(DeviceState device) : IFeature
+public sealed class SettingsFeature(Common.Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =

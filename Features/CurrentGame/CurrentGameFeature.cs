@@ -1,10 +1,9 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog systems) : IFeature
+public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -72,7 +71,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await deviceState.UpdateAsync(
-      DeviceStatus.Idle,
+      DeviceState.Idle,
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
       ct
     );
@@ -120,7 +119,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await deviceState.UpdateAsync(
-      DeviceStatus.Playing,
+      DeviceState.Playing,
       a =>
         a with
         {
@@ -144,7 +143,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct) =>
     deviceState.UpdateAsync(
-      DeviceStatus.Idle,
+      DeviceState.Idle,
       a =>
         a with
         {

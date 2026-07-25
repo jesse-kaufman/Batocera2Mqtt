@@ -1,8 +1,8 @@
 using Batocera2Mqtt.Common.Models;
 
-namespace Batocera2Mqtt.Features.Device;
+namespace Batocera2Mqtt.Features.DeviceStatus;
 
-public sealed class DeviceFeature(DeviceIdentity deviceIdentity) : IFeature
+public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();

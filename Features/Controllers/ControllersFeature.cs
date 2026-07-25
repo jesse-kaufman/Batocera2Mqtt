@@ -3,7 +3,7 @@ using Batocera2Mqtt.Common.Models;
 
 namespace Batocera2Mqtt.Features.Controllers;
 
-public sealed class ControllersFeature(DeviceState device) : IFeature
+public sealed class ControllersFeature(Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
