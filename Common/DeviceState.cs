@@ -1,8 +1,8 @@
-using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Daemon;
+using Batocera2Mqtt.Features.Device;
 using Batocera2Mqtt.Features.Device.Models;
 
-namespace Batocera2Mqtt.Features.Device;
+namespace Batocera2Mqtt.Common;
 
 public sealed class DeviceState(MqttConnection mqtt, DeviceIdentity deviceIdentity)
 {
