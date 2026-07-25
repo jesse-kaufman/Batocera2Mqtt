@@ -12,6 +12,10 @@ public enum BatoceraEvent
   ControllerConnected,
   ControllerDisconnected,
 
+  // Settings
+  ControlsChanged,
+  SettingsChanged,
+
   // System state
   Quit,
   Reboot,

@@ -21,4 +21,6 @@ public sealed record DeviceAttributes
   public ImmutableHashSet<string> ConnectedControllers { get; init; } = [];
   public string? LastAchievement { get; init; }
   public DateTime? LastAchievementAt { get; init; }
+  public DateTime? LastSettingsChange { get; init; }
+  public DateTime? LastControlMappingChange { get; init; }
 }

@@ -1,0 +1,67 @@
+using Batocera2Mqtt.Common;
+using Batocera2Mqtt.Common.Models;
+
+namespace Batocera2Mqtt.Features.Settings;
+
+/// <summary>
+/// Handles <c>settings-changed</c> and <c>controls-changed</c> events.
+/// - Registers "Last settings change" and "Last control mapping change" sensors.
+/// - Updates "Last settings change" and "Last control mapping change" attributes on device".
+/// </summary>
+/// <param name="device">Device instance to update.</param>
+public sealed class SettingsFeature(DeviceState device) : IFeature
+{
+  /// <inheritdoc />
+  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+    new HashSet<BatoceraEvent> { BatoceraEvent.SettingsChanged, BatoceraEvent.ControlsChanged };
+
+  /// <inheritdoc/>
+  public IReadOnlyList<SensorDefinition> Sensors { get; } =
+  [
+    new SensorDefinition(
+      "settings_changed",
+      new SensorDiscovery
+      {
+        Name = "Last Settings Change",
+        Icon = "mdi:gear",
+        ValueTemplate = "{{ value_json.attributes.last_settings_change | default('none') }}",
+      }
+    ),
+    new SensorDefinition(
+      "controls_changed",
+      new SensorDiscovery
+      {
+        Name = "Last Control Mapping Change",
+        Icon = "mdi:gear",
+        ValueTemplate = "{{ value_json.attributes.last_control_mapping_change | default('none') }}",
+      }
+    ),
+  ];
+
+  /// <inheritdoc />
+  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
+    type switch
+    {
+      BatoceraEvent.SettingsChanged => HandleSettingsChangedAsync(ct),
+      BatoceraEvent.ControlsChanged => HandleControlsChangedAsync(ct),
+      _ => Task.CompletedTask,
+    };
+
+  // --- Event Handlers ---
+
+  /// <summary>
+  /// Handles <c>settings-changed</c> event from Batocera.
+  /// Updates "Last setting change" attribute on device.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleSettingsChangedAsync(CancellationToken ct) =>
+    device.UpdateAsync(null, a => a with { LastSettingsChange = DateTime.UtcNow }, ct);
+
+  /// <summary>
+  /// Handles <c>controls-changed</c> event from Batocera.
+  /// Updates "Last control mapping change" attribute on device.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleControlsChangedAsync(CancellationToken ct) =>
+    device.UpdateAsync(null, a => a with { LastControlMappingChange = DateTime.UtcNow }, ct);
+}
