@@ -1,2 +1,4 @@
-Game Start Event:
 game-start|/userdata/roms/ps3/Chrono Trigger.sfc|Chrono Trigger.sfc|Chrono Trigger
+
+controller-connected|controller device
+controller-disconnected|controller device
