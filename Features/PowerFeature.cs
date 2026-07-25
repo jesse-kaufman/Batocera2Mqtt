@@ -63,11 +63,11 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device deviceSta
   {
     ConnectedControllers = [],
     ControllerCount = 0,
-    CurrentGame = "None",
-    RomFilename = "",
+    CurrentGame = null,
+    RomFilename = null,
     Screensaver = false,
-    SystemId = "None",
-    SystemName = "None",
+    SystemId = null,
+    SystemName = null,
   };
 
   private DeviceAttributes MaybeSetLastGameEnd(DeviceState state) =>

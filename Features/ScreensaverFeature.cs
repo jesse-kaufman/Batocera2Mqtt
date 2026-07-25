@@ -5,7 +5,7 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
-public sealed class ScreensaverFeature(Device deviceState) : IFeature
+public sealed class ScreensaverFeature(DeviceIdentity deviceIdentity, Device deviceState) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -23,6 +23,7 @@ public sealed class ScreensaverFeature(Device deviceState) : IFeature
       {
         Name = "Screensaver",
         Icon = "mdi:controller",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.screensaver | default('none') }}",
       }
     ),

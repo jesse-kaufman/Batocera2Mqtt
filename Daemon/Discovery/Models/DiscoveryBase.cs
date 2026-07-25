@@ -5,7 +5,6 @@ namespace Batocera2Mqtt.Daemon.Discovery.Models;
 public record class DiscoveryBase
 {
   public required string Name { get; init; }
-  public string? StateTopic { get; init; }
   public string? UniqueId { get; init; }
   public DeviceInfo? Device { get; init; }
   public string? Icon { get; init; }
@@ -19,7 +18,6 @@ public record class DiscoveryBase
   public DiscoveryBase WithIdentity(DeviceIdentity deviceIdentity, string entityId) =>
     this with
     {
-      StateTopic = deviceIdentity.StateTopic,
       Device = deviceIdentity.ToDeviceInfo(),
       UniqueId = $"{deviceIdentity.Id}_{entityId}",
     };

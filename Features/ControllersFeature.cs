@@ -5,7 +5,7 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
-public sealed class ControllersFeature(Device device) : IFeature
+public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -23,6 +23,7 @@ public sealed class ControllersFeature(Device device) : IFeature
       new DiscoverySensor
       {
         Name = "Controller Count",
+        StateTopic = deviceIdentity.StateTopic,
         Icon = "mdi:controller",
         ValueTemplate = "{{ value_json.attributes.controller_count | default('none') }}",
         JsonAttributesTemplate =

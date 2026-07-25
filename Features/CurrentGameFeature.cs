@@ -30,6 +30,7 @@ public sealed class CurrentGameFeature(
       {
         Name = "Current game",
         Icon = "mdi:controller",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
       }
     ),
@@ -39,6 +40,7 @@ public sealed class CurrentGameFeature(
       {
         Name = "Game system",
         Icon = "mdi:gamepad-variant",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
       }
     ),

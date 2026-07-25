@@ -5,7 +5,7 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
-public sealed class AchievementsFeature(Device device) : IFeature
+public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -20,6 +20,7 @@ public sealed class AchievementsFeature(Device device) : IFeature
       {
         Name = "Last Achievement",
         Icon = "mdi:controller",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_achievement | default('none') }}",
       }
     ),

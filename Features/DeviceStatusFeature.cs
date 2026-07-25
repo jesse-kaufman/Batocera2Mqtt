@@ -20,6 +20,7 @@ public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeatur
       new DiscoverySensor()
       {
         Name = deviceIdentity.Name,
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.state }}",
         JsonAttributesTopic = deviceIdentity.StateTopic,
         JsonAttributesTemplate = "{{ value_json.attributes | tojson }}",

@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
@@ -9,8 +10,9 @@ namespace Batocera2Mqtt.Features;
 /// - Registers "Last settings change" and "Last control mapping change" sensors.
 /// - Updates "Last settings change" and "Last control mapping change" attributes on device".
 /// </summary>
+/// <param name="deviceIdentity">Device identity for access to state topic.</param>
 /// <param name="device">Device instance to update.</param>
-public sealed class SettingsFeature(Common.Device device) : IFeature
+public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -25,6 +27,7 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
       {
         Name = "Last Settings Change",
         Icon = "mdi:gear",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_settings_change | default('none') }}",
       }
     ),
@@ -34,6 +37,7 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
       {
         Name = "Last Control Mapping Change",
         Icon = "mdi:gear",
+        StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_control_mapping_change | default('none') }}",
       }
     ),

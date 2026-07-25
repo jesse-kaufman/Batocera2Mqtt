@@ -1,3 +1,5 @@
+using Batocera2Mqtt.Common.Models;
+
 namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 /// <summary>
@@ -9,6 +11,11 @@ public record class DiscoverySensor : DiscoveryBase, IDiscovery
   /// Component type for use in DiscoveryBase.
   /// </summary>
   public static string Component => "sensor";
+
+  /// <summary>
+  /// MQTT topic to listen to for state updates (includes attributes).
+  /// </summary>
+  public string? StateTopic { get; init; }
 
   /// <summary>
   /// Home Assistant device class.
