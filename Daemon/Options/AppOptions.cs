@@ -7,5 +7,5 @@ public sealed class AppOptions
   public const string SectionName = "App";
 
   [Required(AllowEmptyStrings = false)]
-  public string GameSystemsFile { get; set; } = "Features/CurrentGame/game-systems.json";
+  public string GameSystemsFile { get; set; } = "Data/game-systems.json";
 }
