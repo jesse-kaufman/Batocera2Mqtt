@@ -1,7 +1,5 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
-using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
