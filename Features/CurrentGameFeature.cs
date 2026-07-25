@@ -5,9 +5,15 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
+/// <summary>
+/// Handles game-related events/commands.
+/// </summary>
+/// <param name="deviceIdentity">Device identity information for state/command topics.</param>
+/// <param name="device">Current device state.</param>
+/// <param name="systems">Game system catalog.</param>
 public sealed class CurrentGameFeature(
   DeviceIdentity deviceIdentity,
-  Device deviceState,
+  Device device,
   SystemCatalog systems
 ) : IFeature
 {
@@ -88,7 +94,7 @@ public sealed class CurrentGameFeature(
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await deviceState.UpdateAsync(
+    await device.UpdateAsync(
       DeviceState.Idle,
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
       ct
@@ -107,7 +113,7 @@ public sealed class CurrentGameFeature(
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await deviceState.UpdateAsync(
+    await device.UpdateAsync(
       null,
       a =>
         a with
@@ -136,7 +142,7 @@ public sealed class CurrentGameFeature(
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await deviceState.UpdateAsync(
+    await device.UpdateAsync(
       DeviceState.Playing,
       a =>
         a with
@@ -160,7 +166,7 @@ public sealed class CurrentGameFeature(
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(
+    device.UpdateAsync(
       DeviceState.Idle,
       a =>
         a with

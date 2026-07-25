@@ -4,6 +4,10 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
+/// <summary>
+/// Handles main device sensor state/attributes.
+/// </summary>
+/// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeature
 {
   /// <inheritdoc />
