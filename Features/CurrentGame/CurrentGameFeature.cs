@@ -126,6 +126,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
+          LastGameStart = DateTime.UtcNow,
         },
       ct
     );
@@ -138,7 +139,14 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   private Task HandleGameEndAsync(CancellationToken ct) =>
     deviceState.UpdateAsync(
       DeviceStatus.Idle,
-      a => a with { RomPath = null, RomFilename = null, CurrentGame = null },
+      a =>
+        a with
+        {
+          RomPath = null,
+          RomFilename = null,
+          CurrentGame = null,
+          LastGameEnd = DateTime.UtcNow,
+        },
       ct
     );
 }

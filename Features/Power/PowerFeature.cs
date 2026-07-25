@@ -45,6 +45,14 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     SystemName = "None",
   };
 
+  private DeviceAttributes MaybeSetLastGameEnd(DeviceStatus state) =>
+    state == DeviceStatus.Playing
+      ? _defaultAttributes with
+      {
+        LastGameEnd = DateTime.UtcNow,
+      }
+      : _defaultAttributes;
+
   // --- Event Handlers ---
 
   /// <summary>
@@ -53,21 +61,25 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   /// <param name="_">Ignored</param>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleShutdownAsync(string[] _, CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Off, _ => _defaultAttributes, ct);
+    deviceState.UpdateAsync(DeviceStatus.Off, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
   /// Handles <c>sleep</c> event. Sets device status to "sleep" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleSleepAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Sleeping, _ => _defaultAttributes, ct);
+    deviceState.UpdateAsync(DeviceStatus.Sleeping, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
   /// Handles <c>reboot</c> event. Sets device status to "reboot" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleRebootAsync(CancellationToken ct) =>
-    deviceState.UpdateAsync(DeviceStatus.Rebooting, _ => _defaultAttributes, ct);
+    deviceState.UpdateAsync(
+      DeviceStatus.Rebooting,
+      _ => MaybeSetLastGameEnd(deviceState.State),
+      ct
+    );
 
   /// <summary>
   /// Handles <c>wake</c> event. Sets device status to "idle".

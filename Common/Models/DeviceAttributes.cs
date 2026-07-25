@@ -16,5 +16,7 @@ public sealed record DeviceAttributes
   public string? SystemIcon { get; init; }
   public bool? Screensaver { get; init; }
   public int ControllerCount { get; init; }
+  public DateTime? LastGameStart { get; init; }
+  public DateTime? LastGameEnd { get; init; }
   public ImmutableHashSet<string> ConnectedControllers { get; init; } = [];
 }
