@@ -1,6 +1,5 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
