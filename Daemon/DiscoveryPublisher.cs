@@ -1,34 +1,43 @@
+using System.Text.Json.Serialization.Metadata;
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Common.Models.Discovery;
 using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Daemon;
 
+/// <summary>
+/// Handles publishing discovery payloads for Home Assistant entities.
+/// </summary>
+/// <param name="mqtt">MQTT connection for publishing.</param>
+/// <param name="deviceIdentity">Device identity information for payload.</param>
+/// <param name="options">Discovery options read from app settings.</param>
 public sealed class DiscoveryPublisher(
   MqttConnection mqtt,
   DeviceIdentity deviceIdentity,
   DiscoveryOptions options
 )
 {
+  /// <summary>
+  /// Discovery topic prefix (default: "homeassitant").
+  /// </summary>
   private readonly string _prefix = options.Prefix;
 
   /// <summary>
-  /// Publishes a sensor discovery announcement for Home Assistant to ingest.
+  /// Publishes an entity discovery announcement for Home Assistant to ingest.
+  /// - Sets discovery topic
   /// </summary>
-  /// <param name="sensorId">Unique ID for sensor topic.</param>
-  /// <param name="sensor">Sensor discovery object.</param>
+  /// <param name="entityId">Unique ID of entity.</param>
+  /// <param name="discovery">Discovery payload (SensorDiscovery, ButtonDiscovery, etc.).</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task AnnounceSensorAsync(string sensorId, SensorDiscovery sensor, CancellationToken ct) =>
-    mqtt.PublishJsonAsync(
-      $"{_prefix}/sensor/{deviceIdentity.Id}/{sensorId}/config",
-      sensor with
-      {
-        StateTopic = deviceIdentity.StateTopic,
-        Device = deviceIdentity.ToDeviceInfo(),
-        UniqueId = $"{deviceIdentity.Id}_{sensorId}",
-      },
-      AppJsonContext.Default.SensorDiscovery,
-      retain: true,
-      ct
-    );
+  public Task AnnounceAsync<T>(string entityId, T discovery, CancellationToken ct)
+    where T : DiscoveryBase, IDiscovery
+  {
+    var topic = $"{_prefix}/{T.Component}/{deviceIdentity.Id}/{entityId}/config";
+
+    var payload = (T)discovery.WithIdentity(deviceIdentity, entityId);
+
+    var typeInfo = (JsonTypeInfo<T>)AppJsonContext.Default.GetTypeInfo(typeof(T))!;
+    return mqtt.PublishJsonAsync(topic, payload, typeInfo, true, ct);
+  }
 }

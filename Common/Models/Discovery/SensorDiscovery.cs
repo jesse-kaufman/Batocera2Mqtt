@@ -1,12 +1,10 @@
-namespace Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon;
 
-public sealed record class SensorDiscovery
+namespace Batocera2Mqtt.Common.Models.Discovery;
+
+public record class SensorDiscovery : DiscoveryBase, IDiscovery
 {
-  public required string Name { get; init; }
-  public string? StateTopic { get; init; }
-  public string? UniqueId { get; init; }
-  public DeviceInfo? Device { get; init; }
-  public string? Icon { get; init; }
+  public static string Component => "sensor";
   public string? DeviceClass { get; init; }
   public string? UnitOfMeasurement { get; init; }
   public string? AvailabilityTopic { get; init; }

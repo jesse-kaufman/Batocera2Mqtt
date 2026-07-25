@@ -1,4 +1,5 @@
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Common.Models.Discovery;
 using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features;
@@ -21,7 +22,7 @@ public interface IFeature
   /// <param name="discovery">Discovery publisher from daemon.</param>
   /// <param name="ct">Cancellation token.</param>
   public Task AnnounceAsync(DiscoveryPublisher discovery, CancellationToken ct) =>
-    Task.WhenAll(Sensors.Select(s => discovery.AnnounceSensorAsync(s.Id, s.Discovery, ct)));
+    Task.WhenAll(Sensors.Select(s => discovery.AnnounceAsync(s.Id, s.Discovery, ct)));
 
   /// <summary>
   /// Handles incoming event for feature.
