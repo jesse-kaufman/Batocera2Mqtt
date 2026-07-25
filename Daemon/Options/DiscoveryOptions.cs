@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Batocera2Mqtt.Daemon.Options;
 
+/// <summary>
+/// Options bound from the Discovery configuration section.
+/// </summary>
 public sealed class DiscoveryOptions
 {
   public const string SectionName = "Discovery";
