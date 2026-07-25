@@ -1,10 +1,11 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
-public sealed class PowerFeature(Device deviceState) : IFeature
+public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device deviceState) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -20,7 +21,29 @@ public sealed class PowerFeature(Device deviceState) : IFeature
     };
 
   /// <inheritdoc/>
-  public IReadOnlyList<IEntityDefinition> Entities { get; } = [];
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
+  [
+    Entity.Create(
+      "shutdown",
+      new DiscoveryButton
+      {
+        Name = "Shutdown",
+        Icon = "mdi:gamepad-variant",
+        CommandTopic = deviceIdentity.CommandTopic,
+        PayloadPress = "shutdown",
+      }
+    ),
+    Entity.Create(
+      "reboot",
+      new DiscoveryButton
+      {
+        Name = "Reboot",
+        Icon = "mdi:gamepad-variant",
+        CommandTopic = deviceIdentity.CommandTopic,
+        PayloadPress = "reboot",
+      }
+    ),
+  ];
 
   /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>

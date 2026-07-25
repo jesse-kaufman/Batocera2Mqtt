@@ -5,7 +5,11 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 
 namespace Batocera2Mqtt.Features;
 
-public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems) : IFeature
+public sealed class CurrentGameFeature(
+  DeviceIdentity deviceIdentity,
+  Device deviceState,
+  SystemCatalog systems
+) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -24,7 +28,7 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
       "current_game",
       new DiscoverySensor
       {
-        Name = "Current Game",
+        Name = "Current game",
         Icon = "mdi:controller",
         ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
       }
@@ -33,9 +37,19 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
       "game_system",
       new DiscoverySensor
       {
-        Name = "Game System",
+        Name = "Game system",
         Icon = "mdi:gamepad-variant",
         ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
+      }
+    ),
+    Entity.Create(
+      "quit",
+      new DiscoveryButton
+      {
+        Name = "Quit game",
+        Icon = "mdi:gamepad-variant",
+        CommandTopic = deviceIdentity.CommandTopic,
+        PayloadPress = "quit",
       }
     ),
   ];
