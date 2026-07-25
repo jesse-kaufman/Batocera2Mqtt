@@ -1,8 +1,8 @@
 using Batocera2Mqtt.Daemon;
 
-namespace Batocera2Mqtt.Common.Models.Discovery;
+namespace Batocera2Mqtt.Common.Models;
 
-public record class SensorDiscovery : DiscoveryBase, IDiscovery
+public record class DiscoverySensor : DiscoveryBase, IDiscovery
 {
   public static string Component => "sensor";
   public string? DeviceClass { get; init; }

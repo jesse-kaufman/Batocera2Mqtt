@@ -1,5 +1,3 @@
-using Batocera2Mqtt.Common.Models.Discovery;
-
 namespace Batocera2Mqtt.Common.Models;
 
 /// <summary>
@@ -7,4 +5,4 @@ namespace Batocera2Mqtt.Common.Models;
 /// </summary>
 /// <param name="Id">Sensor ID.</param>
 /// <param name="Discovery">Sensor discovery configuration.</param>
-public sealed record SensorDefinition(string Id, SensorDiscovery Discovery);
+public sealed record SensorDefinition(string Id, DiscoverySensor Discovery);

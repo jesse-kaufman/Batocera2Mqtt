@@ -1,5 +1,4 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.Settings;
 
@@ -20,7 +19,7 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
   [
     new SensorDefinition(
       "settings_changed",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Last Settings Change",
         Icon = "mdi:gear",
@@ -29,7 +28,7 @@ public sealed class SettingsFeature(Common.Device device) : IFeature
     ),
     new SensorDefinition(
       "controls_changed",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Last Control Mapping Change",
         Icon = "mdi:gear",

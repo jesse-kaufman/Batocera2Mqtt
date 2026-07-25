@@ -1,6 +1,5 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.Controllers;
 
@@ -19,7 +18,7 @@ public sealed class ControllersFeature(Device device) : IFeature
   [
     new SensorDefinition(
       "controller_count",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Controller Count",
         Icon = "mdi:controller",

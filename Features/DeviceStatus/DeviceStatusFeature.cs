@@ -1,5 +1,4 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.DeviceStatus;
 
@@ -13,7 +12,7 @@ public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeatur
   [
     new SensorDefinition(
       "state",
-      new SensorDiscovery()
+      new DiscoverySensor()
       {
         Name = deviceIdentity.Name,
         ValueTemplate = "{{ value_json.state }}",

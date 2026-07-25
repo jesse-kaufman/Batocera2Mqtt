@@ -1,8 +1,8 @@
 using Batocera2Mqtt.Daemon;
 
-namespace Batocera2Mqtt.Common.Models.Discovery;
+namespace Batocera2Mqtt.Common.Models;
 
-public record class ButtonDiscovery : DiscoveryBase, IDiscovery
+public record class DiscoveryButton : DiscoveryBase, IDiscovery
 {
   public static string Component => "button";
   public required string CommandTopic { get; init; }

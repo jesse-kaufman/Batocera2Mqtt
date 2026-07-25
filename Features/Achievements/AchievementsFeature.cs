@@ -1,6 +1,5 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.Achievements;
 
@@ -15,7 +14,7 @@ public sealed class AchievementsFeature(Device device) : IFeature
   [
     new SensorDefinition(
       "achievement",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Last Achievement",
         Icon = "mdi:controller",

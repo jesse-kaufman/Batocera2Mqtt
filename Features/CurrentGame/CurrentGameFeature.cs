@@ -1,6 +1,5 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
@@ -21,7 +20,7 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
   [
     new SensorDefinition(
       "current_game",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Current Game",
         Icon = "mdi:controller",
@@ -30,7 +29,7 @@ public sealed class CurrentGameFeature(Device deviceState, SystemCatalog systems
     ),
     new SensorDefinition(
       "game_system",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Game System",
         Icon = "mdi:gamepad-variant",

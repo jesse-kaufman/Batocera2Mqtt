@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 using Batocera2Mqtt.Features.CurrentGame.Models;
 
 namespace Batocera2Mqtt.Common;
@@ -10,8 +9,8 @@ namespace Batocera2Mqtt.Common;
   DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
   UseStringEnumConverter = true
 )]
-[JsonSerializable(typeof(SensorDiscovery))]
-[JsonSerializable(typeof(ButtonDiscovery))]
+[JsonSerializable(typeof(DiscoverySensor))]
+[JsonSerializable(typeof(DiscoveryButton))]
 [JsonSerializable(typeof(DeviceInfo))]
 [JsonSerializable(typeof(DeviceAttributes))]
 [JsonSerializable(typeof(DeviceStatePayload))]

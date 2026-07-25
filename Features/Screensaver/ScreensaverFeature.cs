@@ -1,6 +1,5 @@
 using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Common.Models.Discovery;
 
 namespace Batocera2Mqtt.Features.Screensaver;
 
@@ -15,7 +14,7 @@ public sealed class ScreensaverFeature(Device deviceState) : IFeature
   [
     new SensorDefinition(
       "screensaver",
-      new SensorDiscovery
+      new DiscoverySensor
       {
         Name = "Screensaver",
         Icon = "mdi:controller",
