@@ -19,4 +19,6 @@ public sealed record DeviceAttributes
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableHashSet<string> ConnectedControllers { get; init; } = [];
+  public string? LastAchievement { get; init; }
+  public DateTime? LastAchievementAt { get; init; }
 }

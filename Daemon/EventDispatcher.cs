@@ -32,6 +32,8 @@ public sealed partial class EventDispatcher(
     ["sleep"] = BatoceraEvent.Sleep,
     ["suspend"] = BatoceraEvent.Suspend,
     ["wake"] = BatoceraEvent.Wake,
+    // Achievements
+    ["achievements"] = BatoceraEvent.Achievements,
   };
 
   /// <summary>
