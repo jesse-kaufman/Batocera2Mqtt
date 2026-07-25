@@ -1,0 +1,49 @@
+using System.Diagnostics.CodeAnalysis;
+using Batocera2Mqtt.Daemon.Options;
+using Microsoft.Extensions.Options;
+
+namespace Batocera2Mqtt.Daemon;
+
+public static class DaemonSetup
+{
+  public static IServiceCollection AddDaemon(this IServiceCollection services)
+  {
+    services
+      // Add hosted services
+      .AddHostedService<MqttWorker>()
+      .AddHostedService<StdinEventListener>()
+      // Add MQTT connection and abstraction
+      .AddSingleton<MqttConnection>()
+      .AddSingleton<EventDispatcher>()
+      .AddSingleton<DiscoveryPublisher>();
+
+    // Setup AppSettings validators
+    AddValidatedOptions<AppOptions, AppOptionsValidator>(
+      services.AddOptions<AppOptions>().BindConfiguration(AppOptions.SectionName)
+    );
+    AddValidatedOptions<DiscoveryOptions, DiscoveryOptionsValidator>(
+      services.AddOptions<DiscoveryOptions>().BindConfiguration(DiscoveryOptions.SectionName)
+    );
+    AddValidatedOptions<MqttOptions, MqttOptionsValidator>(
+      services.AddOptions<MqttOptions>().BindConfiguration(MqttOptions.SectionName)
+    );
+
+    /// <summary>
+    /// Sets up validators for AppSettings sections without relying on reflection for typing.
+    /// </summary>
+    /// <param name="options">AppSettings section.</param>
+    void AddValidatedOptions<
+      [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TOptions,
+      [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TValidator
+    >(OptionsBuilder<TOptions> options)
+      where TOptions : class
+      where TValidator : class, IValidateOptions<TOptions>
+    {
+      services.AddSingleton<IValidateOptions<TOptions>, TValidator>();
+      options.ValidateOnStart();
+      services.AddSingleton(sp => sp.GetRequiredService<IOptions<TOptions>>().Value);
+    }
+
+    return services;
+  }
+}

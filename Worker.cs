@@ -3,7 +3,7 @@ using Batocera2Mqtt.Features;
 
 namespace Batocera2Mqtt;
 
-public sealed class MqttWorker(
+public partial class MqttWorker(
   MqttConnection mqtt,
   IEnumerable<IFeature> features,
   DiscoveryPublisher discovery,
@@ -15,7 +15,11 @@ public sealed class MqttWorker(
     await mqtt.ConnectAsync(ct);
     foreach (var f in features)
       await f.AnnounceAsync(discovery, ct);
-    logger.LogInformation("Announced {Count} features", features.Count());
+    var count = features.Count();
+    LogFeatures(count);
     await Task.Delay(Timeout.Infinite, ct);
   }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Count}")]
+  private partial void LogFeatures(int count);
 }
