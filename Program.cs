@@ -8,6 +8,7 @@ using Batocera2Mqtt.Features.Achievements;
 using Batocera2Mqtt.Features.Controllers;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.Device;
+using Batocera2Mqtt.Features.Device.Models;
 using Batocera2Mqtt.Features.Screensaver;
 using Microsoft.Extensions.Options;
 
@@ -26,7 +27,7 @@ services
 // Add device feature
 services.AddSingleton<DeviceIdentity>().AddSingleton<DeviceState>();
 
-// Add current game feature
+// Add other features
 services
   .AddSingleton<SystemCatalog>()
   .AddSingleton<IFeature, AchievementsFeature>()
