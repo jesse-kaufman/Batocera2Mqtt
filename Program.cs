@@ -6,6 +6,7 @@ using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.Device;
+using Batocera2Mqtt.Features.Screensaver;
 using Microsoft.Extensions.Options;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -27,6 +28,7 @@ services.AddSingleton<DeviceIdentity>().AddSingleton<DeviceState>();
 services
   .AddSingleton<SystemCatalog>()
   .AddSingleton<IFeature, DeviceFeature>()
+  .AddSingleton<IFeature, ScreensaverFeature>()
   .AddSingleton<IFeature, CurrentGameFeature>();
 
 // Setup AppSettings validators
