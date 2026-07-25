@@ -35,6 +35,6 @@
     "SAMPLE",
     "*.csproj"
   ],
-  "cSpell.words": ["sszzz", "tojson", "xmldoc"],
+  "cSpell.words": ["appsettings", "sszzz", "tojson", "xmldoc"],
   "dotnet.formatting.organizeImportsOnFormat": true
 }
