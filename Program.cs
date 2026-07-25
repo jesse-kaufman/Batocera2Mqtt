@@ -4,6 +4,7 @@ using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;
+using Batocera2Mqtt.Features.Controllers;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.Device;
 using Batocera2Mqtt.Features.Screensaver;
@@ -29,6 +30,7 @@ services
   .AddSingleton<SystemCatalog>()
   .AddSingleton<IFeature, DeviceFeature>()
   .AddSingleton<IFeature, ScreensaverFeature>()
+  .AddSingleton<IFeature, ControllersFeature>()
   .AddSingleton<IFeature, CurrentGameFeature>();
 
 // Setup AppSettings validators

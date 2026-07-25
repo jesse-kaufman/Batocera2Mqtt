@@ -19,6 +19,8 @@ public sealed partial class EventDispatcher(
     ["system-selected"] = BatoceraEvent.SystemSelected,
     ["screensaver-start"] = BatoceraEvent.ScreensaverStart,
     ["screensaver-stop"] = BatoceraEvent.ScreensaverStop,
+    ["controller-connected"] = BatoceraEvent.ControllerConnected,
+    ["controller-disconnected"] = BatoceraEvent.ControllerDisconnected,
   };
 
   /// <summary>
