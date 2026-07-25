@@ -51,6 +51,13 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
       _ => Task.CompletedTask,
     };
 
+  // --- Private Helpers ---
+
+  /// <summary>
+  /// Parses system ID from ROM path.
+  /// </summary>
+  /// <param name="romPath">Path to parse.</param>
+  /// <returns>Batocera system ID.</returns>
   private static string GetSystemId(string romPath) =>
     romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
 
@@ -79,8 +86,6 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   private async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
-    var romFilename = args[1];
-    var gameTitle = args[2];
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
@@ -90,8 +95,8 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
         a with
         {
           RomPath = romPath,
-          RomFilename = romFilename,
-          CurrentGame = gameTitle,
+          RomFilename = args[1],
+          CurrentGame = args[2],
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
@@ -108,8 +113,6 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   private async Task HandleGameStartAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
-    var romFilename = args[1];
-    var gameTitle = args[2];
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
@@ -119,8 +122,8 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
         a with
         {
           RomPath = romPath,
-          RomFilename = romFilename,
-          CurrentGame = gameTitle,
+          RomFilename = args[1],
+          CurrentGame = args[2],
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,

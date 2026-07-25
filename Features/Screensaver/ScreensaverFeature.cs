@@ -34,6 +34,8 @@ public sealed class ScreensaverFeature(DeviceState deviceState) : IFeature
       _ => Task.CompletedTask,
     };
 
+  // --- Event Handlers ---
+
   /// <summary>
   /// Handles <c>screensaver-start</c> event. Sets device status to "screensaver"
   /// and sets <c>screensaver_running</c> attribute.
