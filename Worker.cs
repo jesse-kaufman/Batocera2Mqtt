@@ -5,7 +5,7 @@ namespace Batocera2Mqtt;
 
 public sealed class MqttWorker(
   MqttConnection mqtt,
-  IEnumerable<ISensorFeature> features,
+  IEnumerable<IFeature> features,
   DiscoveryPublisher discovery,
   ILogger<MqttWorker> logger
 ) : BackgroundService

@@ -5,8 +5,7 @@ using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog systems)
-  : ISensorFeature
+public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog systems) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =

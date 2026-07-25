@@ -26,8 +26,8 @@ services.AddSingleton<DeviceIdentity>().AddSingleton<DeviceState>();
 // Add current game feature
 services
   .AddSingleton<SystemCatalog>()
-  .AddSingleton<ISensorFeature, DeviceFeature>()
-  .AddSingleton<ISensorFeature, CurrentGameFeature>();
+  .AddSingleton<IFeature, DeviceFeature>()
+  .AddSingleton<IFeature, CurrentGameFeature>();
 
 // Setup AppSettings validators
 

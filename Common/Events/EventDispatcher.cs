@@ -3,7 +3,7 @@ using Batocera2Mqtt.Features;
 namespace Batocera2Mqtt.Common.Events;
 
 public sealed partial class EventDispatcher(
-  IEnumerable<ISensorFeature> features,
+  IEnumerable<IFeature> features,
   ILogger<EventDispatcher> logger
 )
 {

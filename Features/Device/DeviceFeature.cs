@@ -3,7 +3,7 @@ using Batocera2Mqtt.Common.Models;
 
 namespace Batocera2Mqtt.Features.Device;
 
-public sealed class DeviceFeature(DeviceIdentity deviceIdentity) : ISensorFeature
+public sealed class DeviceFeature(DeviceIdentity deviceIdentity) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
