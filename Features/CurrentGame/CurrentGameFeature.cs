@@ -59,12 +59,12 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
+  private async Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
   {
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    return deviceState.UpdateAsync(
+    await deviceState.UpdateAsync(
       DeviceStatus.Idle,
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
       ct
@@ -76,7 +76,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
+  private async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
     var romFilename = args[1];
@@ -84,7 +84,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    return deviceState.UpdateAsync(
+    await deviceState.UpdateAsync(
       DeviceStatus.Idle,
       a =>
         a with
