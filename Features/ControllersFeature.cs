@@ -33,9 +33,6 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
   ];
 
   /// <inheritdoc />
-  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
-
-  /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
     type switch
     {

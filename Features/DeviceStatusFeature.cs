@@ -10,9 +10,6 @@ public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeatur
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
 
   /// <inheritdoc />
-  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
-
-  /// <inheritdoc />
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
     Entity.Create(

@@ -11,9 +11,6 @@ public sealed class ScreensaverFeature(DeviceIdentity deviceIdentity, Device dev
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
     new HashSet<BatoceraEvent> { BatoceraEvent.ScreensaverStart, BatoceraEvent.ScreensaverStop };
 
-  /// <inheritdoc />
-  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
-
   /// <inheritdoc/>
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [

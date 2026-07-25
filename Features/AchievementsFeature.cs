@@ -27,9 +27,6 @@ public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device de
   ];
 
   /// <inheritdoc />
-  public IReadOnlyList<ButtonDefinition> Buttons { get; } = [];
-
-  /// <inheritdoc />
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
     type switch
     {
