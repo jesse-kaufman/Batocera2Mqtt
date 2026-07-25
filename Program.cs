@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt;
 using Batocera2Mqtt.Common;
+using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;
@@ -8,7 +9,6 @@ using Batocera2Mqtt.Features.Achievements;
 using Batocera2Mqtt.Features.Controllers;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.Device;
-using Batocera2Mqtt.Features.Device.Models;
 using Batocera2Mqtt.Features.Screensaver;
 using Batocera2Mqtt.Features.Settings;
 using Microsoft.Extensions.Options;

@@ -1,5 +1,4 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Features.Device.Models;
 
 namespace Batocera2Mqtt.Features.Device;
 
