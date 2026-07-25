@@ -16,7 +16,7 @@ using Microsoft.Extensions.Options;
 var builder = Host.CreateApplicationBuilder(args);
 var services = builder.Services;
 
-// Add services
+// Add hosted services
 services.AddHostedService<MqttWorker>().AddHostedService<StdinEventListener>();
 
 // Add MQTT connection and abstraction
@@ -39,7 +39,6 @@ services
   .AddSingleton<IFeature, SettingsFeature>();
 
 // Setup AppSettings validators
-
 AddValidatedOptions<AppOptions, AppOptionsValidator>(
   services.AddOptions<AppOptions>().BindConfiguration(AppOptions.SectionName)
 );

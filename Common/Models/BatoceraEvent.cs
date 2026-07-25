@@ -1,5 +1,8 @@
 namespace Batocera2Mqtt.Common.Models;
 
+/// <summary>
+/// List of events sent by Batocera/EmulationStation.
+/// </summary>
 public enum BatoceraEvent
 {
   // Current game/system

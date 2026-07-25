@@ -58,7 +58,8 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
   // --- Event Handlers ---
 
   /// <summary>
-  /// Handles <c>shutdown</c> event. Sets device status to "shutdown" and resets attributes.
+  /// Handles <c>quit</c>/<c>shutdown</c> events.
+  /// Sets device status to "shutdown" and resets attributes.
   /// </summary>
   /// <param name="_">Ignored</param>
   /// <param name="ct">Cancellation token.</param>
@@ -66,7 +67,8 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     deviceState.UpdateAsync(DeviceStatus.Off, _ => MaybeSetLastGameEnd(deviceState.State), ct);
 
   /// <summary>
-  /// Handles <c>sleep</c> event. Sets device status to "sleep" and resets attributes.
+  /// Handles <c>suspend</c>/<c>sleep</c> events.
+  /// Sets device status to "sleep" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleSleepAsync(CancellationToken ct) =>
@@ -84,7 +86,7 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     );
 
   /// <summary>
-  /// Handles <c>wake</c> event. Sets device status to "idle".
+  /// Handles <c>resume</c>/<c>wake</c> events. Sets device status to "idle".
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleWakeAsync(CancellationToken ct) =>

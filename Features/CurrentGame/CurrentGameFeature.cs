@@ -61,7 +61,8 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
     romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
 
   /// <summary>
-  /// Handles <c>system-selected</c> event. Leaves device state as-is and updates attributes.
+  /// Handles <c>system-selected</c> event.
+  /// Leaves device state as-is and sets game system-related attributes.
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -78,7 +79,8 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   }
 
   /// <summary>
-  /// Handles <c>game-selected</c> event. Leaves device state as-is and updates attributes.
+  /// Handles <c>game-selected</c> event.
+  /// Leaves device state as-is and updates game-related attributes.
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -89,7 +91,7 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await deviceState.UpdateAsync(
-      DeviceStatus.Idle,
+      null,
       a =>
         a with
         {
@@ -105,7 +107,9 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   }
 
   /// <summary>
-  /// Handles <c>game-start</c> event. Sets device state to "playing" and updates device attributes.
+  /// Handles <c>game-start</c> event.
+  /// Sets device state to "playing", updates game-related attributes,
+  /// and sets last game start time.
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -133,7 +137,9 @@ public sealed class CurrentGameFeature(DeviceState deviceState, SystemCatalog sy
   }
 
   /// <summary>
-  /// Handles <c>game-end</c> event. Sets device state to "idle" and updates attributes.
+  /// Handles <c>game-end</c> event.
+  /// Sets device state to "idle", nulls game-related attributes, and sets
+  /// last game end time.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct) =>

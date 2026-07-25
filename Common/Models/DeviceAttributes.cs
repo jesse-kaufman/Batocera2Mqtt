@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace Batocera2Mqtt.Common.Models;
 
 /// <summary>
-/// Model of attributes for main device sensor.
+/// Model of data sent as MQTT attributes.
 /// </summary>
 public sealed record DeviceAttributes
 {

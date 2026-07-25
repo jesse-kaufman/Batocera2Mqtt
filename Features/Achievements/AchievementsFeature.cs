@@ -34,7 +34,8 @@ public sealed class AchievementsFeature(DeviceState device) : IFeature
   // --- Event Handlers ---
 
   /// <summary>
-  /// Handles <c>achievements</c> event. Sets <c>last_achievement</c> attribute.
+  /// Handles <c>achievements</c> event. Sets <c>last_achievement</c> and
+  /// <c>last_achievement_at</c> attribute.
   /// </summary>
   /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
