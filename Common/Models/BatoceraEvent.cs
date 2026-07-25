@@ -13,12 +13,13 @@ public enum BatoceraEvent
   ControllerDisconnected,
 
   // System state
+  Quit,
+  Reboot,
+  Resume,
+  Shutdown,
   Sleep,
   Suspend,
   Wake,
-  Shutdown,
-  Reboot,
-  Quit,
 
   // Screensaver
   ScreensaverStart,

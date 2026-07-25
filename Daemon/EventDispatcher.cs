@@ -13,20 +13,25 @@ public sealed partial class EventDispatcher(
   /// </summary>
   private static readonly Dictionary<string, BatoceraEvent> NameMap = new()
   {
+    // Current game feature
     ["game-start"] = BatoceraEvent.GameStart,
     ["game-end"] = BatoceraEvent.GameEnd,
     ["game-selected"] = BatoceraEvent.GameSelected,
     ["system-selected"] = BatoceraEvent.SystemSelected,
+    // Screensaver feature
     ["screensaver-start"] = BatoceraEvent.ScreensaverStart,
     ["screensaver-stop"] = BatoceraEvent.ScreensaverStop,
+    // Controllers feature
     ["controller-connected"] = BatoceraEvent.ControllerConnected,
     ["controller-disconnected"] = BatoceraEvent.ControllerDisconnected,
-    ["shutdown"] = BatoceraEvent.Shutdown,
+    // Power feature
     ["quit"] = BatoceraEvent.Quit,
-    ["sleep"] = BatoceraEvent.Sleep,
-    ["wake"] = BatoceraEvent.Wake,
     ["reboot"] = BatoceraEvent.Reboot,
+    ["resume"] = BatoceraEvent.Resume,
+    ["shutdown"] = BatoceraEvent.Shutdown,
+    ["sleep"] = BatoceraEvent.Sleep,
     ["suspend"] = BatoceraEvent.Suspend,
+    ["wake"] = BatoceraEvent.Wake,
   };
 
   /// <summary>

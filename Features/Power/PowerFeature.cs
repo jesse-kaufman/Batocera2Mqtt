@@ -12,6 +12,7 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     {
       BatoceraEvent.Quit,
       BatoceraEvent.Reboot,
+      BatoceraEvent.Resume,
       BatoceraEvent.Shutdown,
       BatoceraEvent.Sleep,
       BatoceraEvent.Suspend,
@@ -27,6 +28,7 @@ public sealed class PowerFeature(DeviceState deviceState) : IFeature
     {
       BatoceraEvent.Quit => HandleShutdownAsync(args, ct),
       BatoceraEvent.Reboot => HandleRebootAsync(ct),
+      BatoceraEvent.Resume => HandleWakeAsync(ct),
       BatoceraEvent.Shutdown => HandleShutdownAsync(args, ct),
       BatoceraEvent.Sleep => HandleSleepAsync(ct),
       BatoceraEvent.Suspend => HandleSleepAsync(ct),
