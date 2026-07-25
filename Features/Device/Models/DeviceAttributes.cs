@@ -1,12 +1,20 @@
+using System.Collections.Immutable;
+
 namespace Batocera2Mqtt.Features.Device.Models;
 
-public sealed record DeviceAttributes(
-  string? RomPath = null,
-  string? RomFilename = null,
-  string? CurrentGame = null,
-  string? SystemId = null,
-  string? SystemName = null,
-  string? SystemIcon = null,
-  bool? Screensaver = null,
-  string? Timestamp = null
-);
+/// <summary>
+/// Model of attributes for main device sensor.
+/// </summary>
+public sealed record DeviceAttributes
+{
+  public string? Timestamp { get; init; }
+  public string? RomPath { get; init; }
+  public string? RomFilename { get; init; }
+  public string? CurrentGame { get; init; }
+  public string? SystemId { get; init; }
+  public string? SystemName { get; init; }
+  public string? SystemIcon { get; init; }
+  public bool? Screensaver { get; init; }
+  public int ControllerCount { get; init; }
+  public ImmutableHashSet<string> ConnectedControllers { get; init; } = [];
+}
