@@ -95,7 +95,7 @@ public sealed class CurrentGameFeature(
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     await device.UpdateAsync(
-      DeviceState.Idle,
+      null,
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
       ct
     );
