@@ -11,6 +11,7 @@ public sealed record DeviceAttributes
   public string? RomPath { get; init; }
   public string? RomFilename { get; init; }
   public string? CurrentGame { get; init; }
+  public string? SelectedGame { get; init; }
   public string? SystemId { get; init; }
   public string? SystemName { get; init; }
   public string? SystemIcon { get; init; }

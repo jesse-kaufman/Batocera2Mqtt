@@ -120,7 +120,7 @@ public sealed class CurrentGameFeature(
         {
           RomPath = romPath,
           RomFilename = args[1],
-          CurrentGame = args[2],
+          SelectedGame = args[2],
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
@@ -150,6 +150,7 @@ public sealed class CurrentGameFeature(
           RomPath = romPath,
           RomFilename = args[1],
           CurrentGame = args[2],
+          SelectedGame = args[2],
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
