@@ -1,0 +1,82 @@
+#!/bin/sh
+#
+# Batocera service script for the batocera2mqtt daemon.
+#
+# Install to /userdata/system/services/batocera2mqtt and manage with:
+#   batocera-services start   batocera2mqtt
+#   batocera-services stop    batocera2mqtt
+#   batocera-services enable  batocera2mqtt
+
+NAME="batocera2mqtt"
+HOME_DIR="/userdata/system/$NAME"
+BIN="$HOME_DIR/$NAME"
+PIDFILE="/var/run/$NAME.pid"
+LOGFILE="$HOME_DIR/$NAME.log"
+FIFO="/var/run/$NAME.fifo"
+
+running() {
+  [ -f "$PIDFILE" ] || return 1
+  kill -0 "$(cat "$PIDFILE")" 2>/dev/null
+}
+
+start() {
+  if running; then
+    echo "$NAME already running (pid $(cat "$PIDFILE"))"
+    return 0
+  fi
+
+  if [ ! -x "$BIN" ]; then
+    echo "$NAME: binary not found or not executable at $BIN" >&2
+    return 1
+  fi
+
+  # Stale pipe from an unclean shutdown would have no reader; recreate it.
+  rm -f "$FIFO"
+
+  # Run from the install dir so relative config paths resolve.
+  cd "$HOME_DIR" || return 1
+  "$BIN" >> "$LOGFILE" 2>&1 &
+  echo $! > "$PIDFILE"
+
+  echo "$NAME started (pid $(cat "$PIDFILE"))"
+}
+
+stop() {
+  if ! running; then
+    echo "$NAME not running"
+    rm -f "$PIDFILE"
+    return 0
+  fi
+
+  pid=$(cat "$PIDFILE")
+  kill "$pid" 2>/dev/null
+
+  # Wait for a graceful exit before forcing it.
+  i=0
+  while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 10 ]; do
+    sleep 1
+    i=$((i + 1))
+  done
+  kill -9 "$pid" 2>/dev/null
+
+  rm -f "$PIDFILE" "$FIFO"
+  echo "$NAME stopped"
+}
+
+case "$1" in
+  start)   start ;;
+  stop)    stop ;;
+  restart) stop; sleep 1; start ;;
+  status)
+    if running; then
+      echo "$NAME running (pid $(cat "$PIDFILE"))"
+    else
+      echo "$NAME stopped"
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|status}" >&2
+    exit 1
+    ;;
+esac
