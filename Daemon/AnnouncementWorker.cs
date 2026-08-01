@@ -15,7 +15,6 @@ public partial class AnnouncementWorker(
       await f.AnnounceAsync(discovery, ct);
     var count = features.Count();
     LogFeatures(count);
-    await Task.Delay(Timeout.Infinite, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Count}")]
