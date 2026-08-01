@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Options;
+using Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Mqtt;
 using Microsoft.Extensions.Options;
 
 namespace Batocera2Mqtt.Daemon;
@@ -21,7 +23,10 @@ public static class DaemonSetup
       // Add MQTT connection and abstraction
       .AddSingleton<MqttConnection>()
       .AddSingleton<EventDispatcher>()
-      .AddSingleton<DiscoveryPublisher>();
+      .AddSingleton<DiscoveryPublisher>()
+      .AddSingleton<StatePublisher>()
+      .AddSingleton<DeviceIdentity>()
+      .AddSingleton<Device>();
 
     // Setup AppSettings validators
     AddValidatedOptions<AppOptions, AppOptionsValidator>(

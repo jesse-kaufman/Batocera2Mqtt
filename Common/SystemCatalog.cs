@@ -1,17 +1,16 @@
 using System.Text.Json;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Common;
 
 /// <summary>
 /// Reads <c>game-systems.json</c> to provide dictionary of game system configurations.
 /// </summary>
-/// <param name="options">App options with path to JSON file.</param>
+/// <param name="gameSystemsFile">Path to JSON file.</param>
 /// <param name="logger">Logger instance.</param>
-public sealed class SystemCatalog(AppOptions options, ILogger<SystemCatalog> logger)
+public sealed class SystemCatalog(string gameSystemsFile, ILogger<SystemCatalog> logger)
 {
-  private readonly Dictionary<string, SystemInfo> _systems = Load(options.GameSystemsFile, logger);
+  private readonly Dictionary<string, SystemInfo> _systems = Load(gameSystemsFile, logger);
 
   /// <summary>
   /// Returns icon/name for given game system ID.
@@ -25,7 +24,7 @@ public sealed class SystemCatalog(AppOptions options, ILogger<SystemCatalog> log
 
   private static Dictionary<string, SystemInfo> Load(string filePath, ILogger logger)
   {
-    if (filePath is null || !File.Exists(filePath))
+    if (!File.Exists(filePath))
     {
       logger.LogWarning("Game systems file not found at {FilePath}; using defaults", filePath);
       return [];

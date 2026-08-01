@@ -1,11 +1,8 @@
-using System.Diagnostics;
-using System.Text.Json;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
 
-namespace Batocera2Mqtt.Common;
+namespace Batocera2Mqtt.Daemon.State;
 
-public sealed class Device(MqttConnection mqtt, DeviceIdentity deviceIdentity)
+public sealed class Device(StatePublisher publisher)
 {
   /// <summary>
   /// State of main sensor on Batocera device.
@@ -23,7 +20,7 @@ public sealed class Device(MqttConnection mqtt, DeviceIdentity deviceIdentity)
   /// <param name="newState">New device status.</param>
   /// <param name="mutate">Function for mutating attributes.</param>
   /// <param name="ct">Cancellation token.</param>
-  public async Task UpdateAsync(
+  public Task UpdateAsync(
     DeviceState? newState,
     Func<DeviceAttributes, DeviceAttributes> mutate,
     CancellationToken ct
@@ -37,12 +34,6 @@ public sealed class Device(MqttConnection mqtt, DeviceIdentity deviceIdentity)
       Timestamp = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz"),
     };
 
-    await mqtt.PublishJsonAsync(
-      deviceIdentity.StateTopic,
-      new DeviceStatePayload(State, Attributes),
-      AppJsonContext.Default.DeviceStatePayload,
-      true,
-      ct
-    );
+    return publisher.PublishAsync(this, ct);
   }
 }

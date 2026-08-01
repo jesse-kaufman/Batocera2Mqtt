@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 
-namespace Batocera2Mqtt.Common;
+namespace Batocera2Mqtt;
 
 [JsonSourceGenerationOptions(
   PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,

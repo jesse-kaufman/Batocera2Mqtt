@@ -1,9 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Batocera2Mqtt.Daemon.Options;
 using MQTTnet;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Mqtt;
 
 public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
   : IAsyncDisposable

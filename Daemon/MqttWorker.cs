@@ -1,8 +1,8 @@
-using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Features;
+using Batocera2Mqtt.Mqtt;
 
-namespace Batocera2Mqtt;
+namespace Batocera2Mqtt.Daemon;
 
 public partial class MqttWorker(
   MqttConnection mqtt,

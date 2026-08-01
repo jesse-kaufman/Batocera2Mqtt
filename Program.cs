@@ -4,6 +4,6 @@ using Batocera2Mqtt.Features;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddCommon().AddDaemon().AddFeatures();
+builder.Services.AddSingleton<SystemCatalog>().AddDaemon().AddFeatures();
 
 builder.Build().Run();

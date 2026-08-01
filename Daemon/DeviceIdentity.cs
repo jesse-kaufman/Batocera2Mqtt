@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
+using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Options;
 
-namespace Batocera2Mqtt.Common.Models;
+namespace Batocera2Mqtt.Daemon;
 
 public sealed partial class DeviceIdentity(DiscoveryOptions options)
 {
