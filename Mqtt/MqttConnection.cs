@@ -8,23 +8,25 @@ public sealed partial class MqttConnection : IAsyncDisposable
 {
   private readonly IMqttClient _client;
   private readonly MqttOptions _config;
+  private readonly string _willTopic;
   private readonly ILogger<MqttConnection> _logger;
   private readonly MqttClientOptions _options;
   private readonly SemaphoreSlim _gate = new(1, 1);
   private readonly CancellationTokenSource _shutdown = new();
   private readonly List<(string Topic, Func<string, Task> Handler)> _subscriptions = [];
 
-  public MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
+  public MqttConnection(ILogger<MqttConnection> logger, MqttOptions config, string willTopic)
   {
     _logger = logger;
     _config = config;
+    _willTopic = willTopic;
     _client = new MqttClientFactory().CreateMqttClient();
 
     _options = new MqttClientOptionsBuilder()
       .WithTcpServer(config.Host, config.Port)
       .WithCredentials(config.Username, config.Password)
       .WithClientId(config.ClientId)
-      .WithWillTopic(config.WillTopic)
+      .WithWillTopic(willTopic)
       .WithWillPayload("offline")
       .WithWillRetain(true)
       .Build();
@@ -50,12 +52,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
       await _client.ConnectAsync(_options, ct);
       LogConnected(_config.Host);
 
-      await _client.PublishStringAsync(
-        _config.WillTopic,
-        "online",
-        retain: true,
-        cancellationToken: ct
-      );
+      await _client.PublishStringAsync(_willTopic, "online", retain: true, cancellationToken: ct);
     }
     finally
     {
@@ -90,10 +87,12 @@ public sealed partial class MqttConnection : IAsyncDisposable
   /// <param name="e">Disconnect event args.</param>
   private async Task OnDisconnectedAsync(MqttClientDisconnectedEventArgs e)
   {
-    if (_shutdown.IsCancellationRequested)
+    // Only reconnect when an established connection dropped; a failed connect
+    // attempt raises this event too and is handled by the caller.
+    if (!e.ClientWasConnected || _shutdown.IsCancellationRequested)
       return;
 
-    LogDisconnected(_config.Host);
+    LogDisconnectReason(e.Exception, _config.Host, e.Reason, e.ReasonString ?? "(none)");
 
     var delay = TimeSpan.FromSeconds(1);
     while (!_shutdown.IsCancellationRequested)
@@ -101,23 +100,39 @@ public sealed partial class MqttConnection : IAsyncDisposable
       try
       {
         await Task.Delay(delay, _shutdown.Token);
-        await _client.ConnectAsync(_options, _shutdown.Token);
 
-        foreach (var (topic, _) in _subscriptions)
-          await _client.SubscribeAsync(topic, cancellationToken: _shutdown.Token);
+        await _gate.WaitAsync(_shutdown.Token);
+        try
+        {
+          if (_client.IsConnected)
+            return;
 
-        await _client.PublishStringAsync(
-          _config.WillTopic,
-          "online",
-          retain: true,
-          cancellationToken: _shutdown.Token
-        );
+          await _client.ConnectAsync(_options, _shutdown.Token);
+
+          foreach (var (topic, _) in _subscriptions)
+            await _client.SubscribeAsync(topic, cancellationToken: _shutdown.Token);
+
+          await _client.PublishStringAsync(
+            _willTopic,
+            "online",
+            retain: true,
+            cancellationToken: _shutdown.Token
+          );
+        }
+        finally
+        {
+          _gate.Release();
+        }
 
         LogReconnected(_config.Host);
 
         return;
       }
       catch (OperationCanceledException)
+      {
+        return;
+      }
+      catch (ObjectDisposedException)
       {
         return;
       }
@@ -180,6 +195,17 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT disconnected from {Host}")]
   private partial void LogDisconnected(string host);
+
+  [LoggerMessage(
+    Level = LogLevel.Warning,
+    Message = "MQTT disconnected from {Host}: reason={Reason} reasonString={ReasonString}"
+  )]
+  partial void LogDisconnectReason(
+    Exception? exception,
+    string host,
+    MqttClientDisconnectReason reason,
+    string reasonString
+  );
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT reconnected to {Host}")]
   private partial void LogReconnected(string host);

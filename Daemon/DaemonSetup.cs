@@ -23,12 +23,11 @@ public static class DaemonSetup
       .AddHostedService<StatePublisherWorker>()
       .AddHostedService<StdinEventListener>()
       // Add MQTT connection and abstraction
-      .AddSingleton(sp =>
-      {
-        var options = sp.GetRequiredService<MqttOptions>();
-        options.WillTopic = sp.GetRequiredService<DeviceIdentity>().AvailabilityTopic;
-        return new MqttConnection(sp.GetRequiredService<ILogger<MqttConnection>>(), options);
-      })
+      .AddSingleton(sp => new MqttConnection(
+        sp.GetRequiredService<ILogger<MqttConnection>>(),
+        sp.GetRequiredService<MqttOptions>(),
+        sp.GetRequiredService<DeviceIdentity>().AvailabilityTopic
+      ))
       .AddSingleton<EventDispatcher>()
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<DiscoveryPublisher>()

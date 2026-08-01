@@ -23,5 +23,4 @@ public sealed class MqttOptions
 
   [Required(AllowEmptyStrings = false)]
   public string? Password { get; set; }
-  public string WillTopic { get; set; } = "";
 }
