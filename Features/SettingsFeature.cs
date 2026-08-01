@@ -48,8 +48,8 @@ public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.SettingsChanged => HandleSettingsChangedAsync(ct),
-      BatoceraEvent.ControlsChanged => HandleControlsChangedAsync(ct),
+      BatoceraEvent.SettingsChanged => HandleSettingsChangedAsync(),
+      BatoceraEvent.ControlsChanged => HandleControlsChangedAsync(),
       _ => Task.CompletedTask,
     };
 
@@ -59,15 +59,19 @@ public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device
   /// Handles <c>settings-changed</c> event from Batocera.
   /// Updates "Last setting change" attribute on device.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleSettingsChangedAsync(CancellationToken ct) =>
-    device.UpdateAsync(null, a => a with { LastSettingsChange = DateTime.UtcNow }, ct);
+  private Task HandleSettingsChangedAsync()
+  {
+    device.Update(null, a => a with { LastSettingsChange = DateTime.UtcNow });
+    return Task.CompletedTask;
+  }
 
   /// <summary>
   /// Handles <c>controls-changed</c> event from Batocera.
   /// Updates "Last control mapping change" attribute on device.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleControlsChangedAsync(CancellationToken ct) =>
-    device.UpdateAsync(null, a => a with { LastControlMappingChange = DateTime.UtcNow }, ct);
+  private Task HandleControlsChangedAsync()
+  {
+    device.Update(null, a => a with { LastControlMappingChange = DateTime.UtcNow });
+    return Task.CompletedTask;
+  }
 }

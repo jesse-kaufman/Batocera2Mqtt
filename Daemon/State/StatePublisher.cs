@@ -13,12 +13,12 @@ public sealed class StatePublisher(MqttConnection mqtt, DeviceIdentity deviceIde
   /// <summary>
   /// Publishes state update for Home Assistant to ingest.
   /// </summary>
-  /// <param name="device">Device object containing state and attributes.</param>
+  /// <param name="payload">Object containing state and attributes.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishAsync(Device device, CancellationToken ct) =>
+  public Task PublishAsync(DeviceStatePayload payload, CancellationToken ct) =>
     mqtt.PublishJsonAsync(
       deviceIdentity.StateTopic,
-      new DeviceStatePayload(device.State, device.Attributes),
+      payload,
       AppJsonContext.Default.DeviceStatePayload,
       true,
       ct

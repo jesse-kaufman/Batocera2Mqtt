@@ -36,7 +36,7 @@ public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device de
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.Achievements => HandleAchievementsAsync(data, ct),
+      BatoceraEvent.Achievements => HandleAchievementsAsync(data),
       _ => Task.CompletedTask,
     };
 
@@ -47,16 +47,13 @@ public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device de
   /// <c>last_achievement_at</c> attribute.
   /// </summary>
   /// <param name="data">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleAchievementsAsync(string[] data, CancellationToken ct) =>
-    device.UpdateAsync(
+  private Task HandleAchievementsAsync(string[] data)
+  {
+    device.Update(
       null,
-      a =>
-        a with
-        {
-          LastAchievement = string.Join(", ", data),
-          LastAchievementAt = DateTime.UtcNow,
-        },
-      ct
+      a => a with { LastAchievement = string.Join(", ", data), LastAchievementAt = DateTime.UtcNow }
     );
+
+    return Task.CompletedTask;
+  }
 }

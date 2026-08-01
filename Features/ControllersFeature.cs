@@ -42,8 +42,8 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.ControllerConnected => HandleControllerConnectedAsync(data, ct),
-      BatoceraEvent.ControllerDisconnected => HandleControllerDisconnectedAsync(data, ct),
+      BatoceraEvent.ControllerConnected => HandleControllerConnectedAsync(data),
+      BatoceraEvent.ControllerDisconnected => HandleControllerDisconnectedAsync(data),
       _ => Task.CompletedTask,
     };
 
@@ -54,38 +54,40 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
   /// Increments number of controllers in attributes and adds controller to list.
   /// </summary>
   /// <param name="data">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleControllerConnectedAsync(string[] data, CancellationToken ct) =>
-    device.UpdateAsync(
+  private Task HandleControllerConnectedAsync(string[] data)
+  {
+    device.Update(
       null,
       a =>
         a with
         {
           ControllerCount = device.Attributes.ControllerCount + 1,
           ConnectedControllers = a.ConnectedControllers.Add(data[0]),
-        },
-      ct
+        }
     );
+
+    return Task.CompletedTask;
+  }
 
   /// <summary>
   /// Handles <c>controller-disconnected</c> event from Batocera.
   /// Decrements number of controllers in attributes and removes controller from list.
   /// </summary>
   /// <param name="data">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task HandleControllerDisconnectedAsync(string[] data, CancellationToken ct)
+  private Task HandleControllerDisconnectedAsync(string[] data)
   {
     var count = device.Attributes.ControllerCount;
 
-    await device.UpdateAsync(
+    device.Update(
       null,
       a =>
         a with
         {
           ControllerCount = count > 0 ? count - 1 : 0,
           ConnectedControllers = a.ConnectedControllers.Remove(data[0]),
-        },
-      ct
+        }
     );
+
+    return Task.CompletedTask;
   }
 }

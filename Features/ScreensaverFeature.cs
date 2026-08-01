@@ -36,8 +36,8 @@ public sealed class ScreensaverFeature(DeviceIdentity deviceIdentity, Device dev
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.ScreensaverStart => HandleScreensaverStartAsync(args, ct),
-      BatoceraEvent.ScreensaverStop => HandleScreensaverStopAsync(ct),
+      BatoceraEvent.ScreensaverStart => HandleScreensaverStartAsync(),
+      BatoceraEvent.ScreensaverStop => HandleScreensaverStopAsync(),
       _ => Task.CompletedTask,
     };
 
@@ -47,15 +47,18 @@ public sealed class ScreensaverFeature(DeviceIdentity deviceIdentity, Device dev
   /// Handles <c>screensaver-start</c> event. Sets device status to "screensaver"
   /// and sets <c>screensaver_running</c> attribute.
   /// </summary>
-  /// <param name="_">Ignored</param>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleScreensaverStartAsync(string[] _, CancellationToken ct) =>
-    device.UpdateAsync(DeviceState.Screensaver, a => a with { Screensaver = true }, ct);
+  private Task HandleScreensaverStartAsync()
+  {
+    device.Update(DeviceState.Screensaver, a => a with { Screensaver = true });
+    return Task.CompletedTask;
+  }
 
   /// <summary>
   /// Handles <c>screensaver-stop</c> event. Sets device state to "idle" and updates device attribute.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleScreensaverStopAsync(CancellationToken ct) =>
-    device.UpdateAsync(DeviceState.Idle, a => a with { Screensaver = true }, ct);
+  private Task HandleScreensaverStopAsync()
+  {
+    device.Update(DeviceState.Idle, a => a with { Screensaver = true });
+    return Task.CompletedTask;
+  }
 }

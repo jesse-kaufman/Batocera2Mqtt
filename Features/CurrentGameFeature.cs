@@ -68,10 +68,10 @@ public sealed class CurrentGameFeature(
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
-      BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
-      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args, ct),
-      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args, ct),
+      BatoceraEvent.GameStart => HandleGameStartAsync(args),
+      BatoceraEvent.GameEnd => HandleGameEndAsync(),
+      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args),
+      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args),
       _ => Task.CompletedTask,
     };
 
@@ -90,17 +90,17 @@ public sealed class CurrentGameFeature(
   /// Leaves device state as-is and sets game system-related attributes.
   /// </summary>
   /// <param name="args">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
+  private Task HandleSystemSelectedAsync(string[] args)
   {
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await device.UpdateAsync(
+    device.Update(
       null,
-      a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon },
-      ct
+      a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
     );
+
+    return Task.CompletedTask;
   }
 
   /// <summary>
@@ -108,14 +108,13 @@ public sealed class CurrentGameFeature(
   /// Leaves device state as-is and updates game-related attributes.
   /// </summary>
   /// <param name="args">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
+  private Task HandleGameSelectedAsync(string[] args)
   {
     var romPath = args[0];
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await device.UpdateAsync(
+    device.Update(
       null,
       a =>
         a with
@@ -126,9 +125,10 @@ public sealed class CurrentGameFeature(
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
-        },
-      ct
+        }
     );
+
+    return Task.CompletedTask;
   }
 
   /// <summary>
@@ -137,14 +137,13 @@ public sealed class CurrentGameFeature(
   /// and sets last game start time.
   /// </summary>
   /// <param name="args">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task HandleGameStartAsync(string[] args, CancellationToken ct)
+  private Task HandleGameStartAsync(string[] args)
   {
     var romPath = args[0];
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
-    await device.UpdateAsync(
+    device.Update(
       DeviceState.Playing,
       a =>
         a with
@@ -157,9 +156,10 @@ public sealed class CurrentGameFeature(
           SystemName = systemName,
           SystemIcon = systemIcon,
           LastGameStart = DateTime.UtcNow,
-        },
-      ct
+        }
     );
+
+    return Task.CompletedTask;
   }
 
   /// <summary>
@@ -167,9 +167,9 @@ public sealed class CurrentGameFeature(
   /// Sets device state to "idle", nulls game-related attributes, and sets
   /// last game end time.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private Task HandleGameEndAsync(CancellationToken ct) =>
-    device.UpdateAsync(
+  private Task HandleGameEndAsync()
+  {
+    device.Update(
       DeviceState.Idle,
       a =>
         a with
@@ -178,7 +178,9 @@ public sealed class CurrentGameFeature(
           RomFilename = null,
           CurrentGame = null,
           LastGameEnd = DateTime.UtcNow,
-        },
-      ct
+        }
     );
+
+    return Task.CompletedTask;
+  }
 }
