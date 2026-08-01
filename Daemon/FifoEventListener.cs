@@ -25,6 +25,28 @@ public sealed partial class FifoEventListener(
 
     LogListening(path);
 
+    // Opening and reading a FIFO are blocking syscalls that ignore the cancellation
+    // token, so shutdown would stall until the host's timeout expired. Writing a
+    // byte to our own pipe releases whichever call is blocked and lets the loop see
+    // that cancellation was requested.
+    await using var wakeOnShutdown = ct.Register(() =>
+    {
+      try
+      {
+        using var wake = new FileStream(path, FileMode.Open, FileAccess.Write);
+        wake.WriteByte((byte)'\n');
+        wake.Flush();
+      }
+      catch (IOException)
+      {
+        // The reader already exited and closed its end — nothing left to wake.
+      }
+      catch (Exception ex)
+      {
+        LogWakeFailed(ex, path);
+      }
+    });
+
     while (!ct.IsCancellationRequested)
     {
       try
@@ -35,7 +57,7 @@ public sealed partial class FifoEventListener(
           new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
         );
 
-        while (await reader.ReadLineAsync(ct) is { } line)
+        while (!ct.IsCancellationRequested && await reader.ReadLineAsync(ct) is { } line)
         {
           if (string.IsNullOrWhiteSpace(line))
             continue;
@@ -113,4 +135,10 @@ public sealed partial class FifoEventListener(
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Error reading event pipe at {Path}")]
   private partial void LogReadFailed(Exception? exception, string path);
+
+  [LoggerMessage(
+    Level = LogLevel.Debug,
+    Message = "Could not signal event pipe at {Path} during shutdown"
+  )]
+  private partial void LogWakeFailed(Exception? exception, string path);
 }

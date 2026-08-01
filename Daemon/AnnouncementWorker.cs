@@ -17,6 +17,9 @@ public partial class AnnouncementWorker(
     LogFeatures(count);
   }
 
-  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Count}")]
+  [LoggerMessage(
+    Level = LogLevel.Information,
+    Message = "Sending discovery announcements for {Count} entities"
+  )]
   private partial void LogFeatures(int count);
 }
