@@ -21,6 +21,9 @@ public sealed partial class EventDispatcher(
     // Screensaver feature
     ["screensaver-start"] = BatoceraEvent.ScreensaverStart,
     ["screensaver-stop"] = BatoceraEvent.ScreensaverStop,
+    // Settings feature
+    ["settings-changed"] = BatoceraEvent.SettingsChanged,
+    ["controls-changed"] = BatoceraEvent.ControlsChanged,
     // Controllers feature
     ["controller-connected"] = BatoceraEvent.ControllerConnected,
     ["controller-disconnected"] = BatoceraEvent.ControllerDisconnected,
