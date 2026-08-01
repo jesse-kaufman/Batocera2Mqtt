@@ -13,18 +13,38 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
   private readonly IMqttClient _client = new MqttClientFactory().CreateMqttClient();
 
   /// <summary>
-  /// Opens connection to MQTT server.
+  /// Guards against concurrent connection attempts.
+  /// </summary>
+  private readonly SemaphoreSlim _gate = new(1, 1);
+
+  /// <summary>
+  /// Connects to the MQTT server if not already connected.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
-  public async Task ConnectAsync(CancellationToken ct)
+  private async Task EnsureConnectedAsync(CancellationToken ct)
   {
-    var options = new MqttClientOptionsBuilder()
-      .WithTcpServer(config.Host, config.Port)
-      .WithCredentials(config.Username, config.Password)
-      .WithClientId(config.ClientId)
-      .Build();
-    await _client.ConnectAsync(options, ct);
-    LogConnected(config.Host);
+    if (_client.IsConnected)
+      return;
+
+    await _gate.WaitAsync(ct);
+    try
+    {
+      if (_client.IsConnected)
+        return;
+
+      var options = new MqttClientOptionsBuilder()
+        .WithTcpServer(config.Host, config.Port)
+        .WithCredentials(config.Username, config.Password)
+        .WithClientId(config.ClientId)
+        .Build();
+
+      await _client.ConnectAsync(options, ct);
+      LogConnected(config.Host);
+    }
+    finally
+    {
+      _gate.Release();
+    }
   }
 
   /// <summary>
@@ -34,12 +54,16 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
   /// <param name="payload">Payload to publish.</param>
   /// <param name="ct">Cancellation token/</param>
   /// <param name="retain">True to retain message, otherwise fault (default: true).</param>
-  public Task PublishAsync(
+  public async Task PublishAsync(
     string topic,
     string payload,
     CancellationToken ct,
     bool retain = false
-  ) => _client.PublishStringAsync(topic, payload, retain: retain, cancellationToken: ct);
+  )
+  {
+    await EnsureConnectedAsync(ct);
+    await _client.PublishStringAsync(topic, payload, retain: retain, cancellationToken: ct);
+  }
 
   /// <summary>
   /// Publishes a JSON payload to the given topic.
@@ -63,6 +87,7 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
   public ValueTask DisposeAsync()
   {
     _client.Dispose();
+    _gate.Dispose();
     LogDisconnected(config.Host);
     return ValueTask.CompletedTask;
   }

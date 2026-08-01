@@ -1,11 +1,9 @@
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Features;
-using Batocera2Mqtt.Mqtt;
 
 namespace Batocera2Mqtt.Daemon;
 
 public partial class MqttWorker(
-  MqttConnection mqtt,
   IEnumerable<IFeature> features,
   DiscoveryPublisher discovery,
   ILogger<MqttWorker> logger
@@ -13,7 +11,6 @@ public partial class MqttWorker(
 {
   protected override async Task ExecuteAsync(CancellationToken ct)
   {
-    await mqtt.ConnectAsync(ct);
     foreach (var f in features)
       await f.AnnounceAsync(discovery, ct);
     var count = features.Count();
