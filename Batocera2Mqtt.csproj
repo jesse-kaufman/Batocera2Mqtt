@@ -10,11 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content
-      Update="Features/CurrentGame/game-systems.json"
-      CopyToOutputDirectory="PreserveNewest"
-    />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />
+    <Content Update="Features/CurrentGame/game-systems.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
     <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
     <PackageReference Include="Roslynator.Analyzers" Version="4.15.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
