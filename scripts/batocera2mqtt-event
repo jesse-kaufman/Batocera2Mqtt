@@ -28,7 +28,7 @@ fi
 unset IFS
 
 # Opening a FIFO for writing blocks until a reader is present. Do the write in a
-# background subshell and kill it if the daemon never shows up, so a stopped
+# background sub-shell and kill it if the daemon never shows up, so a stopped
 # daemon can never hang EmulationStation.
 (printf '%s\n' "$line" > "$FIFO") &
 writer=$!
