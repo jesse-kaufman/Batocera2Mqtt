@@ -4,18 +4,29 @@ using MQTTnet;
 
 namespace Batocera2Mqtt.Mqtt;
 
-public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
-  : IAsyncDisposable
+public sealed partial class MqttConnection : IAsyncDisposable
 {
-  /// <summary>
-  /// MQTT client.
-  /// </summary>
-  private readonly IMqttClient _client = new MqttClientFactory().CreateMqttClient();
-
-  /// <summary>
-  /// Guards against concurrent connection attempts.
-  /// </summary>
+  private readonly IMqttClient _client;
+  private readonly MqttOptions _config;
+  private readonly ILogger<MqttConnection> _logger;
+  private readonly MqttClientOptions _options;
   private readonly SemaphoreSlim _gate = new(1, 1);
+  private readonly CancellationTokenSource _shutdown = new();
+
+  public MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
+  {
+    _logger = logger;
+    _config = config;
+    _client = new MqttClientFactory().CreateMqttClient();
+
+    _options = new MqttClientOptionsBuilder()
+      .WithTcpServer(config.Host, config.Port)
+      .WithCredentials(config.Username, config.Password)
+      .WithClientId(config.ClientId)
+      .Build();
+
+    _client.DisconnectedAsync += OnDisconnectedAsync;
+  }
 
   /// <summary>
   /// Connects to the MQTT server if not already connected.
@@ -32,18 +43,45 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
       if (_client.IsConnected)
         return;
 
-      var options = new MqttClientOptionsBuilder()
-        .WithTcpServer(config.Host, config.Port)
-        .WithCredentials(config.Username, config.Password)
-        .WithClientId(config.ClientId)
-        .Build();
-
-      await _client.ConnectAsync(options, ct);
-      LogConnected(config.Host);
+      await _client.ConnectAsync(_options, ct);
+      LogConnected(_config.Host);
     }
     finally
     {
       _gate.Release();
+    }
+  }
+
+  /// <summary>
+  /// Reconnects with exponential backoff after an unexpected disconnect.
+  /// </summary>
+  /// <param name="e">Disconnect event args.</param>
+  private async Task OnDisconnectedAsync(MqttClientDisconnectedEventArgs e)
+  {
+    if (_shutdown.IsCancellationRequested)
+      return;
+
+    LogDisconnected(_config.Host);
+
+    var delay = TimeSpan.FromSeconds(1);
+    while (!_shutdown.IsCancellationRequested)
+    {
+      try
+      {
+        await Task.Delay(delay, _shutdown.Token);
+        await _client.ConnectAsync(_options, _shutdown.Token);
+        LogReconnected(_config.Host);
+        return;
+      }
+      catch (OperationCanceledException)
+      {
+        return;
+      }
+      catch (Exception ex)
+      {
+        LogReconnectFailed(ex, delay.TotalSeconds);
+        delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 30));
+      }
     }
   }
 
@@ -84,12 +122,13 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
   /// <summary>
   /// Disposes connection to MQTT server.
   /// </summary>
-  public ValueTask DisposeAsync()
+  public async ValueTask DisposeAsync()
   {
+    await _shutdown.CancelAsync();
     _client.Dispose();
     _gate.Dispose();
-    LogDisconnected(config.Host);
-    return ValueTask.CompletedTask;
+    _shutdown.Dispose();
+    LogDisconnected(_config.Host);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Host}")]
@@ -97,4 +136,10 @@ public sealed partial class MqttConnection(ILogger<MqttConnection> logger, MqttO
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT disconnected from {Host}")]
   private partial void LogDisconnected(string host);
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT reconnected to {Host}")]
+  private partial void LogReconnected(string host);
+
+  [LoggerMessage(Level = LogLevel.Warning, Message = "MQTT reconnect failed; retrying in {Delay}s")]
+  private partial void LogReconnectFailed(Exception ex, double delay);
 }
