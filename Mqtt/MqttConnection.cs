@@ -12,6 +12,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
   private readonly MqttClientOptions _options;
   private readonly SemaphoreSlim _gate = new(1, 1);
   private readonly CancellationTokenSource _shutdown = new();
+  private readonly List<(string Topic, Func<string, Task> Handler)> _subscriptions = [];
 
   public MqttConnection(ILogger<MqttConnection> logger, MqttOptions config)
   {
@@ -53,6 +54,27 @@ public sealed partial class MqttConnection : IAsyncDisposable
   }
 
   /// <summary>
+  /// Subscribes to a topic and invokes the handler for each message received.
+  /// </summary>
+  /// <param name="topic">Topic to subscribe to.</param>
+  /// <param name="handler">Handler invoked with each message payload.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public async Task SubscribeAsync(string topic, Func<string, Task> handler, CancellationToken ct)
+  {
+    await EnsureConnectedAsync(ct);
+
+    _subscriptions.Add((topic, handler));
+    _client.ApplicationMessageReceivedAsync += async e =>
+    {
+      if (e.ApplicationMessage.Topic == topic)
+        await handler(e.ApplicationMessage.ConvertPayloadToString() ?? "");
+    };
+
+    await _client.SubscribeAsync(topic, cancellationToken: ct);
+    LogSubscribed(topic);
+  }
+
+  /// <summary>
   /// Reconnects with exponential backoff after an unexpected disconnect.
   /// </summary>
   /// <param name="e">Disconnect event args.</param>
@@ -70,7 +92,12 @@ public sealed partial class MqttConnection : IAsyncDisposable
       {
         await Task.Delay(delay, _shutdown.Token);
         await _client.ConnectAsync(_options, _shutdown.Token);
+
+        foreach (var (topic, _) in _subscriptions)
+          await _client.SubscribeAsync(topic, cancellationToken: _shutdown.Token);
+
         LogReconnected(_config.Host);
+
         return;
       }
       catch (OperationCanceledException)
@@ -142,4 +169,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
   [LoggerMessage(Level = LogLevel.Warning, Message = "MQTT reconnect failed; retrying in {Delay}s")]
   private partial void LogReconnectFailed(Exception ex, double delay);
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "MQTT subscribed to {Topic}")]
+  private partial void LogSubscribed(string topic);
 }
