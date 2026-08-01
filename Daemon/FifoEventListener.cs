@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using Batocera2Mqtt.Daemon.Options;
+
+namespace Batocera2Mqtt.Daemon;
+
+/// <summary>
+/// Reads Batocera events from a named pipe (FIFO) and dispatches them.
+/// Each event script invocation opens the pipe, writes one line, and closes it.
+/// </summary>
+/// <param name="dispatcher">Dispatcher for incoming events.</param>
+/// <param name="options">App options with path to the event pipe.</param>
+/// <param name="logger">Logger instance.</param>
+public sealed partial class FifoEventListener(
+  EventDispatcher dispatcher,
+  AppOptions options,
+  ILogger<FifoEventListener> logger
+) : BackgroundService
+{
+  protected override async Task ExecuteAsync(CancellationToken ct)
+  {
+    var path = options.EventPipe;
+
+    if (!await TryCreatePipeAsync(path, ct))
+      return;
+
+    LogListening(path);
+
+    while (!ct.IsCancellationRequested)
+    {
+      try
+      {
+        // Opening blocks until a writer connects; the read loop ends at EOF when
+        // the last writer closes, so the pipe is reopened for the next event.
+        using var reader = new StreamReader(
+          new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+        );
+
+        while (await reader.ReadLineAsync(ct) is { } line)
+        {
+          if (string.IsNullOrWhiteSpace(line))
+            continue;
+
+          var parts = line.Split(
+            '|',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+          );
+
+          if (parts.Length == 0)
+            continue;
+
+          await dispatcher.DispatchAsync(parts[0], parts[1..], ct);
+        }
+      }
+      catch (OperationCanceledException)
+      {
+        return;
+      }
+      catch (Exception ex)
+      {
+        LogReadFailed(ex, path);
+        await Task.Delay(TimeSpan.FromSeconds(1), ct);
+      }
+    }
+  }
+
+  /// <summary>
+  /// Creates the FIFO via mkfifo if it does not already exist.
+  /// </summary>
+  /// <param name="path">Path to the FIFO.</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>True if the FIFO exists and is usable.</returns>
+  private async Task<bool> TryCreatePipeAsync(string path, CancellationToken ct)
+  {
+    if (File.Exists(path))
+      return true;
+
+    try
+    {
+      Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+      using var mkfifo = Process.Start(
+        new ProcessStartInfo("mkfifo", [path]) { RedirectStandardError = true }
+      );
+
+      if (mkfifo is null)
+      {
+        LogCreateFailed(null, path);
+        return false;
+      }
+
+      await mkfifo.WaitForExitAsync(ct);
+
+      if (mkfifo.ExitCode != 0)
+      {
+        LogCreateFailed(null, path);
+        return false;
+      }
+
+      return true;
+    }
+    catch (Exception ex)
+    {
+      LogCreateFailed(ex, path);
+      return false;
+    }
+  }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "Listening for events on {Path}")]
+  private partial void LogListening(string path);
+
+  [LoggerMessage(Level = LogLevel.Error, Message = "Could not create event pipe at {Path}")]
+  private partial void LogCreateFailed(Exception? exception, string path);
+
+  [LoggerMessage(Level = LogLevel.Error, Message = "Error reading event pipe at {Path}")]
+  private partial void LogReadFailed(Exception? exception, string path);
+}

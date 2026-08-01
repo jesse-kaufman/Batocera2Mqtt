@@ -21,7 +21,7 @@ public static class DaemonSetup
       .AddHostedService<AnnouncementWorker>()
       .AddHostedService<MqttCommandListener>()
       .AddHostedService<StatePublisherWorker>()
-      .AddHostedService<StdinEventListener>()
+      .AddHostedService<FifoEventListener>()
       // Add MQTT connection and abstraction
       .AddSingleton(sp => new MqttConnection(
         sp.GetRequiredService<ILogger<MqttConnection>>(),
