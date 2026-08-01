@@ -8,6 +8,9 @@ public record class DiscoveryBase
   public string? UniqueId { get; init; }
   public DeviceInfo? Device { get; init; }
   public string? Icon { get; init; }
+  public string? AvailabilityTopic { get; init; }
+  public string PayloadAvailable { get; init; } = "online";
+  public string PayloadNotAvailable { get; init; } = "offline";
 
   /// <summary>
   /// Adds device identity to partial discovery payload.
@@ -20,5 +23,6 @@ public record class DiscoveryBase
     {
       Device = deviceIdentity.ToDeviceInfo(),
       UniqueId = $"{deviceIdentity.Id}_{entityId}",
+      AvailabilityTopic = deviceIdentity.AvailabilityTopic,
     };
 }

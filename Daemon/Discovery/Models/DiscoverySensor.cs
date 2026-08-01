@@ -28,11 +28,6 @@ public record class DiscoverySensor : DiscoveryBase, IDiscovery
   public string? UnitOfMeasurement { get; init; }
 
   /// <summary>
-  /// MQTT topic where availability changes are reported.
-  /// </summary>
-  public string? AvailabilityTopic { get; init; }
-
-  /// <summary>
   /// Template for formatting state value read from MQTT payload.
   /// </summary>
   public string? ValueTemplate { get; init; }

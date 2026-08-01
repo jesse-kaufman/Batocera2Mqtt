@@ -24,6 +24,9 @@ public sealed partial class MqttConnection : IAsyncDisposable
       .WithTcpServer(config.Host, config.Port)
       .WithCredentials(config.Username, config.Password)
       .WithClientId(config.ClientId)
+      .WithWillTopic(config.WillTopic)
+      .WithWillPayload("offline")
+      .WithWillRetain(true)
       .Build();
 
     _client.DisconnectedAsync += OnDisconnectedAsync;
@@ -46,6 +49,13 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
       await _client.ConnectAsync(_options, ct);
       LogConnected(_config.Host);
+
+      await _client.PublishStringAsync(
+        _config.WillTopic,
+        "online",
+        retain: true,
+        cancellationToken: ct
+      );
     }
     finally
     {
@@ -95,6 +105,13 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
         foreach (var (topic, _) in _subscriptions)
           await _client.SubscribeAsync(topic, cancellationToken: _shutdown.Token);
+
+        await _client.PublishStringAsync(
+          _config.WillTopic,
+          "online",
+          retain: true,
+          cancellationToken: _shutdown.Token
+        );
 
         LogReconnected(_config.Host);
 

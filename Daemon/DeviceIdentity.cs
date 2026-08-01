@@ -33,6 +33,11 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   public string CommandTopic => $"{BaseTopic}/command";
 
   /// <summary>
+  /// Availability topic for device.
+  /// </summary>
+  public string AvailabilityTopic => $"{BaseTopic}/availability";
+
+  /// <summary>
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>
