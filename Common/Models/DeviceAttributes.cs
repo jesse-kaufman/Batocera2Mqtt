@@ -16,10 +16,10 @@ public sealed record DeviceAttributes
   public string? SystemName { get; init; }
   public string? SystemIcon { get; init; }
   public bool? Screensaver { get; init; }
-  public int ControllerCount { get; init; }
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedSet<string> ConnectedControllers { get; init; } = [];
+  public int ControllerCount => ConnectedControllers.Count;
   public string? LastAchievement { get; init; }
   public DateTime? LastAchievementAt { get; init; }
   public DateTime? LastSettingsChange { get; init; }

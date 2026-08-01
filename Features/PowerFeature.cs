@@ -87,7 +87,6 @@ public sealed partial class PowerFeature(
   private readonly DeviceAttributes _defaultAttributes = new()
   {
     ConnectedControllers = [],
-    ControllerCount = 0,
     CurrentGame = null,
     RomFilename = null,
     Screensaver = false,

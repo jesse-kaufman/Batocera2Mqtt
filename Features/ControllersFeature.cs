@@ -56,16 +56,7 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
   /// <param name="data">Event data.</param>
   private Task HandleControllerConnectedAsync(string[] data)
   {
-    device.Update(
-      null,
-      a =>
-        a with
-        {
-          ControllerCount = device.Attributes.ControllerCount + 1,
-          ConnectedControllers = a.ConnectedControllers.Add(data[0]),
-        }
-    );
-
+    device.Update(null, a => a with { ConnectedControllers = a.ConnectedControllers.Add(data[0]) });
     return Task.CompletedTask;
   }
 
@@ -76,18 +67,10 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
   /// <param name="data">Event data.</param>
   private Task HandleControllerDisconnectedAsync(string[] data)
   {
-    var count = device.Attributes.ControllerCount;
-
     device.Update(
       null,
-      a =>
-        a with
-        {
-          ControllerCount = count > 0 ? count - 1 : 0,
-          ConnectedControllers = a.ConnectedControllers.Remove(data[0]),
-        }
+      a => a with { ConnectedControllers = a.ConnectedControllers.Remove(data[0]) }
     );
-
     return Task.CompletedTask;
   }
 }
