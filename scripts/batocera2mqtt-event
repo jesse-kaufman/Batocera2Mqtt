@@ -1,0 +1,40 @@
+#!/bin/sh
+#
+# Batocera/EmulationStation event forwarder.
+#
+# Symlinked into each event directory under /userdata/system/scripts/. The event
+# name is taken from the name of the directory the symlink lives in, so a link at
+# /userdata/system/scripts/game-start/batocera2mqtt-event reports "game-start".
+#
+# Arguments arrive as proper argv (values may contain spaces), so they are joined
+# with "|" rather than whitespace to keep each one intact. The daemon splits on
+# the same delimiter.
+
+FIFO="${BATOCERA2MQTT_FIFO:-/var/run/batocera2mqtt.fifo}"
+
+# Nothing is listening; drop the event rather than blocking on the open.
+[ -p "$FIFO" ] || exit 0
+
+# Deliberately NOT resolving the symlink: the event name comes from where the
+# link lives, not from where it points.
+event=$(basename "$(dirname "$0")")
+
+IFS='|'
+if [ "$#" -eq 0 ]; then
+  line="$event"
+else
+  line="$event|$*"
+fi
+unset IFS
+
+# Opening a FIFO for writing blocks until a reader is present. Do the write in a
+# background subshell and kill it if the daemon never shows up, so a stopped
+# daemon can never hang EmulationStation.
+(printf '%s\n' "$line" > "$FIFO") &
+writer=$!
+(sleep 2; kill "$writer" 2>/dev/null) &
+killer=$!
+wait "$writer" 2>/dev/null
+kill "$killer" 2>/dev/null
+
+exit 0
