@@ -11,7 +11,12 @@ namespace Batocera2Mqtt.Features;
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
-public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
+/// <param name="logger">Logger instance</param>
+public sealed partial class PowerFeature(
+  DeviceIdentity deviceIdentity,
+  Device device,
+  ILogger<PowerFeature> logger
+) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -25,6 +30,10 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) :
       BatoceraEvent.Suspend,
       BatoceraEvent.Wake,
     };
+
+  /// <inheritdoc />
+  public IReadOnlySet<BatoceraCommand> Commands { get; } =
+    new HashSet<BatoceraCommand> { BatoceraCommand.Shutdown, BatoceraCommand.Reboot };
 
   /// <inheritdoc/>
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
@@ -65,6 +74,16 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) :
       _ => Task.CompletedTask,
     };
 
+  /// <inheritdoc />
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
+  {
+    LogCommandReceived(command);
+    return Task.CompletedTask;
+  }
+
+  /// <summary>
+  /// Default attributes reset to for shutdown/reboot.
+  /// </summary>
   private readonly DeviceAttributes _defaultAttributes = new()
   {
     ConnectedControllers = [],
@@ -123,4 +142,7 @@ public sealed class PowerFeature(DeviceIdentity deviceIdentity, Device device) :
     device.Update(DeviceState.Idle, a => a);
     return Task.CompletedTask;
   }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "Power command received: {Command}")]
+  private partial void LogCommandReceived(BatoceraCommand command);
 }

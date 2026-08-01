@@ -13,10 +13,12 @@ namespace Batocera2Mqtt.Features;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="systems">Game system catalog.</param>
-public sealed class CurrentGameFeature(
+/// <param name="logger">Logger instance.</param>
+public sealed partial class CurrentGameFeature(
   DeviceIdentity deviceIdentity,
   Device device,
-  SystemCatalog systems
+  SystemCatalog systems,
+  ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
   /// <inheritdoc />
@@ -28,6 +30,10 @@ public sealed class CurrentGameFeature(
       BatoceraEvent.GameSelected,
       BatoceraEvent.SystemSelected,
     };
+
+  /// <inheritdoc />
+  public IReadOnlySet<BatoceraCommand> Commands { get; } =
+    new HashSet<BatoceraCommand> { BatoceraCommand.Quit };
 
   /// <inheritdoc/>
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
@@ -74,6 +80,13 @@ public sealed class CurrentGameFeature(
       BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args),
       _ => Task.CompletedTask,
     };
+
+  /// <inheritdoc />
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
+  {
+    LogCommandReceived(command);
+    return Task.CompletedTask;
+  }
 
   // --- Private Helpers ---
 
@@ -183,4 +196,7 @@ public sealed class CurrentGameFeature(
 
     return Task.CompletedTask;
   }
+
+  [LoggerMessage(Level = LogLevel.Information, Message = "Game command received: {Command}")]
+  private partial void LogCommandReceived(BatoceraCommand command);
 }
