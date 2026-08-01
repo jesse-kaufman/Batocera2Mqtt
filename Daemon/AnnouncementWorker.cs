@@ -3,10 +3,10 @@ using Batocera2Mqtt.Features;
 
 namespace Batocera2Mqtt.Daemon;
 
-public partial class MqttWorker(
+public partial class AnnouncementWorker(
   IEnumerable<IFeature> features,
   DiscoveryPublisher discovery,
-  ILogger<MqttWorker> logger
+  ILogger<AnnouncementWorker> logger
 ) : BackgroundService
 {
   protected override async Task ExecuteAsync(CancellationToken ct)

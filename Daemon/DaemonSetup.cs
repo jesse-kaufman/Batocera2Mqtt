@@ -18,7 +18,7 @@ public static class DaemonSetup
   {
     services
       // Add hosted services
-      .AddHostedService<MqttWorker>()
+      .AddHostedService<AnnouncementWorker>()
       .AddHostedService<StdinEventListener>()
       // Add MQTT connection and abstraction
       .AddSingleton<MqttConnection>()
