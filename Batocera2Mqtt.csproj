@@ -6,11 +6,15 @@
     <UserSecretsId>dotnet-Batocera2Mqtt-b36ad12c-5832-44e7-8659-595bd4405185</UserSecretsId>
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Update="Features/CurrentGame/game-systems.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content
+      Update="Features/CurrentGame/game-systems.json"
+      CopyToOutputDirectory="PreserveNewest"
+    />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
     <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
     <PackageReference Include="Roslynator.Analyzers" Version="4.15.0">
