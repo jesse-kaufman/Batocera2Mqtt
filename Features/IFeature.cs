@@ -30,4 +30,17 @@ public interface IFeature
   /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct);
+
+  /// <summary>
+  /// Set of commands handled by feature.
+  /// </summary>
+  public IReadOnlySet<BatoceraCommand> Commands => new HashSet<BatoceraCommand>();
+
+  /// <summary>
+  /// Handles incoming command for feature.
+  /// </summary>
+  /// <param name="command">Command type.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct) =>
+    Task.CompletedTask;
 }
