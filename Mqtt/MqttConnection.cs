@@ -49,7 +49,17 @@ public sealed partial class MqttConnection : IAsyncDisposable
       if (_client.IsConnected)
         return;
 
-      await _client.ConnectAsync(_options, ct);
+      // A rejected connection comes back as a result code rather than an
+      // exception, so it has to be checked explicitly — otherwise the failure
+      // only surfaces later as a confusing "client is not connected" error.
+      var result = await _client.ConnectAsync(_options, ct);
+
+      if (result.ResultCode != MqttClientConnectResultCode.Success)
+      {
+        LogConnectRejected(_config.Host, result.ResultCode);
+        throw new MqttConnectionRejectedException(_config.Host, result.ResultCode);
+      }
+
       LogConnected(_config.Host);
 
       await _client.PublishStringAsync(_willTopic, "online", retain: true, cancellationToken: ct);
@@ -192,6 +202,12 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT connected to {Host}")]
   private partial void LogConnected(string host);
+
+  [LoggerMessage(
+    Level = LogLevel.Error,
+    Message = "MQTT broker {Host} rejected the connection: {ResultCode}"
+  )]
+  private partial void LogConnectRejected(string host, MqttClientConnectResultCode resultCode);
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT disconnected from {Host}")]
   private partial void LogDisconnected(string host);
