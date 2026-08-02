@@ -53,10 +53,14 @@ public sealed partial class EventDispatcher(
       LogUnhandledEvent(rawName);
       return;
     }
+    LogHandledEvent(rawName);
     foreach (var f in features.Where(f => f.Handles.Contains(eventType)))
       await f.HandleEventAsync(eventType, data, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Unhandled event: {EventName}")]
   private partial void LogUnhandledEvent(string eventName);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Handling event: {EventName}")]
+  private partial void LogHandledEvent(string eventName);
 }
