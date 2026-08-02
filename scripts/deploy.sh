@@ -29,7 +29,7 @@ scp "$REPO/appsettings.json" "$SSH:$TARGET/appsettings.json"
 scp "$REPO/Data/game-systems.json" "$SSH:$TARGET/Data/game-systems.json"
 
 echo "==> Installing service script"
-scp "$REPO/scripts/batocera2mqtt" "$SSH:/userdata/system/services/batocera2mqtt"
+scp "$REPO/scripts/batocera2mqtt.service" "$SSH:/userdata/system/services/batocera2mqtt"
 
 echo "==> Installing event forwarder"
 scp "$REPO/scripts/batocera2mqtt-event" "$SSH:$TARGET/batocera2mqtt-event"
