@@ -1,5 +1,3 @@
-using Batocera2Mqtt.Common.Models;
-
 namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 /// <summary>
