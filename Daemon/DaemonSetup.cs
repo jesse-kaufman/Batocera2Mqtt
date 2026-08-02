@@ -30,6 +30,7 @@ public static class DaemonSetup
       ))
       .AddSingleton<EventDispatcher>()
       .AddSingleton<CommandDispatcher>()
+      .AddSingleton<CommandRunner>()
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<DeviceIdentity>()
@@ -45,6 +46,10 @@ public static class DaemonSetup
     AddValidatedOptions<MqttOptions, MqttOptionsValidator>(
       services.AddOptions<MqttOptions>().BindConfiguration(MqttOptions.SectionName)
     );
+
+    // Commands have no required values; an unset command is simply not run.
+    services.AddOptions<CommandOptions>().BindConfiguration(CommandOptions.SectionName);
+    services.AddSingleton(sp => sp.GetRequiredService<IOptions<CommandOptions>>().Value);
 
     /// <summary>
     /// Sets up validators for AppSettings sections without relying on reflection for typing.

@@ -11,10 +11,12 @@ namespace Batocera2Mqtt.Features;
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
+/// <param name="commands">Runner for configured shell commands.</param>
 /// <param name="logger">Logger instance</param>
 public sealed partial class PowerFeature(
   DeviceIdentity deviceIdentity,
   Device device,
+  CommandRunner commands,
   ILogger<PowerFeature> logger
 ) : IFeature
 {
@@ -78,7 +80,7 @@ public sealed partial class PowerFeature(
   public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
   {
     LogCommandReceived(command);
-    return Task.CompletedTask;
+    return commands.RunAsync(command, ct);
   }
 
   /// <summary>
