@@ -11,6 +11,7 @@ namespace Batocera2Mqtt;
 )]
 [JsonSerializable(typeof(DiscoverySensor))]
 [JsonSerializable(typeof(DiscoveryButton))]
+[JsonSerializable(typeof(DiscoveryImage))]
 [JsonSerializable(typeof(DeviceInfo))]
 [JsonSerializable(typeof(DeviceAttributes))]
 [JsonSerializable(typeof(DeviceStatePayload))]
