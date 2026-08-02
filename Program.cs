@@ -11,6 +11,11 @@ var builder = Host.CreateApplicationBuilder(args);
 // User-owned overrides, layered on top of the release-owned appsettings.json.
 builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
 
+// The host registers these before the file above, so re-apply them to keep the
+// documented precedence: command line > environment > appsettings.local.json.
+builder.Configuration.AddEnvironmentVariables();
+builder.Configuration.AddCommandLine(args);
+
 builder
   .Services.AddSingleton(sp => new SystemCatalog(
     sp.GetRequiredService<AppOptions>().GameSystemsFile,
