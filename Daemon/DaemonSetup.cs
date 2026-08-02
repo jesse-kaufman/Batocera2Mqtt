@@ -33,6 +33,7 @@ public static class DaemonSetup
       .AddSingleton<CommandRunner>()
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<StatePublisher>()
+      .AddSingleton<CoverImagePublisher>()
       .AddSingleton<DeviceIdentity>()
       .AddSingleton<Device>();
 

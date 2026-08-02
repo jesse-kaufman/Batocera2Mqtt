@@ -174,6 +174,24 @@ public sealed partial class MqttConnection : IAsyncDisposable
   }
 
   /// <summary>
+  /// Publishes a binary payload to the given topic.
+  /// </summary>
+  /// <param name="topic">Topic on which to publish.</param>
+  /// <param name="payload">Payload to publish.</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <param name="retain">True to retain message, otherwise false (default: false).</param>
+  public async Task PublishBinaryAsync(
+    string topic,
+    byte[] payload,
+    CancellationToken ct,
+    bool retain = false
+  )
+  {
+    await EnsureConnectedAsync(ct);
+    await _client.PublishBinaryAsync(topic, payload, retain: retain, cancellationToken: ct);
+  }
+
+  /// <summary>
   /// Publishes a JSON payload to the given topic.
   /// </summary>
   /// <param name="topic">Topic on which to publish.</param>

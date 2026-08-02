@@ -17,4 +17,10 @@ public sealed class AppOptions
   /// </summary>
   [Required(AllowEmptyStrings = false)]
   public string EventPipe { get; set; } = "/var/run/batocera2mqtt.fifo";
+
+  /// <summary>
+  /// Image published when no game is running, or when a game has no cover art.
+  /// </summary>
+  [Required(AllowEmptyStrings = false)]
+  public string DefaultImage { get; set; } = "/usr/share/batocera/splash/boot-logo.png";
 }

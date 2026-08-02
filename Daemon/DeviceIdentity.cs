@@ -38,6 +38,11 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   public string AvailabilityTopic => $"{BaseTopic}/availability";
 
   /// <summary>
+  /// Topic carrying cover art for the running game.
+  /// </summary>
+  public string CurrentGameImageTopic => $"{BaseTopic}/image/current-game";
+
+  /// <summary>
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>

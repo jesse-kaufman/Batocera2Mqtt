@@ -12,11 +12,13 @@ namespace Batocera2Mqtt.Features;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="commands">Runner for configured shell commands.</param>
+/// <param name="covers">Publisher for game cover art.</param>
 /// <param name="logger">Logger instance</param>
 public sealed partial class PowerFeature(
   DeviceIdentity deviceIdentity,
   Device device,
   CommandRunner commands,
+  CoverImagePublisher covers,
   ILogger<PowerFeature> logger
 ) : IFeature
 {
@@ -66,12 +68,12 @@ public sealed partial class PowerFeature(
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.Quit => HandleShutdownAsync(),
-      BatoceraEvent.Reboot => HandleRebootAsync(),
+      BatoceraEvent.Quit => HandleShutdownAsync(ct),
+      BatoceraEvent.Reboot => HandleRebootAsync(ct),
       BatoceraEvent.Resume => HandleWakeAsync(),
-      BatoceraEvent.Shutdown => HandleShutdownAsync(),
-      BatoceraEvent.Sleep => HandleSleepAsync(),
-      BatoceraEvent.Suspend => HandleSleepAsync(),
+      BatoceraEvent.Shutdown => HandleShutdownAsync(ct),
+      BatoceraEvent.Sleep => HandleSleepAsync(ct),
+      BatoceraEvent.Suspend => HandleSleepAsync(ct),
       BatoceraEvent.Wake => HandleWakeAsync(),
       _ => Task.CompletedTask,
     };
@@ -110,29 +112,32 @@ public sealed partial class PowerFeature(
   /// Handles <c>quit</c>/<c>shutdown</c> events.
   /// Sets device status to "shutdown" and resets attributes.
   /// </summary>
-  private Task HandleShutdownAsync()
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleShutdownAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Off, _ => MaybeSetLastGameEnd(device.State));
-    return Task.CompletedTask;
+    return covers.PublishAsync(null, ct);
   }
 
   /// <summary>
   /// Handles <c>suspend</c>/<c>sleep</c> events.
   /// Sets device status to "sleep" and resets attributes.
   /// </summary>
-  private Task HandleSleepAsync()
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleSleepAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Sleeping, _ => MaybeSetLastGameEnd(device.State));
-    return Task.CompletedTask;
+    return covers.PublishAsync(null, ct);
   }
 
   /// <summary>
   /// Handles <c>reboot</c> event. Sets device status to "reboot" and resets attributes.
   /// </summary>
-  private Task HandleRebootAsync()
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleRebootAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Rebooting, _ => MaybeSetLastGameEnd(device.State));
-    return Task.CompletedTask;
+    return covers.PublishAsync(null, ct);
   }
 
   /// <summary>

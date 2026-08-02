@@ -14,12 +14,14 @@ namespace Batocera2Mqtt.Features;
 /// <param name="device">Current device state.</param>
 /// <param name="systems">Game system catalog.</param>
 /// <param name="commands">Runner for configured shell commands.</param>
+/// <param name="covers">Publisher for game cover art.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceIdentity deviceIdentity,
   Device device,
   SystemCatalog systems,
   CommandRunner commands,
+  CoverImagePublisher covers,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
@@ -51,6 +53,14 @@ public sealed partial class CurrentGameFeature(
       }
     ),
     Entity.Create(
+      "current_game_cover",
+      new DiscoveryImage
+      {
+        Name = "Current game cover",
+        ImageTopic = deviceIdentity.CurrentGameImageTopic,
+      }
+    ),
+    Entity.Create(
       "game_system",
       new DiscoverySensor
       {
@@ -76,8 +86,8 @@ public sealed partial class CurrentGameFeature(
   public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
     type switch
     {
-      BatoceraEvent.GameStart => HandleGameStartAsync(args),
-      BatoceraEvent.GameEnd => HandleGameEndAsync(),
+      BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
+      BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
       BatoceraEvent.GameSelected => HandleGameSelectedAsync(args),
       BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args),
       _ => Task.CompletedTask,
@@ -152,7 +162,8 @@ public sealed partial class CurrentGameFeature(
   /// and sets last game start time.
   /// </summary>
   /// <param name="args">Event data.</param>
-  private Task HandleGameStartAsync(string[] args)
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleGameStartAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
     var systemId = GetSystemId(romPath);
@@ -174,7 +185,7 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return Task.CompletedTask;
+    return covers.PublishAsync(romPath, ct);
   }
 
   /// <summary>
@@ -182,7 +193,8 @@ public sealed partial class CurrentGameFeature(
   /// Sets device state to "idle", nulls game-related attributes, and sets
   /// last game end time.
   /// </summary>
-  private Task HandleGameEndAsync()
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleGameEndAsync(CancellationToken ct)
   {
     device.Update(
       DeviceState.Idle,
@@ -196,7 +208,7 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return Task.CompletedTask;
+    return covers.PublishAsync(null, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Game command received: {Command}")]
