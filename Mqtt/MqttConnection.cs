@@ -38,6 +38,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
   /// Connects to the MQTT server if not already connected.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
+  /// <exception cref="MqttConnectionRejectedException"></exception>
   private async Task EnsureConnectedAsync(CancellationToken ct)
   {
     if (_client.IsConnected)
