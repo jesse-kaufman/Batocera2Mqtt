@@ -10,7 +10,7 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   /// Device ID from options (default: "batocera") formatted to be safe
   /// for MQTT topic and Home Assistant ID.
   /// </summary>
-  public string Id { get; } = FormatDeviceId(options.DeviceId);
+  public string DeviceId { get; } = FormatDeviceId(options.DeviceId);
 
   /// <summary>
   /// Home Assistant device name from options (default: "Batocera").
@@ -20,7 +20,7 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   /// <summary>
   /// Base MQTT topic for device.
   /// </summary>
-  public string BaseTopic => $"batocera2mqtt-v3/{Id}";
+  public string BaseTopic => $"batocera2mqtt-v3/{DeviceId}";
 
   /// <summary>
   /// State topic for all sensors in device.
@@ -51,7 +51,7 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>
-  public DeviceInfo ToDeviceInfo() => new(Id, Name);
+  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name);
 
   /// <summary>
   /// Converts device ID into a value safe for MQTT topic and Home Assistant unique ID.

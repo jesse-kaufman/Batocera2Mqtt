@@ -32,7 +32,7 @@ public sealed class DiscoveryPublisher(
   public Task AnnounceAsync<T>(string entityId, T discovery, CancellationToken ct)
     where T : DiscoveryBase, IDiscovery
   {
-    var topic = $"{_prefix}/{T.Component}/{deviceIdentity.Id}/{entityId}/config";
+    var topic = $"{_prefix}/{T.Component}/{deviceIdentity.DeviceId}/{entityId}/config";
 
     var payload = (T)discovery.WithIdentity(deviceIdentity, entityId);
 

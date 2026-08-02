@@ -22,7 +22,7 @@ public record class DiscoveryBase
     this with
     {
       Device = deviceIdentity.ToDeviceInfo(),
-      UniqueId = $"{deviceIdentity.Id}_{entityId}",
+      UniqueId = $"{deviceIdentity.DeviceId}_{entityId}",
       AvailabilityTopic = deviceIdentity.AvailabilityTopic,
     };
 }
