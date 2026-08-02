@@ -43,6 +43,11 @@ public sealed partial class DeviceIdentity(DiscoveryOptions options)
   public string CurrentGameImageTopic => $"{BaseTopic}/image/current-game";
 
   /// <summary>
+  /// Topic carrying logo for the currently-selected system.
+  /// </summary>
+  public string SelectedSystemLogoTopic => $"{BaseTopic}/image/selected-system";
+
+  /// <summary>
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>

@@ -14,14 +14,14 @@ namespace Batocera2Mqtt.Features;
 /// <param name="device">Current device state.</param>
 /// <param name="systems">Game system catalog.</param>
 /// <param name="commands">Runner for configured shell commands.</param>
-/// <param name="covers">Publisher for game cover art.</param>
+/// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceIdentity deviceIdentity,
   Device device,
   SystemCatalog systems,
   CommandRunner commands,
-  CoverImagePublisher covers,
+  ImagePublisher images,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
@@ -61,10 +61,18 @@ public sealed partial class CurrentGameFeature(
       }
     ),
     Entity.Create(
-      "game_system",
+      "selected_system_logo",
+      new DiscoveryImage
+      {
+        Name = "Selected system logo",
+        ImageTopic = deviceIdentity.SelectedSystemLogoTopic,
+      }
+    ),
+    Entity.Create(
+      "selected_system",
       new DiscoverySensor
       {
-        Name = "Game system",
+        Name = "Selected system",
         Icon = "mdi:gamepad-variant",
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
@@ -89,7 +97,7 @@ public sealed partial class CurrentGameFeature(
       BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
       BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
       BatoceraEvent.GameSelected => HandleGameSelectedAsync(args),
-      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args),
+      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args, ct),
       _ => Task.CompletedTask,
     };
 
@@ -115,7 +123,8 @@ public sealed partial class CurrentGameFeature(
   /// Leaves device state as-is and sets game system-related attributes.
   /// </summary>
   /// <param name="args">Event data.</param>
-  private Task HandleSystemSelectedAsync(string[] args)
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
   {
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
@@ -125,7 +134,7 @@ public sealed partial class CurrentGameFeature(
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
     );
 
-    return Task.CompletedTask;
+    return images.PublishSystemLogoAsync(systemId, ct);
   }
 
   /// <summary>
@@ -185,7 +194,10 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return covers.PublishAsync(romPath, ct);
+    return Task.WhenAll(
+      images.PublishGameCoverAsync(romPath, ct),
+      images.PublishSystemLogoAsync(systemId, ct)
+    );
   }
 
   /// <summary>
@@ -208,7 +220,7 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return covers.PublishAsync(null, ct);
+    return images.PublishGameCoverAsync(null, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Game command received: {Command}")]

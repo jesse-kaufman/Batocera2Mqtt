@@ -12,13 +12,13 @@ namespace Batocera2Mqtt.Features;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="commands">Runner for configured shell commands.</param>
-/// <param name="covers">Publisher for game cover art.</param>
+/// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="logger">Logger instance</param>
 public sealed partial class PowerFeature(
   DeviceIdentity deviceIdentity,
   Device device,
   CommandRunner commands,
-  CoverImagePublisher covers,
+  ImagePublisher images,
   ILogger<PowerFeature> logger
 ) : IFeature
 {
@@ -116,7 +116,7 @@ public sealed partial class PowerFeature(
   private Task HandleShutdownAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Off, _ => MaybeSetLastGameEnd(device.State));
-    return covers.PublishAsync(null, ct);
+    return images.ResetAsync(ct);
   }
 
   /// <summary>
@@ -127,7 +127,7 @@ public sealed partial class PowerFeature(
   private Task HandleSleepAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Sleeping, _ => MaybeSetLastGameEnd(device.State));
-    return covers.PublishAsync(null, ct);
+    return images.ResetAsync(ct);
   }
 
   /// <summary>
@@ -137,7 +137,7 @@ public sealed partial class PowerFeature(
   private Task HandleRebootAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Rebooting, _ => MaybeSetLastGameEnd(device.State));
-    return covers.PublishAsync(null, ct);
+    return images.ResetAsync(ct);
   }
 
   /// <summary>

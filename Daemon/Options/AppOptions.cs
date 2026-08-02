@@ -23,4 +23,19 @@ public sealed class AppOptions
   /// </summary>
   [Required(AllowEmptyStrings = false)]
   public string DefaultImage { get; set; } = "/usr/share/batocera/splash/boot-logo.png";
+
+  /// <summary>
+  /// Directory holding per-system logos, named after the Batocera system id.
+  /// Change this to use a different EmulationStation theme's artwork.
+  /// </summary>
+  [Required(AllowEmptyStrings = false)]
+  public string SystemLogoDirectory { get; set; } =
+    "/usr/share/emulationstation/themes/es-theme-carbon/art/logos";
+
+  /// <summary>
+  /// Directory holding PNGs converted from the theme's SVG logos. Safe to delete;
+  /// it is rebuilt on demand.
+  /// </summary>
+  [Required(AllowEmptyStrings = false)]
+  public string LogoCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/logos";
 }
