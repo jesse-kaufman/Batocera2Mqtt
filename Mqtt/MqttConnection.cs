@@ -207,7 +207,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
     Level = LogLevel.Error,
     Message = "MQTT broker {Host} rejected the connection: {ResultCode}"
   )]
-  private partial void LogConnectRejected(string host, MqttClientConnectResultCode resultCode);
+  partial void LogConnectRejected(string host, MqttClientConnectResultCode resultCode);
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT disconnected from {Host}")]
   private partial void LogDisconnected(string host);
