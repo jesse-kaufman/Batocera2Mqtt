@@ -21,13 +21,12 @@ dotnet publish "$REPO" -c Release -r linux-x64 --self-contained -o "$STAGE" \
 
 rm -f "$STAGE"/*.dbg
 
-echo "==> Staging scripts"
-cp "$REPO/scripts/install.sh" "$STAGE/install.sh"
-cp "$REPO/scripts/install-events.sh" "$STAGE/install-events.sh"
-cp "$REPO/scripts/batocera2mqtt-event" "$STAGE/batocera2mqtt-event"
-cp "$REPO/scripts/batocera2mqtt.service" "$STAGE/batocera2mqtt.service"
-chmod +x "$STAGE"/*.sh "$STAGE/batocera2mqtt" "$STAGE/batocera2mqtt-event" \
-  "$STAGE/batocera2mqtt.service"
+# Scripts are placed by the publish step; MSBuild does not preserve the
+# executable bit, so restore it here.
+echo "==> Setting permissions"
+chmod +x "$STAGE/batocera2mqtt" "$STAGE/install.sh" \
+  "$STAGE/scripts/install-events.sh" "$STAGE/scripts/batocera2mqtt-event" \
+  "$STAGE/scripts/batocera2mqtt.service"
 
 echo "==> Creating tarball"
 tar -czf "$OUT" -C "$REPO/bin/package" "$NAME"

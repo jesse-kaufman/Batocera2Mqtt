@@ -16,20 +16,22 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 LOCAL_CONFIG="$TARGET/appsettings.local.json"
 
 echo "==> Installing to $TARGET"
-mkdir -p "$TARGET/Data" "$SERVICES"
+mkdir -p "$TARGET/Data" "$TARGET/scripts" "$SERVICES"
 
 cp "$SRC/batocera2mqtt" "$TARGET/batocera2mqtt"
 cp "$SRC/appsettings.json" "$TARGET/appsettings.json"
+cp "$SRC/install.sh" "$TARGET/install.sh"
 cp "$SRC/Data/game-systems.json" "$TARGET/Data/game-systems.json"
-cp "$SRC/batocera2mqtt-event" "$TARGET/batocera2mqtt-event"
-cp "$SRC/install-events.sh" "$TARGET/install-events.sh"
-cp "$SRC/batocera2mqtt.service" "$SERVICES/batocera2mqtt"
+cp "$SRC/scripts/install-events.sh" "$TARGET/scripts/install-events.sh"
+cp "$SRC/scripts/batocera2mqtt-event" "$TARGET/scripts/batocera2mqtt-event"
+cp "$SRC/scripts/batocera2mqtt.service" "$SERVICES/batocera2mqtt"
 
-chmod +x "$TARGET/batocera2mqtt" "$TARGET/batocera2mqtt-event" \
-  "$TARGET/install-events.sh" "$SERVICES/batocera2mqtt"
+chmod +x "$TARGET/batocera2mqtt" "$TARGET/install.sh" \
+  "$TARGET/scripts/install-events.sh" "$TARGET/scripts/batocera2mqtt-event" \
+  "$SERVICES/batocera2mqtt"
 
 echo "==> Linking event scripts"
-"$TARGET/install-events.sh" > /dev/null
+"$TARGET/scripts/install-events.sh" > /dev/null
 
 if [ -f "$LOCAL_CONFIG" ]; then
   echo "==> Keeping existing $LOCAL_CONFIG"
