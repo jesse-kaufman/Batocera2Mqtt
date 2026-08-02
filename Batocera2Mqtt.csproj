@@ -8,6 +8,8 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+    <AssemblyName>batocera2mqtt</AssemblyName>
+    <RootNamespace>Batocera2Mqtt</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
