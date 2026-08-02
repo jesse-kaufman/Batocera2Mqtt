@@ -14,10 +14,6 @@
 
   <ItemGroup>
     <Content
-      Update="Features/CurrentGame/game-systems.json"
-      CopyToOutputDirectory="PreserveNewest"
-    />
-    <Content
       Include="scripts/install.sh"
       CopyToPublishDirectory="PreserveNewest"
       Link="install.sh"
