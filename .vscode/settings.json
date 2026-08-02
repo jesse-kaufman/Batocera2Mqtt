@@ -41,6 +41,7 @@
     "LOGFILE",
     "mkfifo",
     "PIDFILE",
+    "rsvg",
     "sszzz",
     "tojson",
     "xmldoc"
