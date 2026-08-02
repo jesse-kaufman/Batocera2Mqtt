@@ -9,13 +9,23 @@ public partial class AnnouncementWorker(
   ILogger<AnnouncementWorker> logger
 ) : BackgroundService
 {
-  protected override async Task ExecuteAsync(CancellationToken ct)
-  {
-    foreach (var f in features)
-      await f.AnnounceAsync(discovery, ct);
-    var count = features.Count();
-    LogFeatures(count);
-  }
+  protected override Task ExecuteAsync(CancellationToken ct) =>
+    StartupRetry.RunAsync(
+      async token =>
+      {
+        var count = 0;
+        foreach (var f in features)
+        {
+          await f.AnnounceAsync(discovery, token);
+          count++;
+        }
+
+        LogFeatures(count);
+      },
+      "Publishing discovery announcements",
+      logger,
+      ct
+    );
 
   [LoggerMessage(
     Level = LogLevel.Information,

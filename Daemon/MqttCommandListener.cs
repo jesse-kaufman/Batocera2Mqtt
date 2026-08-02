@@ -17,19 +17,25 @@ public sealed partial class MqttCommandListener(
 ) : BackgroundService
 {
   protected override Task ExecuteAsync(CancellationToken ct) =>
-    mqtt.SubscribeAsync(
-      deviceIdentity.CommandTopic,
-      async payload =>
-      {
-        try
-        {
-          await dispatcher.DispatchAsync(payload, ct);
-        }
-        catch (Exception ex)
-        {
-          LogCommandFailed(ex, payload);
-        }
-      },
+    StartupRetry.RunAsync(
+      token =>
+        mqtt.SubscribeAsync(
+          deviceIdentity.CommandTopic,
+          async payload =>
+          {
+            try
+            {
+              await dispatcher.DispatchAsync(payload, token);
+            }
+            catch (Exception ex)
+            {
+              LogCommandFailed(ex, payload);
+            }
+          },
+          token
+        ),
+      "Subscribing to the command topic",
+      logger,
       ct
     );
 
