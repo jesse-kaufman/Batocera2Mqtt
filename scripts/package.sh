@@ -19,8 +19,6 @@ mkdir -p "$STAGE"
 dotnet publish "$REPO" -c Release -r linux-x64 --self-contained -o "$STAGE" \
   -p:DebugType=none > /dev/null
 
-# The publish output is named after the assembly; the release uses the short name.
-mv "$STAGE/Batocera2Mqtt" "$STAGE/batocera2mqtt"
 rm -f "$STAGE"/*.dbg
 
 echo "==> Staging scripts"
