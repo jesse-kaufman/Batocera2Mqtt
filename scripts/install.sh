@@ -60,7 +60,7 @@ else
     "ClientId": "batocera2mqtt-$HOSTNAME_SLUG-$SUFFIX"
   },
   "Discovery": {
-    "DeviceId": "$HOSTNAME_SLUG",
+    "DeviceId": "$HOSTNAME_SLUG-$SUFFIX",
     "DeviceName": "Batocera"
   }
 }
