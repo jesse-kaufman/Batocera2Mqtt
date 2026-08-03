@@ -19,6 +19,11 @@ public sealed partial class ImagePublisher(
 )
 {
   /// <summary>
+  /// Width and height of converted system logos, in pixels.
+  /// </summary>
+  private const int LogoSize = 512;
+
+  /// <summary>
   /// Publishes cover art for the given ROM, falling back to the default image
   /// when none is found or no game is running.
   /// </summary>
@@ -83,18 +88,29 @@ public sealed partial class ImagePublisher(
   /// </summary>
   /// <param name="romPath">Path to the ROM, or null when idle.</param>
   /// <returns>Path to the cover image, or null when there is none.</returns>
-  private static string? FindCover(string? romPath)
+  private string? FindCover(string? romPath)
   {
     if (string.IsNullOrWhiteSpace(romPath))
+    {
+      LogRomPathIssue("ROM path not set", romPath ?? "");
       return null;
+    }
 
     var romDir = Path.GetDirectoryName(romPath);
     if (string.IsNullOrEmpty(romDir))
+    {
+      LogRomPathIssue("ROM dir empty", romDir ?? "");
       return null;
+    }
 
     var imageDir = Path.Combine(romDir, "images");
     if (!Directory.Exists(imageDir))
+    {
+      LogRomPathIssue("Images dir not found", imageDir);
       return null;
+    }
+
+    LogCoverFound(romPath);
 
     // Batocera strips everything from the first dot, so "Game v1.2.zip" looks
     // for "Game v1-thumb.*".
@@ -117,6 +133,7 @@ public sealed partial class ImagePublisher(
   /// <returns>Path to a PNG logo, or null when the theme has none.</returns>
   private async Task<string?> FindSystemLogoAsync(string? systemId, CancellationToken ct)
   {
+    LogFindingSystemLogo(systemId);
     if (string.IsNullOrWhiteSpace(systemId) || !Directory.Exists(options.SystemLogoDirectory))
       return null;
 
@@ -137,7 +154,10 @@ public sealed partial class ImagePublisher(
 
     var cached = Path.Combine(options.LogoCacheDirectory, $"{systemId}.png");
     if (File.Exists(cached) && File.GetLastWriteTimeUtc(cached) >= File.GetLastWriteTimeUtc(svg))
+    {
+      LogCacheHit(cached);
       return cached;
+    }
 
     return await ConvertSvgAsync(svg, cached, ct);
   }
@@ -149,22 +169,40 @@ public sealed partial class ImagePublisher(
   /// <param name="pngPath">Destination PNG in the cache directory.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns>Path to the converted PNG, or null when conversion failed.</returns>
+  /// <exception cref="InvalidOperationException"></exception>
   private async Task<string?> ConvertSvgAsync(string svgPath, string pngPath, CancellationToken ct)
   {
+    LogConvertingSvg(svgPath);
+
+    // Theme logos are wide, so rendering straight to a square canvas pins the
+    // artwork to a corner. Wrapping it centres the image first; if the source
+    // has no readable dimensions, fall back to converting it as-is.
+    string? wrapped = null;
+
     try
     {
       Directory.CreateDirectory(Path.GetDirectoryName(pngPath)!);
 
+      var square = SvgSquare.Wrap(svgPath, LogoSize);
+      if (square is not null)
+      {
+        wrapped = Path.Combine(Path.GetTempPath(), $"b2m-{Guid.NewGuid():N}.svg");
+        await File.WriteAllTextAsync(wrapped, square, ct);
+      }
+
+      // A wrapped SVG is already square with the artwork centred, so it is
+      // rendered at its natural size. Only an unwrapped source needs rsvg to do
+      // the fitting, and that leaves the artwork against one edge.
+      List<string> args = ["--format=png", "--background-color=none"];
+
+      if (wrapped is null)
+        args.AddRange([$"--width={LogoSize}", $"--height={LogoSize}", "--keep-aspect-ratio"]);
+
+      args.AddRange(["--output", pngPath, wrapped ?? svgPath]);
+
       using var process =
-        Process.Start(
-          new ProcessStartInfo(
-            "rsvg-convert",
-            ["--format=png", "--height=512", "--keep-aspect-ratio", "--output", pngPath, svgPath]
-          )
-          {
-            RedirectStandardError = true,
-          }
-        ) ?? throw new InvalidOperationException("Could not start rsvg-convert");
+        Process.Start(new ProcessStartInfo("rsvg-convert", args) { RedirectStandardError = true })
+        ?? throw new InvalidOperationException("Could not start rsvg-convert");
 
       var stderr = await process.StandardError.ReadToEndAsync(ct);
       await process.WaitForExitAsync(ct);
@@ -187,7 +225,39 @@ public sealed partial class ImagePublisher(
       LogConversionFailed(ex, svgPath, ex.Message);
       return null;
     }
+    finally
+    {
+      if (wrapped is not null)
+      {
+        try
+        {
+          File.Delete(wrapped);
+        }
+        catch (IOException)
+        {
+          // Leaving a temp file behind is not worth masking the real result.
+        }
+      }
+    }
   }
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "ROM path issue: {Issue} - {Path}")]
+  private partial void LogRomPathIssue(string issue, string path);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
+  private partial void LogCoverNotFound(string coverPath);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
+  private partial void LogCoverFound(string coverPath);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
+  private partial void LogCacheHit(string filePath);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Finding cover for system ID: {SystemId}")]
+  private partial void LogFindingSystemLogo(string? systemId);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Image path: {Path}")]
+  private partial void LogConvertingSvg(string path);
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Published image {Path} ({Bytes} bytes)")]
   private partial void LogPublished(string path, int bytes);
