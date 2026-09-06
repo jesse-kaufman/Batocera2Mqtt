@@ -33,8 +33,16 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
         UnitOfMeasurement = "controller(s)",
         Icon = "mdi:controller",
         ValueTemplate = "{{ value_json.attributes.controller_count | int(0) }}",
-        JsonAttributesTemplate =
-          "{{ {'connected_controllers': value_json.attributes.connected_controllers} | tojson }}",
+      }
+    ),
+    Entity.Create(
+      "connected_controllers",
+      new DiscoverySensor
+      {
+        Name = "Connected Controllers",
+        StateTopic = deviceIdentity.StateTopic,
+        Icon = "mdi:controller",
+        ValueTemplate = "{{ value_json.attributes.connected_controllers | join(', ') }}",
       }
     ),
   ];
