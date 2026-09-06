@@ -110,7 +110,7 @@ public sealed partial class PowerFeature(
 
   /// <summary>
   /// Handles <c>quit</c>/<c>shutdown</c> events.
-  /// Sets device status to "shutdown" and resets attributes.
+  /// Sets device status to "off" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleShutdownAsync(CancellationToken ct)
@@ -121,7 +121,7 @@ public sealed partial class PowerFeature(
 
   /// <summary>
   /// Handles <c>suspend</c>/<c>sleep</c> events.
-  /// Sets device status to "sleep" and resets attributes.
+  /// Sets device status to "sleeping" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleSleepAsync(CancellationToken ct)
@@ -131,7 +131,7 @@ public sealed partial class PowerFeature(
   }
 
   /// <summary>
-  /// Handles <c>reboot</c> event. Sets device status to "reboot" and resets attributes.
+  /// Handles <c>reboot</c> event. Sets device status to "rebooting" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   private Task HandleRebootAsync(CancellationToken ct)
