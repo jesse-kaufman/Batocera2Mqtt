@@ -130,7 +130,7 @@ public sealed partial class CurrentGameFeature(
     var (systemName, systemIcon) = systems.Lookup(systemId);
 
     device.Update(
-      null,
+      DeviceState.Idle,
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
     );
 
