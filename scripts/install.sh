@@ -55,7 +55,7 @@ else
   "Mqtt": {
     "Host": "",
     "Port": 1883,
-    "Username": "",
+    "Username": "batocera",
     "Password": "",
     "ClientId": "batocera2mqtt-$HOSTNAME_SLUG-$SUFFIX"
   },
