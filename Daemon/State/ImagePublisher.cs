@@ -167,9 +167,6 @@ public sealed partial class ImagePublisher(
   private partial void LogRomPathIssue(string issue, string path, string filename = "");
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
-  private partial void LogCoverNotFound(string coverPath);
-
-  [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
   private partial void LogCoverFound(string coverPath);
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
