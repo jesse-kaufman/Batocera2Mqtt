@@ -7,29 +7,83 @@ namespace Batocera2Mqtt.Daemon;
 public sealed partial class ControllerNameResolver(ILogger<ControllerNameResolver> logger)
 {
   /// <summary>
-  /// Looks up the controller name for a joystick device path via sysfs.
+  /// Looks up the controller name for a joystick device path.
+  /// Prefers the parent USB device's <c>product</c> string (the same source udev uses for
+  /// <c>ID_MODEL</c>, and what <c>lsusb</c> shows) since the joystick driver's own name can be
+  /// a generic driver-supplied name (e.g. <c>xpad</c> reporting "Generic X-Box pad"). Falls
+  /// back to the joystick's own device name, then the device path, if no USB product is found.
   /// </summary>
   /// <param name="devicePath">Device path, e.g. <c>/dev/input/js0</c>.</param>
   /// <returns>Resolved controller name, or <paramref name="devicePath"/> if it could not be resolved.</returns>
   public string Resolve(string devicePath)
   {
     var deviceName = Path.GetFileName(devicePath);
-    var namePath = $"/sys/class/input/{deviceName}/device/name";
+    var sysFsPath = $"/sys/class/input/{deviceName}";
 
+    return TryReadUsbProduct(sysFsPath) ?? TryReadJoystickName(sysFsPath) ?? devicePath;
+  }
+
+  /// <summary>
+  /// Walks up from the joystick's sysfs directory looking for the parent USB device node
+  /// (identified by having a <c>product</c> file) and returns its product string.
+  /// </summary>
+  /// <param name="sysFsPath">Path to the joystick's sysfs directory, e.g. <c>/sys/class/input/js0</c>.</param>
+  private string? TryReadUsbProduct(string sysFsPath)
+  {
     try
     {
-      return File.ReadAllText(namePath).Trim() is { Length: > 0 } name ? name : devicePath;
+      var current =
+        new DirectoryInfo(sysFsPath).ResolveLinkTarget(returnFinalTarget: true) as DirectoryInfo;
+
+      while (current is not null)
+      {
+        var productPath = Path.Combine(current.FullName, "product");
+
+        if (File.Exists(productPath) && ReadTrimmed(productPath) is { Length: > 0 } product)
+          return product;
+
+        current = current.Parent;
+      }
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
-      LogResolveFailed(devicePath, namePath, ex.Message);
-      return devicePath;
+      LogUsbLookupFailed(sysFsPath, ex.Message);
+    }
+
+    return null;
+  }
+
+  /// <summary>
+  /// Reads the joystick device's own name from sysfs, as reported by its kernel input driver.
+  /// </summary>
+  /// <param name="sysFsPath">Path to the joystick's sysfs directory, e.g. <c>/sys/class/input/js0</c>.</param>
+  private string? TryReadJoystickName(string sysFsPath)
+  {
+    var namePath = Path.Combine(sysFsPath, "device", "name");
+
+    try
+    {
+      return ReadTrimmed(namePath);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      LogNameLookupFailed(namePath, ex.Message);
+      return null;
     }
   }
 
+  private static string? ReadTrimmed(string path) =>
+    File.ReadAllText(path).Trim() is { Length: > 0 } text ? text : null;
+
+  [LoggerMessage(
+    Level = LogLevel.Debug,
+    Message = "Could not walk sysfs USB device tree from {SysFsPath}: {Error}"
+  )]
+  private partial void LogUsbLookupFailed(string sysFsPath, string error);
+
   [LoggerMessage(
     Level = LogLevel.Warning,
-    Message = "Could not resolve controller name for {DevicePath} via {NamePath}: {Error}"
+    Message = "Could not resolve controller name from {NamePath}: {Error}"
   )]
-  private partial void LogResolveFailed(string devicePath, string namePath, string error);
+  private partial void LogNameLookupFailed(string namePath, string error);
 }
