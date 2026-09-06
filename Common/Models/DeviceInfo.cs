@@ -26,7 +26,7 @@ public sealed record DeviceInfo
 
   public string Manufacturer { get; } = "batocera2mqtt";
 
-  public string Model { get; } = "Batocera";
+  public string Model { get; } = "Gaming System";
 
-  public string SwVersion { get; } = "0.1.0";
+  public string SwVersion { get; } = "2026.9.0";
 }
