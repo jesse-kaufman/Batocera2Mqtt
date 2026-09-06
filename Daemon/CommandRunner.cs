@@ -74,5 +74,9 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
   private partial void LogFailed(BatoceraCommand command, int exitCode, string error);
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Could not run {Command}: {CommandLine}")]
-  private partial void LogStartFailed(Exception exception, BatoceraCommand command, string commandLine);
+  private partial void LogStartFailed(
+    Exception exception,
+    BatoceraCommand command,
+    string commandLine
+  );
 }
