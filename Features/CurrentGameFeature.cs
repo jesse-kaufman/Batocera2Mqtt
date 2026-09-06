@@ -57,6 +57,7 @@ public sealed partial class CurrentGameFeature(
       new DiscoveryImage
       {
         Name = "Current game cover",
+        Icon = "mdi:image",
         ImageTopic = deviceIdentity.CurrentGameImageTopic,
       }
     ),
@@ -65,6 +66,7 @@ public sealed partial class CurrentGameFeature(
       new DiscoveryImage
       {
         Name = "Selected system logo",
+        Icon = "mdi:image",
         ImageTopic = deviceIdentity.SelectedSystemLogoTopic,
       }
     ),
