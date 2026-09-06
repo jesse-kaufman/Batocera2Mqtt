@@ -27,7 +27,8 @@ public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device de
         Name = "Last Achievement",
         Icon = "mdi:trophy",
         StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.last_achievement | default('none') }}",
+        DeviceClass = "timestamp",
+        ValueTemplate = "{{ value_json.attributes.last_achievement }}",
       }
     ),
   ];
