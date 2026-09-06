@@ -31,7 +31,7 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
         Name = "Controller Count",
         StateTopic = deviceIdentity.StateTopic,
         Icon = "mdi:controller",
-        ValueTemplate = "{{ value_json.attributes.controller_count | default('none') }}",
+        ValueTemplate = "{{ value_json.attributes.controller_count | int(0) }}",
         JsonAttributesTemplate =
           "{{ {'connected_controllers': value_json.attributes.connected_controllers} | tojson }}",
       }
