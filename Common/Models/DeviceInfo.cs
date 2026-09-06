@@ -24,7 +24,7 @@ public sealed record DeviceInfo
   /// </summary>
   public string Name { get; }
 
-  public string Manufacturer { get; } = "batocera2mqtt";
+  public string Manufacturer { get; } = "Batocera";
 
   public string Model { get; } = "Gaming System";
 
