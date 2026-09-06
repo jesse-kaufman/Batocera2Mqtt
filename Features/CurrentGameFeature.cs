@@ -126,7 +126,7 @@ public sealed partial class CurrentGameFeature(
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
+  private async Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
   {
     var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
@@ -136,7 +136,9 @@ public sealed partial class CurrentGameFeature(
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
     );
 
-    return images.PublishSystemLogoAsync(systemId, ct);
+    await images.PublishSystemLogoAsync(systemId, ct);
+    await images.PublishGameCoverAsync(null, ct);
+    return;
   }
 
   /// <summary>
