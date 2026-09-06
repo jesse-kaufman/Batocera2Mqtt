@@ -26,10 +26,10 @@ public sealed partial class PowerFeature(
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
     new HashSet<BatoceraEvent>
     {
-      BatoceraEvent.Quit,
+      BatoceraEvent.Quit, // EmulationStation exit
       BatoceraEvent.Reboot,
       BatoceraEvent.Resume,
-      BatoceraEvent.Shutdown,
+      BatoceraEvent.Shutdown, // System shutdown
       BatoceraEvent.Sleep,
       BatoceraEvent.Suspend,
       BatoceraEvent.Wake,
