@@ -13,14 +13,14 @@ namespace Batocera2Mqtt.Features;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="systems">Game system catalog.</param>
-/// <param name="commands">Runner for configured shell commands.</param>
+/// <param name="commandRunner">Runner for configured shell commands.</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceIdentity deviceIdentity,
   Device device,
   SystemCatalog systems,
-  CommandRunner commands,
+  CommandRunner commandRunner,
   ImagePublisher images,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
@@ -105,7 +105,7 @@ public sealed partial class CurrentGameFeature(
   public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
   {
     LogCommandReceived(command);
-    return commands.RunAsync(command, ct);
+    return commandRunner.RunAsync(command, ct);
   }
 
   // --- Private Helpers ---
