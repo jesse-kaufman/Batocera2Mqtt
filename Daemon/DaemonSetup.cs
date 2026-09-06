@@ -34,6 +34,7 @@ public static class DaemonSetup
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()
+      .AddSingleton<SvgConverter>()
       .AddSingleton<DeviceIdentity>()
       .AddSingleton<Device>();
 
