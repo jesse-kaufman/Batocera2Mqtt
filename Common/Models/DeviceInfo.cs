@@ -7,12 +7,6 @@ namespace Batocera2Mqtt.Common.Models;
 /// </summary>
 public sealed record DeviceInfo
 {
-  public DeviceInfo(string deviceId, string name)
-  {
-    Identifiers = [deviceId];
-    Name = name;
-  }
-
   /// <summary>
   /// Identifiers Home Assistant uses to recognize this device. A single id is
   /// enough, but the schema requires a list.
@@ -29,4 +23,10 @@ public sealed record DeviceInfo
   public string Model { get; } = "Gaming System";
 
   public string SwVersion { get; } = "2026.9.0";
+
+  public DeviceInfo(string deviceId, string name)
+  {
+    Identifiers = [deviceId];
+    Name = name;
+  }
 }
