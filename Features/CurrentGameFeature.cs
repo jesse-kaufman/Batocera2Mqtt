@@ -49,7 +49,7 @@ public sealed partial class CurrentGameFeature(
         Name = "Current game",
         Icon = "mdi:controller",
         StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.current_game | default('none') }}",
+        ValueTemplate = "{{ value_json.attributes.current_game | default('No game selected') }}",
       }
     ),
     Entity.Create(
@@ -75,7 +75,7 @@ public sealed partial class CurrentGameFeature(
         Name = "Selected system",
         Icon = "mdi:gamepad-variant",
         StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.system_name | default('none') }}",
+        ValueTemplate = "{{ value_json.attributes.system_name | default('No system selected') }}",
       }
     ),
     Entity.Create(
