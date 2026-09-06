@@ -16,6 +16,7 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
   /// </summary>
   /// <param name="command">Command to run.</param>
   /// <param name="ct">Cancellation token.</param>
+  /// <exception cref="InvalidOperationException">If unable to run command.</exception>
   public async Task RunAsync(BatoceraCommand command, CancellationToken ct)
   {
     var commandLine = command switch
