@@ -58,7 +58,7 @@ public sealed class ScreensaverFeature(DeviceIdentity deviceIdentity, Device dev
   /// </summary>
   private Task HandleScreensaverStopAsync()
   {
-    device.Update(DeviceState.Idle, a => a with { Screensaver = true });
+    device.Update(DeviceState.Idle, a => a with { Screensaver = false });
     return Task.CompletedTask;
   }
 }
