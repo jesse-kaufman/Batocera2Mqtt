@@ -11,7 +11,12 @@ namespace Batocera2Mqtt.Features;
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
-public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
+/// <param name="nameResolver">Resolves controller device paths to human-readable names.</param>
+public sealed class ControllersFeature(
+  DeviceIdentity deviceIdentity,
+  Device device,
+  ControllerNameResolver nameResolver
+) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =
@@ -42,7 +47,7 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
         Name = "Connected Controllers",
         StateTopic = deviceIdentity.StateTopic,
         Icon = "mdi:controller",
-        ValueTemplate = "{{ value_json.attributes.connected_controllers | join(', ') }}",
+        ValueTemplate = "{{ value_json.attributes.connected_controllers.values() | join(', ') }}",
       }
     ),
   ];
@@ -60,25 +65,35 @@ public sealed class ControllersFeature(DeviceIdentity deviceIdentity, Device dev
 
   /// <summary>
   /// Handles <c>controller-connected</c> event from Batocera.
-  /// Increments number of controllers in attributes and adds controller to list.
+  /// Resolves the controller's name from its device path, increments number of
+  /// controllers in attributes, and adds the controller to the list.
   /// </summary>
-  /// <param name="data">Event data.</param>
+  /// <param name="data">Event data; <c>data[0]</c> is the controller's device path.</param>
   private Task HandleControllerConnectedAsync(string[] data)
   {
-    device.Update(null, a => a with { ConnectedControllers = a.ConnectedControllers.Add(data[0]) });
+    var devicePath = data[0];
+    var name = nameResolver.Resolve(devicePath);
+
+    device.Update(
+      null,
+      a => a with { ConnectedControllers = a.ConnectedControllers.SetItem(devicePath, name) }
+    );
     return Task.CompletedTask;
   }
 
   /// <summary>
   /// Handles <c>controller-disconnected</c> event from Batocera.
-  /// Decrements number of controllers in attributes and removes controller from list.
+  /// Decrements number of controllers in attributes and removes the controller
+  /// from the list.
   /// </summary>
-  /// <param name="data">Event data.</param>
+  /// <param name="data">Event data; <c>data[0]</c> is the controller's device path.</param>
   private Task HandleControllerDisconnectedAsync(string[] data)
   {
+    var devicePath = data[0];
+
     device.Update(
       null,
-      a => a with { ConnectedControllers = a.ConnectedControllers.Remove(data[0]) }
+      a => a with { ConnectedControllers = a.ConnectedControllers.Remove(devicePath) }
     );
     return Task.CompletedTask;
   }

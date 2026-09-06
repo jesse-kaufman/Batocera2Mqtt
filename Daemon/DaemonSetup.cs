@@ -31,6 +31,7 @@ public static class DaemonSetup
       .AddSingleton<EventDispatcher>()
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<CommandRunner>()
+      .AddSingleton<ControllerNameResolver>()
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()

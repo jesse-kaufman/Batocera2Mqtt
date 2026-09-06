@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
@@ -90,7 +91,7 @@ public sealed partial class PowerFeature(
   /// </summary>
   private readonly DeviceAttributes _defaultAttributes = new()
   {
-    ConnectedControllers = [],
+    ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
     CurrentGame = null,
     RomFilename = null,
     Screensaver = false,
