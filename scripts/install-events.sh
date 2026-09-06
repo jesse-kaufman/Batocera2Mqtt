@@ -3,11 +3,11 @@
 # Symlinks the event forwarder into each EmulationStation event directory.
 #
 # Usage: ./install-events.sh [scripts-dir]
-#   scripts-dir defaults to /userdata/system/scripts
+#   scripts-dir defaults to /userdata/system/configs/emulationstation/scripts
 
 set -e
 
-SCRIPTS_DIR="${1:-/userdata/system/scripts}"
+SCRIPTS_DIR="${1:-/userdata/system/configs/emulationstation/scripts}"
 SOURCE="$(cd "$(dirname "$0")" && pwd)/batocera2mqtt-event"
 
 EVENTS="
