@@ -27,7 +27,7 @@ public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device
       new DiscoverySensor
       {
         Name = "Last Settings Change",
-        Icon = "mdi:gear",
+        Icon = "mdi:cog",
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_settings_change | default('none') }}",
       }
@@ -37,7 +37,7 @@ public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device
       new DiscoverySensor
       {
         Name = "Last Control Mapping Change",
-        Icon = "mdi:gear",
+        Icon = "mdi:cog",
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.last_control_mapping_change | default('none') }}",
       }
