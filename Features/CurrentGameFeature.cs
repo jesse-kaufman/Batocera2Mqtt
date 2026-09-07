@@ -181,6 +181,10 @@ public sealed partial class CurrentGameFeature(
     var romPath = args[0];
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
+    var romFilename = args[1];
+    var currentGame = args[2];
+
+    LogParsedData(romPath, systemId, systemName, currentGame);
 
     device.Update(
       DeviceState.Playing,
@@ -188,9 +192,9 @@ public sealed partial class CurrentGameFeature(
         a with
         {
           RomPath = romPath,
-          RomFilename = args[1],
-          CurrentGame = args[2],
-          SelectedGame = args[2],
+          RomFilename = romFilename,
+          CurrentGame = currentGame,
+          SelectedGame = currentGame,
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
@@ -212,6 +216,8 @@ public sealed partial class CurrentGameFeature(
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct)
   {
+    LogParsedData("null", "not changed", "not changed", "null");
+
     device.Update(
       DeviceState.Idle,
       a =>
@@ -229,4 +235,15 @@ public sealed partial class CurrentGameFeature(
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Game command received: {Command}")]
   private partial void LogCommandReceived(BatoceraCommand command);
+
+  [LoggerMessage(
+    Level = LogLevel.Debug,
+    Message = "Parsed data: romPath = {RomPath}, systemId = {SystemId}, systemName = {SystemName}, game = {CurrentGame}"
+  )]
+  private partial void LogParsedData(
+    string romPath,
+    string systemId,
+    string systemName,
+    string currentGame
+  );
 }

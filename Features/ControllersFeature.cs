@@ -12,10 +12,12 @@ namespace Batocera2Mqtt.Features;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="nameResolver">Resolves controller device paths to human-readable names.</param>
-public sealed class ControllersFeature(
+/// <param name="logger">Logger instance.</param>
+public sealed partial class ControllersFeature(
   DeviceIdentity deviceIdentity,
   Device device,
-  ControllerNameResolver nameResolver
+  ControllerNameResolver nameResolver,
+  ILogger<ControllersFeature> logger
 ) : IFeature
 {
   /// <inheritdoc />
@@ -90,6 +92,7 @@ public sealed class ControllersFeature(
   private Task HandleControllerDisconnectedAsync(string[] data)
   {
     var devicePath = data[0];
+    LogParsedData(devicePath);
 
     device.Update(
       null,
@@ -97,4 +100,7 @@ public sealed class ControllersFeature(
     );
     return Task.CompletedTask;
   }
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Parsed data: devicePath = {DevicePath}")]
+  private partial void LogParsedData(string devicePath);
 }

@@ -48,12 +48,16 @@ public sealed partial class EventDispatcher(
   /// <param name="ct">Cancellation token.</param>
   public async Task DispatchAsync(string rawName, string[] data, CancellationToken ct)
   {
+#pragma warning disable CA1873
+    LogEventReceived(rawName, string.Join(", ", data));
+#pragma warning restore CA1873
+
     if (!NameMap.TryGetValue(rawName, out var eventType))
     {
       LogUnhandledEvent(rawName);
       return;
     }
-    LogHandledEvent(rawName);
+
     foreach (var f in features.Where(f => f.Handles.Contains(eventType)))
       await f.HandleEventAsync(eventType, data, ct);
   }
@@ -63,4 +67,7 @@ public sealed partial class EventDispatcher(
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Handling event: {EventName}")]
   private partial void LogHandledEvent(string eventName);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Received event: {EventName}; data = {Data}")]
+  private partial void LogEventReceived(string eventName, string data);
 }
