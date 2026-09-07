@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Mqtt;
@@ -11,12 +10,14 @@ namespace Batocera2Mqtt.Daemon;
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity for the image topics.</param>
 /// <param name="options">App options holding image paths.</param>
+/// <param name="gameInfo">Reader for EmulationStation's gamelist snapshot.</param>
 /// <param name="svgConverter">SVG converter class instance.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ImagePublisher(
   MqttConnection mqtt,
   DeviceConfig deviceIdentity,
   AppOptions options,
+  GameInfo gameInfo,
   SvgConverter svgConverter,
   ILogger<ImagePublisher> logger
 )
@@ -81,7 +82,9 @@ public sealed partial class ImagePublisher(
   }
 
   /// <summary>
-  /// Looks for cover art for the given ROM.
+  /// Looks for cover art for the given ROM, preferring the gamelist snapshot's
+  /// thumbnail path and falling back to Batocera's naming convention when that
+  /// snapshot is missing, stale, or has no thumbnail.
   /// </summary>
   /// <param name="romPath">Path to the ROM, or null when idle.</param>
   /// <returns>Path to the cover image, or null when there is none.</returns>
@@ -93,37 +96,14 @@ public sealed partial class ImagePublisher(
       return null;
     }
 
-    var fromGameXml = FindCoverFromGameXml();
-    if (fromGameXml is not null)
+    var thumbnailPath = gameInfo.Read()?.ThumbnailPath;
+    if (thumbnailPath is not null)
     {
-      LogCoverFound(fromGameXml);
-      return fromGameXml;
+      LogCoverFound(thumbnailPath);
+      return thumbnailPath;
     }
 
     return FindCoverByConvention(romPath);
-  }
-
-  /// <summary>
-  /// Reads the thumbnail path for <paramref name="romPath"/> from temporary `game.xml` file.
-  /// </summary>
-  /// <returns>Path to the cover image, or null when unavailable.</returns>
-  private string? FindCoverFromGameXml()
-  {
-    if (!File.Exists(options.GameXmlPath))
-      return null;
-
-    try
-    {
-      var doc = XDocument.Load(options.GameXmlPath);
-      var thumbnail = doc.Descendants("game").FirstOrDefault()?.Element("thumbnail")?.Value;
-
-      return !string.IsNullOrWhiteSpace(thumbnail) && File.Exists(thumbnail) ? thumbnail : null;
-    }
-    catch (Exception ex) when (ex is IOException or System.Xml.XmlException)
-    {
-      LogGameXmlReadFailed(ex, options.GameXmlPath);
-      return null;
-    }
   }
 
   /// <summary>
@@ -210,9 +190,6 @@ public sealed partial class ImagePublisher(
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
   private partial void LogCoverFound(string coverPath);
-
-  [LoggerMessage(Level = LogLevel.Debug, Message = "Could not read game list snapshot {Path}")]
-  private partial void LogGameXmlReadFailed(Exception exception, string path);
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
   private partial void LogCacheHit(string filePath);

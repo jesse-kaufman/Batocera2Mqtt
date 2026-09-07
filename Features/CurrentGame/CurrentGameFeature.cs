@@ -16,6 +16,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// <param name="systems">Game system catalog.</param>
 /// <param name="commandRunner">Runner for configured shell commands.</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
+/// <param name="gameInfo">Reader for EmulationStation's gamelist snapshot.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceConfig deviceIdentity,
@@ -23,6 +24,7 @@ public sealed partial class CurrentGameFeature(
   SystemCatalog systems,
   CommandRunner commandRunner,
   ImagePublisher images,
+  GameInfo gameInfo,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
@@ -146,12 +148,13 @@ public sealed partial class CurrentGameFeature(
   /// Handles <c>game-selected</c> event.
   /// Leaves device state as-is and updates game-related attributes.
   /// </summary>
-  /// <param name="args">Event data.</param>
+  /// <param name="args">Event data: system ID, ROM path, game title.</param>
   private Task HandleGameSelectedAsync(string[] args)
   {
-    var romPath = args[0];
-    var systemId = GetSystemId(romPath);
+    var systemId = args[0];
+    var romPath = args[1];
     var (systemName, systemIcon) = systems.Lookup(systemId);
+    var selectedGame = gameInfo.Read()?.Name ?? args[2];
 
     device.Update(
       DeviceState.Idle,
@@ -159,8 +162,8 @@ public sealed partial class CurrentGameFeature(
         a with
         {
           RomPath = romPath,
-          RomFilename = args[1],
-          SelectedGame = args[2],
+          RomFilename = Path.GetFileName(romPath),
+          SelectedGame = selectedGame,
           SystemId = systemId,
           SystemName = systemName,
           SystemIcon = systemIcon,
@@ -179,9 +182,10 @@ public sealed partial class CurrentGameFeature(
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameStartAsync(string[] args, CancellationToken ct)
   {
-    var systemId = args[0];
+    var romPath = args[0];
+    var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
-    var romPath = args[1];
+    var romFilename = args[1];
     var currentGame = args[2];
 
     LogParsedData(romPath, systemId, systemName, currentGame);
@@ -192,6 +196,7 @@ public sealed partial class CurrentGameFeature(
         a with
         {
           RomPath = romPath,
+          RomFilename = romFilename,
           CurrentGame = currentGame,
           SelectedGame = currentGame,
           SystemId = systemId,
