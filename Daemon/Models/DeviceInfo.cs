@@ -45,8 +45,8 @@ public sealed record DeviceInfo
     {
       foreach (var line in File.ReadLines(path))
       {
-        if (line.StartsWith("VERSION=", StringComparison.Ordinal))
-          return line["VERSION=".Length..].Trim('"', ' ');
+        if (line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
+          return line["PRETTY_NAME=".Length..].Trim('"', ' ');
       }
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
