@@ -12,7 +12,7 @@ namespace Batocera2Mqtt.Features;
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
-public sealed class AchievementsFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
+public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =

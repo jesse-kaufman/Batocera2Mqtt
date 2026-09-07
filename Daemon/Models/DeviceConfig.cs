@@ -3,7 +3,7 @@ using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Daemon.Models;
 
-public sealed partial class DeviceIdentity(DiscoveryOptions options)
+public sealed partial class DeviceConfig(DiscoveryOptions options)
 {
   /// <summary>
   /// Device ID from options (default: "batocera") formatted to be safe

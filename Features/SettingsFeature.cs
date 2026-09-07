@@ -13,7 +13,7 @@ namespace Batocera2Mqtt.Features;
 /// </summary>
 /// <param name="deviceIdentity">Device identity for access to state topic.</param>
 /// <param name="device">Device instance to update.</param>
-public sealed class SettingsFeature(DeviceIdentity deviceIdentity, Device device) : IFeature
+public sealed class SettingsFeature(DeviceConfig deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } =

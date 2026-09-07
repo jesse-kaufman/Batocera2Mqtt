@@ -14,7 +14,7 @@ namespace Batocera2Mqtt.Features.SystemState;
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ImagePublisher(
   MqttConnection mqtt,
-  DeviceIdentity deviceIdentity,
+  DeviceConfig deviceIdentity,
   AppOptions options,
   SvgConverter svgConverter,
   ILogger<ImagePublisher> logger

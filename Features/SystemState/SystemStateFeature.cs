@@ -9,7 +9,7 @@ namespace Batocera2Mqtt.Features.SystemState;
 /// Handles main device sensor state/attributes.
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
-public sealed class SystemStateFeature(DeviceIdentity deviceIdentity) : IFeature
+public sealed class SystemStateFeature(DeviceConfig deviceIdentity) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();

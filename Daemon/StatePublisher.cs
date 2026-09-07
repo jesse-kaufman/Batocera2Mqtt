@@ -9,7 +9,7 @@ namespace Batocera2Mqtt.Daemon;
 /// </summary>
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity information for payload.</param>
-public sealed class StatePublisher(MqttConnection mqtt, DeviceIdentity deviceIdentity)
+public sealed class StatePublisher(MqttConnection mqtt, DeviceConfig deviceIdentity)
 {
   /// <summary>
   /// Publishes state update for Home Assistant to ingest.

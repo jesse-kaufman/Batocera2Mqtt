@@ -18,7 +18,7 @@ public record class DiscoveryBase
   /// <param name="deviceIdentity">Device identity information for merging.</param>
   /// <param name="entityId">ID of entity being announced.</param>
   /// <returns>Complete discovery payload with device information.</returns>
-  public DiscoveryBase WithIdentity(DeviceIdentity deviceIdentity, string entityId) =>
+  public DiscoveryBase WithIdentity(DeviceConfig deviceIdentity, string entityId) =>
     this with
     {
       Device = deviceIdentity.ToDeviceInfo(),

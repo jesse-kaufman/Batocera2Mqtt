@@ -12,7 +12,7 @@ namespace Batocera2Mqtt.Daemon;
 /// <param name="logger">Logger instance.</param>
 public sealed partial class MqttCommandListener(
   MqttConnection mqtt,
-  DeviceIdentity deviceIdentity,
+  DeviceConfig deviceIdentity,
   CommandDispatcher dispatcher,
   ILogger<MqttCommandListener> logger
 ) : BackgroundService

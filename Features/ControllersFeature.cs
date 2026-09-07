@@ -15,7 +15,7 @@ namespace Batocera2Mqtt.Features;
 /// <param name="nameResolver">Resolves controller device paths to human-readable names.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ControllersFeature(
-  DeviceIdentity deviceIdentity,
+  DeviceConfig deviceIdentity,
   Device device,
   ControllerNameResolver nameResolver,
   ILogger<ControllersFeature> logger

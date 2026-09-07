@@ -14,7 +14,7 @@ namespace Batocera2Mqtt.Daemon.Discovery;
 /// <param name="options">Discovery options read from app settings.</param>
 public sealed class DiscoveryPublisher(
   MqttConnection mqtt,
-  DeviceIdentity deviceIdentity,
+  DeviceConfig deviceIdentity,
   DiscoveryOptions options
 )
 {

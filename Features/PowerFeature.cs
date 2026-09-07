@@ -18,7 +18,7 @@ namespace Batocera2Mqtt.Features;
 /// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="logger">Logger instance</param>
 public sealed partial class PowerFeature(
-  DeviceIdentity deviceIdentity,
+  DeviceConfig deviceIdentity,
   Device device,
   CommandRunner commandRunner,
   ImagePublisher images,

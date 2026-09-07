@@ -27,7 +27,7 @@ public static class DaemonSetup
       .AddSingleton(sp => new MqttConnection(
         sp.GetRequiredService<ILogger<MqttConnection>>(),
         sp.GetRequiredService<MqttOptions>(),
-        sp.GetRequiredService<DeviceIdentity>().AvailabilityTopic
+        sp.GetRequiredService<DeviceConfig>().AvailabilityTopic
       ))
       .AddSingleton<EventDispatcher>()
       .AddSingleton<CommandDispatcher>()
@@ -37,7 +37,7 @@ public static class DaemonSetup
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()
       .AddSingleton<SvgConverter>()
-      .AddSingleton<DeviceIdentity>()
+      .AddSingleton<DeviceConfig>()
       .AddSingleton<Device>();
 
     // Setup AppSettings validators
