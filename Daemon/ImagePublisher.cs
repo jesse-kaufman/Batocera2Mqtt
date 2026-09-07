@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Mqtt;
@@ -80,8 +81,7 @@ public sealed partial class ImagePublisher(
   }
 
   /// <summary>
-  /// Looks for cover art next to the ROM, following Batocera's convention of
-  /// <c>&lt;rom-dir&gt;/images/&lt;rom-name&gt;-thumb.&lt;ext&gt;</c>.
+  /// Looks for cover art for the given ROM.
   /// </summary>
   /// <param name="romPath">Path to the ROM, or null when idle.</param>
   /// <returns>Path to the cover image, or null when there is none.</returns>
@@ -93,6 +93,47 @@ public sealed partial class ImagePublisher(
       return null;
     }
 
+    var fromGameXml = FindCoverFromGameXml();
+    if (fromGameXml is not null)
+    {
+      LogCoverFound(fromGameXml);
+      return fromGameXml;
+    }
+
+    return FindCoverByConvention(romPath);
+  }
+
+  /// <summary>
+  /// Reads the thumbnail path for <paramref name="romPath"/> from temporary `game.xml` file.
+  /// </summary>
+  /// <returns>Path to the cover image, or null when unavailable.</returns>
+  private string? FindCoverFromGameXml()
+  {
+    if (!File.Exists(options.GameXmlPath))
+      return null;
+
+    try
+    {
+      var doc = XDocument.Load(options.GameXmlPath);
+      var thumbnail = doc.Descendants("game").FirstOrDefault()?.Element("thumbnail")?.Value;
+
+      return !string.IsNullOrWhiteSpace(thumbnail) && File.Exists(thumbnail) ? thumbnail : null;
+    }
+    catch (Exception ex) when (ex is IOException or System.Xml.XmlException)
+    {
+      LogGameXmlReadFailed(ex, options.GameXmlPath);
+      return null;
+    }
+  }
+
+  /// <summary>
+  /// Looks for cover art next to the ROM, following Batocera's convention of
+  /// <c>{rom-dir}/images/{rom-name}-thumb.{ext}</c>.
+  /// </summary>
+  /// <param name="romPath">Path to the running ROM.</param>
+  /// <returns>Path to the cover image, or null when there is none.</returns>
+  private string? FindCoverByConvention(string romPath)
+  {
     var romDir = Path.GetDirectoryName(romPath);
     if (string.IsNullOrEmpty(romDir))
     {
@@ -169,6 +210,9 @@ public sealed partial class ImagePublisher(
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
   private partial void LogCoverFound(string coverPath);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Could not read game list snapshot {Path}")]
+  private partial void LogGameXmlReadFailed(Exception exception, string path);
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
   private partial void LogCacheHit(string filePath);
