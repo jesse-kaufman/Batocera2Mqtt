@@ -48,11 +48,11 @@ public sealed record DeviceInfo
     {
       foreach (var line in File.ReadLines(path))
       {
-        if (line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
-        {
-          var parts = line["PRETTY_NAME=".Length..].Trim('"', ' ').Split(" ");
-          return (parts[0], parts[1]);
-        }
+        if (!line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
+          continue;
+
+        var parts = line["PRETTY_NAME=".Length..].Trim('"', ' ').Split(" ");
+        return (parts[0], parts[1]);
       }
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
