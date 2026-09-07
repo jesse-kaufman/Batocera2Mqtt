@@ -44,10 +44,10 @@ public sealed partial class CurrentGameFeature(
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
     Entity.Create(
-      "current_game",
+      "current_game_title",
       new DiscoverySensor
       {
-        Name = "Current game",
+        Name = "Current game title",
         Icon = "mdi:controller",
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.attributes.current_game | default('No game selected') }}",
