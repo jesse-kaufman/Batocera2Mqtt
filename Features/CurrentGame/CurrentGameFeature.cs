@@ -179,10 +179,9 @@ public sealed partial class CurrentGameFeature(
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameStartAsync(string[] args, CancellationToken ct)
   {
-    var romPath = args[0];
-    var systemId = GetSystemId(romPath);
+    var systemId = args[0];
     var (systemName, systemIcon) = systems.Lookup(systemId);
-    var romFilename = args[1];
+    var romPath = args[1];
     var currentGame = args[2];
 
     LogParsedData(romPath, systemId, systemName, currentGame);
@@ -193,7 +192,6 @@ public sealed partial class CurrentGameFeature(
         a with
         {
           RomPath = romPath,
-          RomFilename = romFilename,
           CurrentGame = currentGame,
           SelectedGame = currentGame,
           SystemId = systemId,
