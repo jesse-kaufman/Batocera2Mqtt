@@ -17,4 +17,11 @@ public sealed class DiscoveryOptions
 
   [Required(AllowEmptyStrings = false)]
   public string DeviceName { get; set; } = "";
+
+  /// <summary>
+  /// Port the Batocera web API/UI listens on, used to build the device's
+  /// configuration URL shown in Home Assistant.
+  /// </summary>
+  [Range(1, 65535)]
+  public int WebApiPort { get; set; } = 1234;
 }

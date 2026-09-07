@@ -50,7 +50,7 @@ public sealed partial class DeviceConfig(DiscoveryOptions options)
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>
-  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name);
+  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name, options.WebApiPort);
 
   /// <summary>
   /// Converts device ID into a value safe for MQTT topic and Home Assistant unique ID.

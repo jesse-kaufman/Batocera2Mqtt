@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace Batocera2Mqtt.Daemon.Models;
 
 /// <summary>
@@ -26,7 +29,9 @@ public sealed record DeviceInfo
 
   public string HwVersion { get; }
 
-  public DeviceInfo(string deviceId, string name)
+  public string ConfigurationUrl { get; }
+
+  public DeviceInfo(string deviceId, string name, int webApiPort)
   {
     var (model, version) = GetOsInfo();
 
@@ -34,6 +39,27 @@ public sealed record DeviceInfo
     Name = name;
     Model = model;
     HwVersion = version;
+    ConfigurationUrl = $"http://{GetLocalIPAddress()}:{webApiPort}";
+  }
+
+  /// <summary>
+  /// Finds the machine's LAN-facing IPv4 address by opening a UDP socket to a
+  /// public address (no packets are sent) and reading the local endpoint the OS
+  /// selects for routing. Falls back to loopback if none can be determined.
+  /// </summary>
+  /// <returns>The local IPv4 address, or "127.0.0.1" if it could not be determined.</returns>
+  private static string GetLocalIPAddress()
+  {
+    try
+    {
+      using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+      socket.Connect("8.8.8.8", 65530);
+      return (socket.LocalEndPoint as IPEndPoint)?.Address.ToString() ?? "127.0.0.1";
+    }
+    catch (SocketException)
+    {
+      return "127.0.0.1";
+    }
   }
 
   /// <summary>
