@@ -23,10 +23,12 @@ public sealed record DeviceInfo
   public string Model { get; } = "Gaming System";
 
   public string SwVersion { get; } = "2026.9.0";
+  public string HwVersion { get; } = null!;
 
   public DeviceInfo(string deviceId, string name)
   {
     Identifiers = [deviceId];
     Name = name;
+    
   }
 }

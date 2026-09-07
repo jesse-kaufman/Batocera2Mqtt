@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Features.Controllers;
 
 /// <summary>
 /// Resolves a joystick device path (e.g. <c>/dev/input/js0</c>) to its human-readable name.

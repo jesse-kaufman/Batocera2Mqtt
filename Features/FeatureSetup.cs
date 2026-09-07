@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Features.Controllers;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.SystemState;
 
