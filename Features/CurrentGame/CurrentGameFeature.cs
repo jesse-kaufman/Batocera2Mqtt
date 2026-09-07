@@ -1,11 +1,12 @@
-using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
-using Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Daemon.Models;
+using Batocera2Mqtt.Features.SystemState;
+using Batocera2Mqtt.Features.SystemState.Models;
 
-namespace Batocera2Mqtt.Features;
+namespace Batocera2Mqtt.Features.CurrentGame;
 
 /// <summary>
 /// Handles game-related events/commands.

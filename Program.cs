@@ -1,8 +1,8 @@
 using Batocera2Mqtt;
-using Batocera2Mqtt.Common;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;
+using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Logging;
 using Batocera2Mqtt.Mqtt;
 

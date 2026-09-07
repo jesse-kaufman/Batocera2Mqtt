@@ -1,3 +1,6 @@
+using Batocera2Mqtt.Features.CurrentGame;
+using Batocera2Mqtt.Features.SystemState;
+
 namespace Batocera2Mqtt.Features;
 
 public static class FeatureSetup
@@ -11,7 +14,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, AchievementsFeature>()
       .AddSingleton<IFeature, ControllersFeature>()
       .AddSingleton<IFeature, CurrentGameFeature>()
-      .AddSingleton<IFeature, DeviceStatusFeature>()
+      .AddSingleton<IFeature, SystemStateFeature>()
       .AddSingleton<IFeature, PowerFeature>()
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>();

@@ -1,7 +1,8 @@
+using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Mqtt;
 
-namespace Batocera2Mqtt.Daemon.State;
+namespace Batocera2Mqtt.Features.SystemState;
 
 /// <summary>
 /// Publishes game cover art and system logos to Home Assistant.

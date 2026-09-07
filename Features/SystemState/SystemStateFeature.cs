@@ -1,15 +1,15 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
+using Batocera2Mqtt.Daemon.Models;
 
-namespace Batocera2Mqtt.Features;
+namespace Batocera2Mqtt.Features.SystemState;
 
 /// <summary>
 /// Handles main device sensor state/attributes.
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
-public sealed class DeviceStatusFeature(DeviceIdentity deviceIdentity) : IFeature
+public sealed class SystemStateFeature(DeviceIdentity deviceIdentity) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();

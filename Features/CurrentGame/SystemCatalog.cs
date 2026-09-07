@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Batocera2Mqtt.Common.Models;
 
-namespace Batocera2Mqtt.Common;
+namespace Batocera2Mqtt.Features.CurrentGame;
 
 /// <summary>
 /// Reads <c>game-systems.json</c> to provide dictionary of game system configurations.

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 
-namespace Batocera2Mqtt.Daemon.State;
+namespace Batocera2Mqtt.Features.SystemState;
 
 /// <summary>
 /// Wraps an SVG in a square canvas with the artwork scaled to fit and centred.
@@ -72,7 +72,10 @@ public static class SvgSquare
         return (vbWidth, vbHeight);
     }
 
-    return (ParseLength((string?)svg.Attribute("width")), ParseLength((string?)svg.Attribute("height")));
+    return (
+      ParseLength((string?)svg.Attribute("width")),
+      ParseLength((string?)svg.Attribute("height"))
+    );
   }
 
   /// <summary>

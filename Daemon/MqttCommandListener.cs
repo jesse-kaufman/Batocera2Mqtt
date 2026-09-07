@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Mqtt;
 
 namespace Batocera2Mqtt.Daemon;

@@ -1,7 +1,7 @@
 using System.Threading.Channels;
-using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Features.SystemState.Models;
 
-namespace Batocera2Mqtt.Daemon.State;
+namespace Batocera2Mqtt.Features.SystemState;
 
 public sealed class Device
 {

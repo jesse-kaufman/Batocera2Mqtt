@@ -1,4 +1,6 @@
-namespace Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Daemon;
+
+namespace Batocera2Mqtt.Features.SystemState;
 
 /// <summary>
 /// Publishes device state changes to MQTT as they occur.

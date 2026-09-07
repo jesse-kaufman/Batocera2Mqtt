@@ -110,4 +110,4 @@ scripts/package.sh
 ```
 
 Builds the AOT binary and assembles a release directory with the binary, `appsettings.json`,
-scripts, and `Data/game-systems.json` — everything `install.sh` expects to find next to it.
+scripts, and `game-systems.json` for use with `scripts/install.sh`.

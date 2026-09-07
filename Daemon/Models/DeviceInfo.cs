@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Common.Models;
+namespace Batocera2Mqtt.Daemon.Models;
 
 /// <summary>
 /// Device block embedded in every discovery payload, tying the entities together

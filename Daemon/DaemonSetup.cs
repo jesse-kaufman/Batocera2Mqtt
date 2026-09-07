@@ -1,7 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
-using Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Features.SystemState;
 using Batocera2Mqtt.Mqtt;
 using Microsoft.Extensions.Options;
 

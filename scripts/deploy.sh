@@ -21,12 +21,12 @@ rm -rf "$OUT"
 dotnet publish "$REPO" -c Release -r linux-x64 --self-contained -o "$OUT"
 
 echo "==> Creating $TARGET on $HOST"
-ssh "$SSH" "mkdir -p $TARGET $TARGET/Data /userdata/system/services"
+ssh "$SSH" "mkdir -p $TARGET /userdata/system/services"
 
 echo "==> Copying binary and config"
 scp "$OUT/Batocera2Mqtt" "$SSH:$TARGET/batocera2mqtt"
 scp "$REPO/appsettings.json" "$SSH:$TARGET/appsettings.json"
-scp "$REPO/Data/game-systems.json" "$SSH:$TARGET/Data/game-systems.json"
+scp "$REPO/game-systems.json" "$SSH:$TARGET/game-systems.json"
 
 echo "==> Installing service script"
 scp "$REPO/scripts/batocera2mqtt.service" "$SSH:/userdata/system/services/batocera2mqtt"
