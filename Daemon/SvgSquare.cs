@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 
-namespace Batocera2Mqtt.Features.SystemState;
+namespace Batocera2Mqtt.Daemon;
 
 /// <summary>
 /// Wraps an SVG in a square canvas with the artwork scaled to fit and centred.

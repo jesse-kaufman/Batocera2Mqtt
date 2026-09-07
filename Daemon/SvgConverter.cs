@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Batocera2Mqtt.Features.SystemState;
+namespace Batocera2Mqtt.Daemon;
 
 public sealed partial class SvgConverter(ILogger<SvgConverter> logger)
 {
