@@ -23,12 +23,37 @@ public sealed record DeviceInfo
   public string Model { get; } = "Gaming System";
 
   public string SwVersion { get; } = "2026.9.0";
-  public string HwVersion { get; } = null!;
+
+  public string HwVersion { get; }
 
   public DeviceInfo(string deviceId, string name)
   {
     Identifiers = [deviceId];
     Name = name;
-    
+    HwVersion = ReadOsVersion();
+  }
+
+  /// <summary>
+  /// Reads the <c>VERSION=</c> line from <c>/etc/os-release</c> (the Batocera version).
+  /// </summary>
+  /// <returns>The OS version, or "unknown" if it could not be determined.</returns>
+  private static string ReadOsVersion()
+  {
+    const string path = "/etc/os-release";
+
+    try
+    {
+      foreach (var line in File.ReadLines(path))
+      {
+        if (line.StartsWith("VERSION=", StringComparison.Ordinal))
+          return line["VERSION=".Length..].Trim('"', ' ');
+      }
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      return "unknown";
+    }
+
+    return "unknown";
   }
 }
