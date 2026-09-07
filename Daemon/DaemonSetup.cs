@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
+using Batocera2Mqtt.Features.Controllers;
 using Batocera2Mqtt.Features.SystemState;
 using Batocera2Mqtt.Mqtt;
 using Microsoft.Extensions.Options;
@@ -32,7 +33,6 @@ public static class DaemonSetup
       .AddSingleton<EventDispatcher>()
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<CommandRunner>()
-      .AddSingleton<ControllerNameResolver>()
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()
