@@ -16,6 +16,11 @@ public interface IFeature
   public IReadOnlyList<IEntityDefinition> Entities { get; }
 
   /// <summary>
+  /// Set of commands handled by feature.
+  /// </summary>
+  public IReadOnlySet<BatoceraCommand> Commands => new HashSet<BatoceraCommand>();
+
+  /// <summary>
   /// Publishes Home Assistant discovery config payload to discovery topic for entities.
   /// </summary>
   /// <param name="discovery">Discovery publisher from daemon.</param>
@@ -30,11 +35,6 @@ public interface IFeature
   /// <param name="data">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
   public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct);
-
-  /// <summary>
-  /// Set of commands handled by feature.
-  /// </summary>
-  public IReadOnlySet<BatoceraCommand> Commands => new HashSet<BatoceraCommand>();
 
   /// <summary>
   /// Handles incoming command for feature.
