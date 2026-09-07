@@ -11,6 +11,7 @@ public record class DiscoveryBase
   public string? AvailabilityTopic { get; init; }
   public string PayloadAvailable { get; init; } = "online";
   public string PayloadNotAvailable { get; init; } = "offline";
+  public bool EnabledByDefault { get; init; } = true;
 
   /// <summary>
   /// Adds device identity to partial discovery payload.
