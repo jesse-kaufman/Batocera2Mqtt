@@ -1,4 +1,8 @@
 {
+  "c64": {
+    "name": "Commodore64",
+    "icon": "mdi:set-top-box"
+  },
   "psx": {
     "name": "PlayStation",
     "icon": "phu:playstation"
