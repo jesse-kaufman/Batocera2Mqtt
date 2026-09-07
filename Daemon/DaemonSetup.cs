@@ -37,6 +37,7 @@ public static class DaemonSetup
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()
       .AddSingleton<SvgConverter>()
+      .AddSingleton<GameInfo>()
       .AddSingleton<DeviceConfig>()
       .AddSingleton<Device>();
 
