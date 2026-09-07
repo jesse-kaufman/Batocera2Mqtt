@@ -70,7 +70,8 @@ public sealed partial class FifoEventListener(
           if (parts.Length == 0)
             continue;
 
-          await dispatcher.DispatchAsync(parts[0], parts[1..], ct);
+          var args = Array.ConvertAll(parts[1..], UnescapeShellBackslashes);
+          await dispatcher.DispatchAsync(parts[0], args, ct);
         }
       }
       catch (OperationCanceledException)
@@ -83,6 +84,30 @@ public sealed partial class FifoEventListener(
         await Task.Delay(TimeSpan.FromSeconds(1), ct);
       }
     }
+  }
+
+  /// <summary>
+  /// Removes shell-style backslash escaping. EmulationStation passes event
+  /// arguments (e.g. ROM paths) pre-escaped as if for a shell command line, so a
+  /// path like <c>Foo (Bar).squashfs</c> arrives as <c>Foo\ \(Bar\).squashfs</c>.
+  /// </summary>
+  /// <param name="value">Raw argument as received from the event pipe.</param>
+  /// <returns>The argument with escaping backslashes removed.</returns>
+  private static string UnescapeShellBackslashes(string value)
+  {
+    if (!value.Contains('\\', StringComparison.Ordinal))
+      return value;
+
+    var result = new System.Text.StringBuilder(value.Length);
+    for (var i = 0; i < value.Length; i++)
+    {
+      if (value[i] == '\\' && i + 1 < value.Length)
+        i++;
+
+      result.Append(value[i]);
+    }
+
+    return result.ToString();
   }
 
   /// <summary>
