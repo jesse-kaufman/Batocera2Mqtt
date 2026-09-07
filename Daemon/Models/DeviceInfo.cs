@@ -18,9 +18,9 @@ public sealed record DeviceInfo
   /// </summary>
   public string Name { get; }
 
-  public string Manufacturer { get; } = "Batocera";
+  public string Manufacturer { get; } = "Batocera2MQTT";
 
-  public string Model { get; } = "Gaming System";
+  public string Model { get; }
 
   public string SwVersion { get; } = "2026.9.0";
 
@@ -28,16 +28,19 @@ public sealed record DeviceInfo
 
   public DeviceInfo(string deviceId, string name)
   {
+    var (model, version) = GetOsInfo();
+
     Identifiers = [deviceId];
     Name = name;
-    HwVersion = ReadOsVersion();
+    Model = model;
+    HwVersion = version;
   }
 
   /// <summary>
   /// Reads the <c>VERSION=</c> line from <c>/etc/os-release</c> (the Batocera version).
   /// </summary>
   /// <returns>The OS version, or "unknown" if it could not be determined.</returns>
-  private static string ReadOsVersion()
+  private static (string, string) GetOsInfo()
   {
     const string path = "/etc/os-release";
 
@@ -46,14 +49,17 @@ public sealed record DeviceInfo
       foreach (var line in File.ReadLines(path))
       {
         if (line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
-          return line["PRETTY_NAME=".Length..].Trim('"', ' ');
+        {
+          var parts = line["PRETTY_NAME=".Length..].Trim('"', ' ').Split(" ");
+          return (parts[0], parts[1]);
+        }
       }
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
-      return "unknown";
+      return new("unknown", "unknown");
     }
 
-    return "unknown";
+    return new("unknown", "unknown");
   }
 }
