@@ -186,7 +186,7 @@ public sealed partial class CurrentGameFeature(
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
     var romFilename = args[1];
-    var currentGame = args[2];
+    var currentGame = gameInfo.Read()?.Name ?? args[2];
 
     LogParsedData(romPath, systemId, systemName, currentGame);
 
