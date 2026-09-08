@@ -39,10 +39,8 @@ public static class DaemonSetup
       .AddSingleton<StatePublisher>()
       .AddSingleton<ImagePublisher>()
       .AddSingleton<SvgConverter>()
-      .AddSingleton<GameInfo>()
       .AddSingleton<EmulatorProcessCheck>()
-      .AddSingleton<DeviceConfig>()
-      .AddSingleton<Device>();
+      .AddSingleton<DeviceConfig>();
 
     // Setup AppSettings validators
     AddValidatedOptions<AppOptions, AppOptionsValidator>(

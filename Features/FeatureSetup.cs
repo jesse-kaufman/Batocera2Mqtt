@@ -19,5 +19,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, PowerFeature>()
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>()
-      .AddSingleton<ControllerNameResolver>();
+      .AddSingleton<ControllerNameResolver>()
+      .AddSingleton<GameInfo>()
+      .AddSingleton<Device>();
 }
