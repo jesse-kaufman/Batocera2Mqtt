@@ -16,7 +16,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// <param name="systems">Game system catalog.</param>
 /// <param name="commandRunner">Runner for configured shell commands.</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
-/// <param name="gameInfo">Reader for EmulationStation's gamelist snapshot.</param>
+/// <param name="gameInfo">Reader for `/tmp/game.xml`.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceConfig deviceIdentity,

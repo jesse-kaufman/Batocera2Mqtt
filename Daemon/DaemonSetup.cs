@@ -24,6 +24,7 @@ public static class DaemonSetup
       .AddHostedService<MqttCommandListener>()
       .AddHostedService<StatePublisherWorker>()
       .AddHostedService<FifoEventListener>()
+      .AddHostedService<StartupGameCheckWorker>()
       // Add MQTT connection and abstraction
       .AddSingleton(sp => new MqttConnection(
         sp.GetRequiredService<ILogger<MqttConnection>>(),
@@ -38,6 +39,7 @@ public static class DaemonSetup
       .AddSingleton<ImagePublisher>()
       .AddSingleton<SvgConverter>()
       .AddSingleton<GameInfo>()
+      .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
       .AddSingleton<Device>();
 

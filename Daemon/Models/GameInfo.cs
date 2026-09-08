@@ -6,21 +6,20 @@ namespace Batocera2Mqtt.Daemon.Models;
 /// <summary>
 /// A game entry read from EmulationStation's gamelist snapshot.
 /// </summary>
+/// <param name="Path">Full path to the ROM.</param>
 /// <param name="Name">Formatted game title.</param>
 /// <param name="ThumbnailPath">Path to the game's cover art thumbnail.</param>
-public sealed record GameXmlEntry(string Name, string? ThumbnailPath);
+public sealed record GameXmlEntry(string Path, string Name, string? ThumbnailPath);
 
 /// <summary>
-/// Reads the gamelist snapshot EmulationStation writes for the currently running
-/// game, giving direct access to values like the formatted title and cover art
-/// path without deriving them from the ROM filename.
+/// Reads temporary `game.xml` generated on game start.
 /// </summary>
 /// <param name="options">App options holding the snapshot path.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class GameInfo(AppOptions options, ILogger<GameInfo> logger)
 {
   /// <summary>
-  /// Reads the current game entry from the gamelist snapshot.
+  /// Reads the current game entry from `game.xml`.
   /// </summary>
   /// <returns>The game entry, or null when unavailable or unreadable.</returns>
   public GameXmlEntry? Read()
@@ -34,13 +33,15 @@ public sealed partial class GameInfo(AppOptions options, ILogger<GameInfo> logge
       if (game is null)
         return null;
 
+      var path = game.Element("path")?.Value;
       var name = game.Element("name")?.Value;
-      if (string.IsNullOrWhiteSpace(name))
+      if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(name))
         return null;
 
       var thumbnailPath = game.Element("thumbnail")?.Value;
 
       return new GameXmlEntry(
+        path,
         name,
         !string.IsNullOrWhiteSpace(thumbnailPath) && File.Exists(thumbnailPath)
           ? thumbnailPath
@@ -54,6 +55,6 @@ public sealed partial class GameInfo(AppOptions options, ILogger<GameInfo> logge
     }
   }
 
-  [LoggerMessage(Level = LogLevel.Debug, Message = "Could not read game list snapshot {Path}")]
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Could not read game.xml {Path}")]
   private partial void LogReadFailed(Exception exception, string path);
 }
