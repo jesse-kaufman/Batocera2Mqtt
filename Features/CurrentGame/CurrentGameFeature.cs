@@ -154,7 +154,7 @@ public sealed partial class CurrentGameFeature(
     var systemId = args[0];
     var romPath = args[1];
     var (systemName, systemIcon) = systems.Lookup(systemId);
-    var selectedGame = gameInfo.Read()?.Name ?? args[2];
+    var selectedGame = gameInfo.Read(romPath)?.Name ?? args[2];
 
     // Skip updating selected game if screensaver is active
     if (device.Attributes.Screensaver)
@@ -190,7 +190,7 @@ public sealed partial class CurrentGameFeature(
     var systemId = GetSystemId(romPath);
     var (systemName, systemIcon) = systems.Lookup(systemId);
     var romFilename = args[1];
-    var currentGame = gameInfo.Read()?.Name ?? args[2];
+    var currentGame = gameInfo.Read(romPath)?.Name ?? args[2];
 
     LogParsedData(romPath, systemId, systemName, currentGame);
 

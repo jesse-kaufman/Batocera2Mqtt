@@ -97,7 +97,7 @@ public sealed partial class ImagePublisher(
       return null;
     }
 
-    var thumbnailPath = gameInfo.Read()?.ThumbnailPath;
+    var thumbnailPath = gameInfo.Read(romPath)?.ThumbnailPath;
     if (thumbnailPath is not null)
     {
       LogCoverFound(thumbnailPath);

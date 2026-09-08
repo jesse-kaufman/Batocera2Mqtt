@@ -19,17 +19,36 @@ public sealed record GameXmlEntry(string Path, string Name, string? ThumbnailPat
 public sealed partial class GameInfo(AppOptions options, ILogger<GameInfo> logger)
 {
   /// <summary>
-  /// Reads the current game entry from `game.xml`.
+  /// Reads the game entry from `game.xml`, verifying it matches the given ROM
+  /// path. Guards against acting on a stale snapshot left behind from a
+  /// previous game.
+  /// </summary>
+  /// <param name="romPath">Expected ROM path.</param>
+  /// <returns>The game entry, or null when unavailable, unreadable, or stale.</returns>
+  public GameXmlEntry? Read(string romPath) =>
+    ReadEntry(g => (string?)g.Element("path") == romPath);
+
+  /// <summary>
+  /// Reads whatever game entry is currently in `game.xml`, without checking it
+  /// against an expected ROM path. Used at startup to discover a game already
+  /// running before any event has reported its path.
   /// </summary>
   /// <returns>The game entry, or null when unavailable or unreadable.</returns>
-  public GameXmlEntry? Read()
+  public GameXmlEntry? ReadCurrent() => ReadEntry(static _ => true);
+
+  /// <summary>
+  /// Loads `game.xml` and returns the first <c>game</c> element matching
+  /// <paramref name="predicate"/>, parsed into a <see cref="GameXmlEntry"/>.
+  /// </summary>
+  /// <param name="predicate">Filter selecting which game element to read.</param>
+  private GameXmlEntry? ReadEntry(Func<XElement, bool> predicate)
   {
     if (!File.Exists(options.GameXmlPath))
       return null;
 
     try
     {
-      var game = XDocument.Load(options.GameXmlPath).Descendants("game").FirstOrDefault();
+      var game = XDocument.Load(options.GameXmlPath).Descendants("game").FirstOrDefault(predicate);
       if (game is null)
         return null;
 

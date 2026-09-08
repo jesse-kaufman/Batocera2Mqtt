@@ -39,7 +39,7 @@ public sealed partial class StartupStateWorker(
     if (!await emulatorCheck.IsEmulatorRunningAsync(ct))
       return;
 
-    var game = gameInfo.Read();
+    var game = gameInfo.ReadCurrent();
     if (game is null)
     {
       LogEmulatorRunningWithoutGameInfo();
