@@ -1,4 +1,5 @@
 using Batocera2Mqtt.Daemon.Models;
+using Batocera2Mqtt.Features.CurrentGame;
 
 namespace Batocera2Mqtt.Daemon;
 
