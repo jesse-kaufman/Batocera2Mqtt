@@ -15,7 +15,7 @@ public sealed record DeviceAttributes
   public string? SystemId { get; init; }
   public string? SystemName { get; init; }
   public string? SystemIcon { get; init; }
-  public bool? Screensaver { get; init; }
+  public bool Screensaver { get; init; }
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedDictionary<string, string> ConnectedControllers { get; init; } =

@@ -156,6 +156,10 @@ public sealed partial class CurrentGameFeature(
     var (systemName, systemIcon) = systems.Lookup(systemId);
     var selectedGame = gameInfo.Read()?.Name ?? args[2];
 
+    // Skip updating selected game if screensaver is active
+    if (device.Attributes.Screensaver)
+      return Task.CompletedTask;
+
     device.Update(
       DeviceState.Idle,
       a =>
