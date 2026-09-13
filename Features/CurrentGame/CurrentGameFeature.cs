@@ -101,7 +101,7 @@ public sealed partial class CurrentGameFeature(
     {
       BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
       BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
-      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args),
+      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args, ct),
       BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args, ct),
       _ => Task.CompletedTask,
     };
@@ -149,7 +149,8 @@ public sealed partial class CurrentGameFeature(
   /// Leaves device state as-is and updates game-related attributes.
   /// </summary>
   /// <param name="args">Event data: system ID, ROM path, game title.</param>
-  private Task HandleGameSelectedAsync(string[] args)
+  /// <param name="ct">Cancellation token.</param>
+  private async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
   {
     var systemId = args[0];
     var romPath = args[1];
@@ -158,7 +159,9 @@ public sealed partial class CurrentGameFeature(
 
     // Skip updating selected game if screensaver is active
     if (device.Attributes.Screensaver)
-      return Task.CompletedTask;
+      return;
+
+    LogParsedData(romPath, systemId, systemName, selectedGame);
 
     device.Update(
       DeviceState.Idle,
@@ -174,7 +177,7 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return Task.CompletedTask;
+    await images.PublishSystemLogoAsync(systemId, ct);
   }
 
   /// <summary>
