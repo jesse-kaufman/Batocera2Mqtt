@@ -161,7 +161,7 @@ public sealed partial class CurrentGameFeature(
     if (device.Attributes.Screensaver)
       return;
 
-    LogParsedData(romPath, systemId, systemName, selectedGame);
+    LogParsedData(romPath, systemId, systemName, "null", selectedGame);
 
     device.Update(
       DeviceState.Idle,
@@ -177,7 +177,11 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    await images.PublishSystemLogoAsync(systemId, ct);
+    await Task.WhenAll(
+      images.PublishGameCoverAsync(romPath, ct),
+      images.PublishSystemLogoAsync(systemId, ct)
+    );
+    return;
   }
 
   /// <summary>
@@ -195,7 +199,7 @@ public sealed partial class CurrentGameFeature(
     var romFilename = args[1];
     var currentGame = gameInfo.Read(romPath)?.Name ?? args[2];
 
-    LogParsedData(romPath, systemId, systemName, currentGame);
+    LogParsedData(romPath, systemId, systemName, currentGame, currentGame);
 
     device.Update(
       DeviceState.Playing,
@@ -227,7 +231,7 @@ public sealed partial class CurrentGameFeature(
   /// <param name="ct">Cancellation token.</param>
   private Task HandleGameEndAsync(CancellationToken ct)
   {
-    LogParsedData("null", "not changed", "not changed", "null");
+    LogParsedData("null", "not changed", "not changed", "null", "null");
 
     device.Update(
       DeviceState.Idle,
@@ -249,12 +253,13 @@ public sealed partial class CurrentGameFeature(
 
   [LoggerMessage(
     Level = LogLevel.Debug,
-    Message = "Parsed data: romPath = {RomPath}, systemId = {SystemId}, systemName = {SystemName}, game = {CurrentGame}"
+    Message = "Parsed data: romPath = {RomPath}, systemId = {SystemId}, systemName = {SystemName}, currentGame = {CurrentGame}, selectedGame = {SelectedGame}"
   )]
   private partial void LogParsedData(
     string romPath,
     string systemId,
     string systemName,
-    string currentGame
+    string currentGame,
+    string selectedGame
   );
 }

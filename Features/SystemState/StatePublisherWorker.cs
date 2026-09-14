@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features.SystemState;
@@ -21,6 +23,9 @@ public sealed partial class StatePublisherWorker(
       try
       {
         await publisher.PublishAsync(payload, ct);
+        LogPublishPayload(
+          JsonSerializer.Serialize(payload, AppJsonContext.Default.DeviceStatePayload)
+        );
       }
       catch (OperationCanceledException)
       {
@@ -35,4 +40,7 @@ public sealed partial class StatePublisherWorker(
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Failed to publish device state")]
   private partial void LogPublishFailed(Exception ex);
+
+  [LoggerMessage(Level = LogLevel.Trace, Message = "Sending payload: {Payload}")]
+  private partial void LogPublishPayload(string payload);
 }
