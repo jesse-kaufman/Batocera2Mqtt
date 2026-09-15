@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Batocera2Mqtt.Daemon;
 
 namespace Batocera2Mqtt.Features.SystemState;
