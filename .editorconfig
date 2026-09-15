@@ -30,6 +30,9 @@ indent_size = 2
 
 [*.{cs}]
 
+dotnet_diagnostic.CS0534.severity = none
+dotnet_diagnostic.CS0117.severity = none
+dotnet_diagnostic.CS7036.severity = none
 dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.IDE0005.severity = warning
