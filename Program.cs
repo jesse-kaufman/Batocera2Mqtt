@@ -1,4 +1,3 @@
-using Batocera2Mqtt;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;

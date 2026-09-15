@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Batocera2Mqtt;
+namespace Batocera2Mqtt.Daemon;
 
 /// <summary>
 /// Startup-time diagnostics shown before logging is available.
@@ -64,9 +64,7 @@ public static class Startup
         }
       """
     );
-    Console.Error.WriteLine(
-      "ClientId and DeviceId must be unique per device — running install.sh"
-    );
+    Console.Error.WriteLine("ClientId and DeviceId must be unique per device — running install.sh");
     Console.Error.WriteLine("generates both from the hostname.");
     Console.Error.WriteLine();
     Console.Error.WriteLine(
