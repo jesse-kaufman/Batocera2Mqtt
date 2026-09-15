@@ -33,6 +33,7 @@
   ],
   "cSpell.words": [
     "appsettings",
+    "Dgram",
     "homeassitant",
     "LOGFILE",
     "mkfifo",
