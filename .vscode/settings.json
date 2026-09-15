@@ -21,10 +21,6 @@
       "color": "#ff000025"
     }
   ],
-  "files.associations": {
-    "*.css": "tailwindcss",
-    "appsettings*.json": "jsonc"
-  },
   // Spellchecking
   "cSpell.diagnosticLevel": "Information",
   "cSpell.ignorePaths": [
