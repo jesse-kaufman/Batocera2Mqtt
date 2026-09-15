@@ -21,5 +21,6 @@ public static class FeatureSetup
       .AddSingleton<IFeature, SettingsFeature>()
       .AddSingleton<ControllerNameResolver>()
       .AddSingleton<GameInfo>()
+      .AddSingleton<ImageHelpers>()
       .AddSingleton<Device>();
 }

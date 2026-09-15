@@ -3,11 +3,11 @@ using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
-public partial class ImageHelper(
+public partial class ImageHelpers(
   AppOptions options,
   GameInfo gameInfo,
   SvgConverter svgConverter,
-  ILogger<ImageHelper> logger
+  ILogger<ImageHelpers> logger
 )
 {
   /// <summary>

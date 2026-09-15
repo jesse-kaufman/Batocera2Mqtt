@@ -26,7 +26,7 @@ public sealed partial class CurrentGameFeature(
   CommandRunner commandRunner,
   ImagePublisher images,
   GameInfo gameInfo,
-  ImageHelper imageHelper,
+  ImageHelpers imageHelper,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
