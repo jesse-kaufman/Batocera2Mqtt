@@ -21,7 +21,7 @@ public sealed partial class ControllersFeature(
 ) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent>
     {
       BatoceraEvent.ControllerConnected,
@@ -55,7 +55,11 @@ public sealed partial class ControllersFeature(
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
       BatoceraEvent.ControllerConnected => HandleControllerConnectedAsync(data),

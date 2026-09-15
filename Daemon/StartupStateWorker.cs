@@ -1,4 +1,3 @@
-using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Features.CurrentGame;
 
 namespace Batocera2Mqtt.Daemon;
@@ -10,7 +9,7 @@ namespace Batocera2Mqtt.Daemon;
 /// connected.
 /// </summary>
 /// <param name="emulatorCheck">Checks for a running emulator process.</param>
-/// <param name="gameInfo">Reader for EmulationStation's gamelist snapshot.</param>
+/// <param name="gameInfo">Reader for EmulationStation's game list snapshot.</param>
 /// <param name="dispatcher">Dispatcher to replay the synthesized events through.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class StartupStateWorker(
@@ -22,10 +21,10 @@ public sealed partial class StartupStateWorker(
 {
   private const string JoystickDeviceDirectory = "/dev/input";
 
-  protected override async Task ExecuteAsync(CancellationToken ct)
+  protected override async Task ExecuteAsync(CancellationToken stoppingToken)
   {
-    await CheckRunningGameAsync(ct);
-    await CheckConnectedControllersAsync(ct);
+    await CheckRunningGameAsync(stoppingToken);
+    await CheckConnectedControllersAsync(stoppingToken);
   }
 
   /// <summary>
@@ -33,10 +32,10 @@ public sealed partial class StartupStateWorker(
   /// <c>game-start</c> event so device state and cover art reflect the game
   /// already in progress.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task CheckRunningGameAsync(CancellationToken ct)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  private async Task CheckRunningGameAsync(CancellationToken stoppingToken)
   {
-    if (!await emulatorCheck.IsEmulatorRunningAsync(ct))
+    if (!await emulatorCheck.IsEmulatorRunningAsync(stoppingToken))
       return;
 
     var game = gameInfo.ReadCurrent();
@@ -50,7 +49,7 @@ public sealed partial class StartupStateWorker(
     await dispatcher.DispatchAsync(
       "game-start",
       [game.Path, Path.GetFileName(game.Path), game.Name],
-      ct
+      stoppingToken
     );
   }
 
@@ -59,8 +58,8 @@ public sealed partial class StartupStateWorker(
   /// <c>controller-connected</c> event for each, so device state reflects
   /// controllers that were plugged in before the daemon started.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task CheckConnectedControllersAsync(CancellationToken ct)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  private async Task CheckConnectedControllersAsync(CancellationToken stoppingToken)
   {
     if (!Directory.Exists(JoystickDeviceDirectory))
       return;
@@ -74,7 +73,7 @@ public sealed partial class StartupStateWorker(
     foreach (var devicePath in devicePaths)
     {
       LogFoundConnectedController(devicePath);
-      await dispatcher.DispatchAsync("controller-connected", [devicePath], ct);
+      await dispatcher.DispatchAsync("controller-connected", [devicePath], stoppingToken);
     }
   }
 

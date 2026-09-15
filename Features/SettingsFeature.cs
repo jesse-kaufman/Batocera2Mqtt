@@ -16,7 +16,7 @@ namespace Batocera2Mqtt.Features;
 public sealed class SettingsFeature(DeviceConfig deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent> { BatoceraEvent.SettingsChanged, BatoceraEvent.ControlsChanged };
 
   /// <inheritdoc/>
@@ -45,7 +45,11 @@ public sealed class SettingsFeature(DeviceConfig deviceIdentity, Device device) 
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
       BatoceraEvent.SettingsChanged => HandleSettingsChangedAsync(),

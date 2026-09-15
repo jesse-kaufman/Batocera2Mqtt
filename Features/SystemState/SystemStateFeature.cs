@@ -12,7 +12,7 @@ namespace Batocera2Mqtt.Features.SystemState;
 public sealed class SystemStateFeature(DeviceConfig deviceIdentity) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } = new HashSet<BatoceraEvent>();
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } = new HashSet<BatoceraEvent>();
 
   /// <inheritdoc />
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
@@ -31,6 +31,9 @@ public sealed class SystemStateFeature(DeviceConfig deviceIdentity) : IFeature
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
-    Task.CompletedTask;
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) => Task.CompletedTask;
 }

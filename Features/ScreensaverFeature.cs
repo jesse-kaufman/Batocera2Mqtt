@@ -15,7 +15,7 @@ namespace Batocera2Mqtt.Features;
 public sealed class ScreensaverFeature(DeviceConfig deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent> { BatoceraEvent.ScreensaverStart, BatoceraEvent.ScreensaverStop };
 
   /// <inheritdoc/>
@@ -34,7 +34,11 @@ public sealed class ScreensaverFeature(DeviceConfig deviceIdentity, Device devic
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
       BatoceraEvent.ScreensaverStart => HandleScreensaverStartAsync(),

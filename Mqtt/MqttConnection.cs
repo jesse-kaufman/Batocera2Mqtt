@@ -37,14 +37,14 @@ public sealed partial class MqttConnection : IAsyncDisposable
   /// <summary>
   /// Connects to the MQTT server if not already connected.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
+  /// <param name="stoppingToken">Cancellation token.</param>
   /// <exception cref="MqttConnectionRejectedException"></exception>
-  private async Task EnsureConnectedAsync(CancellationToken ct)
+  private async Task EnsureConnectedAsync(CancellationToken stoppingToken)
   {
     if (_client.IsConnected)
       return;
 
-    await _gate.WaitAsync(ct);
+    await _gate.WaitAsync(stoppingToken);
     try
     {
       if (_client.IsConnected)
@@ -53,7 +53,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
       // A rejected connection comes back as a result code rather than an
       // exception, so it has to be checked explicitly — otherwise the failure
       // only surfaces later as a confusing "client is not connected" error.
-      var result = await _client.ConnectAsync(_options, ct);
+      var result = await _client.ConnectAsync(_options, stoppingToken);
 
       if (result.ResultCode != MqttClientConnectResultCode.Success)
       {
@@ -63,7 +63,12 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
       LogConnected(_config.Host);
 
-      await _client.PublishStringAsync(_willTopic, "online", retain: true, cancellationToken: ct);
+      await _client.PublishStringAsync(
+        _willTopic,
+        "online",
+        retain: true,
+        cancellationToken: stoppingToken
+      );
     }
     finally
     {
@@ -76,10 +81,14 @@ public sealed partial class MqttConnection : IAsyncDisposable
   /// </summary>
   /// <param name="topic">Topic to subscribe to.</param>
   /// <param name="handler">Handler invoked with each message payload.</param>
-  /// <param name="ct">Cancellation token.</param>
-  public async Task SubscribeAsync(string topic, Func<string, Task> handler, CancellationToken ct)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public async Task SubscribeAsync(
+    string topic,
+    Func<string, Task> handler,
+    CancellationToken stoppingToken
+  )
   {
-    await EnsureConnectedAsync(ct);
+    await EnsureConnectedAsync(stoppingToken);
 
     _subscriptions.Add((topic, handler));
     _client.ApplicationMessageReceivedAsync += async e =>
@@ -88,7 +97,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
         await handler(e.ApplicationMessage.ConvertPayloadToString() ?? "");
     };
 
-    await _client.SubscribeAsync(topic, cancellationToken: ct);
+    await _client.SubscribeAsync(topic, cancellationToken: stoppingToken);
     LogSubscribed(topic);
   }
 
@@ -198,14 +207,14 @@ public sealed partial class MqttConnection : IAsyncDisposable
   /// <param name="payload">Payload to publish.</param>
   /// <param name="typeInfo">Type info for payload.</param>
   /// <param name="retain">True to retain message, otherwise fault (default: true).</param>
-  /// <param name="ct">Cancellation token/</param>
+  /// <param name="stoppingToken">Cancellation token/</param>
   public Task PublishJsonAsync<T>(
     string topic,
     T payload,
     JsonTypeInfo<T> typeInfo,
     bool retain,
-    CancellationToken ct
-  ) => PublishAsync(topic, JsonSerializer.Serialize(payload, typeInfo), ct, retain);
+    CancellationToken stoppingToken
+  ) => PublishAsync(topic, JsonSerializer.Serialize(payload, typeInfo), stoppingToken, retain);
 
   /// <summary>
   /// Disposes connection to MQTT server.

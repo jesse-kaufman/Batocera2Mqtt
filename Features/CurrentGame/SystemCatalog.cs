@@ -8,7 +8,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// </summary>
 /// <param name="gameSystemsFile">Path to JSON file.</param>
 /// <param name="logger">Logger instance.</param>
-public sealed class SystemCatalog(string gameSystemsFile, ILogger<SystemCatalog> logger)
+public sealed partial class SystemCatalog(string gameSystemsFile, ILogger<SystemCatalog> logger)
 {
   private readonly Dictionary<string, SystemInfo> _systems = Load(gameSystemsFile, logger);
 
@@ -26,7 +26,7 @@ public sealed class SystemCatalog(string gameSystemsFile, ILogger<SystemCatalog>
   {
     if (!File.Exists(filePath))
     {
-      logger.LogWarning("Game systems file not found at {FilePath}; using defaults", filePath);
+      LogFileNotFound(filePath, logger);
       return [];
     }
 
@@ -35,4 +35,10 @@ public sealed class SystemCatalog(string gameSystemsFile, ILogger<SystemCatalog>
         AppJsonContext.Default.GameSystemsFile
       ) ?? [];
   }
+
+  [LoggerMessage(
+    Level = LogLevel.Information,
+    Message = "Game systems file not found at {FilePath}; using defaults"
+  )]
+  static partial void LogFileNotFound(string filePath, ILogger logger);
 }

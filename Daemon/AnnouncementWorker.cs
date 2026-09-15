@@ -9,7 +9,7 @@ public partial class AnnouncementWorker(
   ILogger<AnnouncementWorker> logger
 ) : BackgroundService
 {
-  protected override Task ExecuteAsync(CancellationToken ct) =>
+  protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
     StartupRetry.RunAsync(
       async token =>
       {
@@ -24,7 +24,7 @@ public partial class AnnouncementWorker(
       },
       "Publishing discovery announcements",
       logger,
-      ct
+      stoppingToken
     );
 
   [LoggerMessage(

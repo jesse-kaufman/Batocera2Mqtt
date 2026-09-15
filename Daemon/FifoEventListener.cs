@@ -16,11 +16,11 @@ public sealed partial class FifoEventListener(
   ILogger<FifoEventListener> logger
 ) : BackgroundService
 {
-  protected override async Task ExecuteAsync(CancellationToken ct)
+  protected override async Task ExecuteAsync(CancellationToken stoppingToken)
   {
     var path = options.EventPipe;
 
-    if (!await TryCreatePipeAsync(path, ct))
+    if (!await TryCreatePipeAsync(path, stoppingToken))
       return;
 
     LogListening(path);
@@ -29,7 +29,7 @@ public sealed partial class FifoEventListener(
     // token, so shutdown would stall until the host's timeout expired. Writing a
     // byte to our own pipe releases whichever call is blocked and lets the loop see
     // that cancellation was requested.
-    await using var wakeOnShutdown = ct.Register(() =>
+    await using var wakeOnShutdown = stoppingToken.Register(() =>
     {
       try
       {
@@ -47,7 +47,7 @@ public sealed partial class FifoEventListener(
       }
     });
 
-    while (!ct.IsCancellationRequested)
+    while (!stoppingToken.IsCancellationRequested)
     {
       try
       {
@@ -57,7 +57,10 @@ public sealed partial class FifoEventListener(
           new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
         );
 
-        while (!ct.IsCancellationRequested && await reader.ReadLineAsync(ct) is { } line)
+        while (
+          !stoppingToken.IsCancellationRequested
+          && await reader.ReadLineAsync(stoppingToken) is { } line
+        )
         {
           if (string.IsNullOrWhiteSpace(line))
             continue;
@@ -71,7 +74,7 @@ public sealed partial class FifoEventListener(
             continue;
 
           var args = Array.ConvertAll(parts[1..], UnescapeShellBackslashes);
-          await dispatcher.DispatchAsync(parts[0], args, ct);
+          await dispatcher.DispatchAsync(parts[0], args, stoppingToken);
         }
       }
       catch (OperationCanceledException)
@@ -81,7 +84,7 @@ public sealed partial class FifoEventListener(
       catch (Exception ex)
       {
         LogReadFailed(ex, path);
-        await Task.Delay(TimeSpan.FromSeconds(1), ct);
+        await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
       }
     }
   }

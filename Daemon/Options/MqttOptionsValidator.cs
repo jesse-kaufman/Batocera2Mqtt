@@ -4,4 +4,4 @@ using Microsoft.Extensions.Options;
 namespace Batocera2Mqtt.Daemon.Options;
 
 [OptionsValidator]
-public sealed partial class MqttOptionsValidator : IValidateOptions<MqttOptions> { }
+public sealed partial class MqttOptionsValidator : IValidateOptions<MqttOptions>;

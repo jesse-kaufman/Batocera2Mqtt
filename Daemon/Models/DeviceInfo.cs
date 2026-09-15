@@ -29,7 +29,7 @@ public sealed record DeviceInfo
 
   public string HwVersion { get; }
 
-  public string ConfigurationUrl { get; }
+  public Uri ConfigurationUrl { get; }
 
   public DeviceInfo(string deviceId, string name, int webApiPort)
   {
@@ -39,7 +39,7 @@ public sealed record DeviceInfo
     Name = name;
     Model = model;
     HwVersion = version;
-    ConfigurationUrl = $"http://{GetLocalIPAddress()}:{webApiPort}";
+    ConfigurationUrl = new Uri($"http://{GetLocalIPAddress()}:{webApiPort}");
   }
 
   /// <summary>

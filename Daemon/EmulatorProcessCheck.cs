@@ -13,10 +13,10 @@ public sealed partial class EmulatorProcessCheck(ILogger<EmulatorProcessCheck> l
   /// Runs <c>batocera-es-swissknife --emupid</c> to check for a running emulator.
   /// The command exits non-zero, or prints "0", when nothing is running.
   /// </summary>
-  /// <param name="ct">Cancellation token.</param>
+  /// <param name="stoppingToken">Cancellation token.</param>
   /// <returns>True if an emulator process is currently running.</returns>
   /// <exception cref="InvalidOperationException"></exception>
-  public async Task<bool> IsEmulatorRunningAsync(CancellationToken ct)
+  public async Task<bool> IsEmulatorRunningAsync(CancellationToken stoppingToken)
   {
     try
     {
@@ -29,8 +29,8 @@ public sealed partial class EmulatorProcessCheck(ILogger<EmulatorProcessCheck> l
           }
         ) ?? throw new InvalidOperationException("Could not start batocera-es-swissknife");
 
-      var stdout = await process.StandardOutput.ReadToEndAsync(ct);
-      await process.WaitForExitAsync(ct);
+      var stdout = await process.StandardOutput.ReadToEndAsync(stoppingToken);
+      await process.WaitForExitAsync(stoppingToken);
 
       return process.ExitCode == 0 && stdout.Trim() != "0" && stdout.Trim().Length > 0;
     }

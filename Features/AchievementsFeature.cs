@@ -1,5 +1,4 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
@@ -15,7 +14,7 @@ namespace Batocera2Mqtt.Features;
 public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device device) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent> { BatoceraEvent.Achievements };
 
   /// <inheritdoc/>
@@ -35,7 +34,11 @@ public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device devi
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
       BatoceraEvent.Achievements => HandleAchievementsAsync(data),

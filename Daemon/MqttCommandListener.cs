@@ -17,7 +17,7 @@ public sealed partial class MqttCommandListener(
   ILogger<MqttCommandListener> logger
 ) : BackgroundService
 {
-  protected override Task ExecuteAsync(CancellationToken ct) =>
+  protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
     StartupRetry.RunAsync(
       token =>
         mqtt.SubscribeAsync(
@@ -37,7 +37,7 @@ public sealed partial class MqttCommandListener(
         ),
       "Subscribing to the command topic",
       logger,
-      ct
+      stoppingToken
     );
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Failed to handle command: {Payload}")]

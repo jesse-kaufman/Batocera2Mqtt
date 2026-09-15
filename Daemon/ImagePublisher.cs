@@ -52,15 +52,15 @@ public sealed partial class ImagePublisher(
   /// </summary>
   /// <param name="topic">Topic to publish on.</param>
   /// <param name="path">Resolved image path, or null to use the default.</param>
-  /// <param name="ct">Cancellation token.</param>
-  private async Task PublishAsync(string topic, string? path, CancellationToken ct)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  private async Task PublishAsync(string topic, string? path, CancellationToken stoppingToken)
   {
     var imagePath = path ?? options.DefaultImage;
 
     try
     {
-      var bytes = await File.ReadAllBytesAsync(imagePath, ct);
-      await mqtt.PublishBinaryAsync(topic, bytes, ct, retain: true);
+      var bytes = await File.ReadAllBytesAsync(imagePath, stoppingToken);
+      await mqtt.PublishBinaryAsync(topic, bytes, stoppingToken, retain: true);
       LogPublished(imagePath, bytes.Length);
     }
     catch (OperationCanceledException)

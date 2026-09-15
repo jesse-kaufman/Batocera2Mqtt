@@ -8,7 +8,7 @@ public interface IFeature
   /// <summary>
   /// List of events handled by feature.
   /// </summary>
-  public IReadOnlySet<BatoceraEvent> Handles { get; }
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; }
 
   /// <summary>
   /// List of sensor definitions for discovery announcements.
@@ -24,23 +24,23 @@ public interface IFeature
   /// Publishes Home Assistant discovery config payload to discovery topic for entities.
   /// </summary>
   /// <param name="discovery">Discovery publisher from daemon.</param>
-  /// <param name="ct">Cancellation token.</param>
-  public Task AnnounceAsync(DiscoveryPublisher discovery, CancellationToken ct) =>
-    Task.WhenAll(Entities.Select(e => e.AnnounceAsync(discovery, ct)));
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public Task AnnounceAsync(DiscoveryPublisher discovery, CancellationToken stoppingToken) =>
+    Task.WhenAll(Entities.Select(e => e.AnnounceAsync(discovery, stoppingToken)));
 
   /// <summary>
   /// Handles incoming event for feature.
   /// </summary>
   /// <param name="type">Event type.</param>
   /// <param name="data">Event data.</param>
-  /// <param name="ct">Cancellation token.</param>
-  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken ct);
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public Task HandleEventAsync(BatoceraEvent type, string[] data, CancellationToken stoppingToken);
 
   /// <summary>
   /// Handles incoming command for feature.
   /// </summary>
   /// <param name="command">Command type.</param>
-  /// <param name="ct">Cancellation token.</param>
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct) =>
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken) =>
     Task.CompletedTask;
 }

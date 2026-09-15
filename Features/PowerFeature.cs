@@ -26,7 +26,7 @@ public sealed partial class PowerFeature(
 ) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent>
     {
       BatoceraEvent.Quit, // EmulationStation exit
@@ -68,24 +68,28 @@ public sealed partial class PowerFeature(
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
-      BatoceraEvent.Quit => HandleShutdownAsync(ct),
-      BatoceraEvent.Reboot => HandleRebootAsync(ct),
+      BatoceraEvent.Quit => HandleShutdownAsync(stoppingToken),
+      BatoceraEvent.Reboot => HandleRebootAsync(stoppingToken),
       BatoceraEvent.Resume => HandleWakeAsync(),
-      BatoceraEvent.Shutdown => HandleShutdownAsync(ct),
-      BatoceraEvent.Sleep => HandleSleepAsync(ct),
-      BatoceraEvent.Suspend => HandleSleepAsync(ct),
+      BatoceraEvent.Shutdown => HandleShutdownAsync(stoppingToken),
+      BatoceraEvent.Sleep => HandleSleepAsync(stoppingToken),
+      BatoceraEvent.Suspend => HandleSleepAsync(stoppingToken),
       BatoceraEvent.Wake => HandleWakeAsync(),
       _ => Task.CompletedTask,
     };
 
   /// <inheritdoc />
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken)
   {
     LogCommandReceived(command);
-    return commandRunner.RunAsync(command, ct);
+    return commandRunner.RunAsync(command, stoppingToken);
   }
 
   /// <summary>

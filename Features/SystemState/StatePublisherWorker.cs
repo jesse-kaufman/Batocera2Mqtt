@@ -15,16 +15,18 @@ public sealed partial class StatePublisherWorker(
   ILogger<StatePublisherWorker> logger
 ) : BackgroundService
 {
-  protected override async Task ExecuteAsync(CancellationToken ct)
+  protected override async Task ExecuteAsync(CancellationToken stoppingToken)
   {
-    await foreach (var payload in device.Changes.ReadAllAsync(ct))
+    await foreach (var payload in device.Changes.ReadAllAsync(stoppingToken))
     {
       try
       {
-        await publisher.PublishAsync(payload, ct);
+        await publisher.PublishAsync(payload, stoppingToken);
+#pragma warning disable CA1873 // Avoid potentially expensive logging
         LogPublishPayload(
           JsonSerializer.Serialize(payload, AppJsonContext.Default.DeviceStatePayload)
         );
+#pragma warning restore CA1873 // Avoid potentially expensive logging
       }
       catch (OperationCanceledException)
       {

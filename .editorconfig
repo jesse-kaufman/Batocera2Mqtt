@@ -15,7 +15,6 @@ roslynator_body_style = expression
 roslynator_use_block_body_when_expression_spans_over_multiple_lines = true
 roslynator_use_block_body_when_declaration_spans_over_multiple_lines = true
 
-
 # All files
 [*]
 charset = utf-8
@@ -25,16 +24,15 @@ indent_size = 2
 tab_width = 2
 max_line_length = 100
 
-
-
-
 [*.{cs,cshtml}]
 max_line_length = 100
 indent_size = 2
 
 [*.{cs}]
 
-
+dotnet_diagnostic.CA1031.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.IDE0005.severity = warning
 #dotnet_diagnostic.rcs1060.severity = warning # Enable this later
 dotnet_diagnostic.rcs0003.severity = none
 dotnet_diagnostic.rcs0009.severity = warning

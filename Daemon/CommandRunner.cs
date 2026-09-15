@@ -15,9 +15,9 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
   /// Runs the command configured for the given type, if one is set.
   /// </summary>
   /// <param name="command">Command to run.</param>
-  /// <param name="ct">Cancellation token.</param>
+  /// <param name="stoppingToken">Cancellation token.</param>
   /// <exception cref="InvalidOperationException">If unable to run command.</exception>
-  public async Task RunAsync(BatoceraCommand command, CancellationToken ct)
+  public async Task RunAsync(BatoceraCommand command, CancellationToken stoppingToken)
   {
     var commandLine = command switch
     {
@@ -46,14 +46,14 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
           }
         ) ?? throw new InvalidOperationException($"Could not start: {commandLine}");
 
-      var stdout = await process.StandardOutput.ReadToEndAsync(ct);
-      var stderr = await process.StandardError.ReadToEndAsync(ct);
-      await process.WaitForExitAsync(ct);
+      var stdout = await process.StandardOutput.ReadToEndAsync(stoppingToken);
+      var stderr = await process.StandardError.ReadToEndAsync(stoppingToken);
+      await process.WaitForExitAsync(stoppingToken);
 
       if (process.ExitCode != 0)
         LogFailed(command, process.ExitCode, stderr.Trim());
       else if (!string.IsNullOrWhiteSpace(stdout))
-        LogOutput(command, stdout.Trim());
+        LogOutput(command, stdout);
     }
     catch (Exception ex)
     {

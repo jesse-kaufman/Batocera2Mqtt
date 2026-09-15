@@ -31,7 +31,7 @@ public sealed partial class CurrentGameFeature(
 ) : IFeature
 {
   /// <inheritdoc />
-  public IReadOnlySet<BatoceraEvent> Handles { get; } =
+  public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
     new HashSet<BatoceraEvent>
     {
       BatoceraEvent.GameStart,
@@ -98,21 +98,25 @@ public sealed partial class CurrentGameFeature(
   ];
 
   /// <inheritdoc />
-  public Task HandleEventAsync(BatoceraEvent type, string[] args, CancellationToken ct) =>
+  public Task HandleEventAsync(
+    BatoceraEvent type,
+    string[] data,
+    CancellationToken stoppingToken
+  ) =>
     type switch
     {
-      BatoceraEvent.GameStart => HandleGameStartAsync(args, ct),
-      BatoceraEvent.GameEnd => HandleGameEndAsync(ct),
-      BatoceraEvent.GameSelected => HandleGameSelectedAsync(args, ct),
-      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(args, ct),
+      BatoceraEvent.GameStart => HandleGameStartAsync(data, stoppingToken),
+      BatoceraEvent.GameEnd => HandleGameEndAsync(stoppingToken),
+      BatoceraEvent.GameSelected => HandleGameSelectedAsync(data, stoppingToken),
+      BatoceraEvent.SystemSelected => HandleSystemSelectedAsync(data, stoppingToken),
       _ => Task.CompletedTask,
     };
 
   /// <inheritdoc />
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken ct)
+  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken)
   {
     LogCommandReceived(command);
-    return commandRunner.RunAsync(command, ct);
+    return commandRunner.RunAsync(command, stoppingToken);
   }
 
   // --- Private Helpers ---

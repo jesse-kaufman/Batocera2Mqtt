@@ -58,7 +58,7 @@ public sealed partial class EventDispatcher(
       return;
     }
 
-    foreach (var f in features.Where(f => f.Handles.Contains(eventType)))
+    foreach (var f in features.Where(f => f.HandledEvents.Contains(eventType)))
       await f.HandleEventAsync(eventType, data, ct);
   }
 

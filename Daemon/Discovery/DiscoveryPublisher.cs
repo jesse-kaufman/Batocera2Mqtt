@@ -29,8 +29,8 @@ public sealed class DiscoveryPublisher(
   /// </summary>
   /// <param name="entityId">Unique ID of entity.</param>
   /// <param name="discovery">Discovery payload (SensorDiscovery, ButtonDiscovery, etc.).</param>
-  /// <param name="ct">Cancellation token.</param>
-  public Task AnnounceAsync<T>(string entityId, T discovery, CancellationToken ct)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public Task AnnounceAsync<T>(string entityId, T discovery, CancellationToken stoppingToken)
     where T : DiscoveryBase, IDiscovery
   {
     var topic = $"{_prefix}/{T.Component}/{deviceIdentity.DeviceId}/{entityId}/config";
@@ -38,6 +38,6 @@ public sealed class DiscoveryPublisher(
     var payload = (T)discovery.WithIdentity(deviceIdentity, entityId);
 
     var typeInfo = (JsonTypeInfo<T>)AppJsonContext.Default.GetTypeInfo(typeof(T))!;
-    return mqtt.PublishJsonAsync(topic, payload, typeInfo, true, ct);
+    return mqtt.PublishJsonAsync(topic, payload, typeInfo, true, stoppingToken);
   }
 }
