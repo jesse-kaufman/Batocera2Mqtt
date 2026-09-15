@@ -11,7 +11,7 @@ namespace Batocera2Mqtt.Daemon;
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity for the image topics.</param>
 /// <param name="options">App options holding image paths.</param>
-/// <param name="gameInfo">Reader for EmulationStation's gamelist snapshot.</param>
+/// <param name="gameInfo">Reader for EmulationStation's game list snapshot.</param>
 /// <param name="svgConverter">SVG converter class instance.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ImagePublisher(
@@ -83,7 +83,7 @@ public sealed partial class ImagePublisher(
   }
 
   /// <summary>
-  /// Looks for cover art for the given ROM, preferring the gamelist snapshot's
+  /// Looks for cover art for the given ROM, preferring the game list snapshot's
   /// thumbnail path and falling back to Batocera's naming convention when that
   /// snapshot is missing, stale, or has no thumbnail.
   /// </summary>
