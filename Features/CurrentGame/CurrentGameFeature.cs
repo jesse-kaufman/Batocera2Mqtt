@@ -17,6 +17,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// <param name="commandRunner">Runner for configured shell commands.</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="gameInfo">Reader for `/tmp/game.xml`.</param>
+/// <param name="imageHelper">Image utility class.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameFeature(
   DeviceConfig deviceIdentity,
@@ -25,6 +26,7 @@ public sealed partial class CurrentGameFeature(
   CommandRunner commandRunner,
   ImagePublisher images,
   GameInfo gameInfo,
+  ImageHelper imageHelper,
   ILogger<CurrentGameFeature> logger
 ) : IFeature
 {
@@ -139,7 +141,7 @@ public sealed partial class CurrentGameFeature(
       a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
     );
 
-    await images.PublishSystemLogoAsync(systemId, ct);
+    await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);
     await images.PublishGameCoverAsync(null, ct);
     return;
   }
@@ -178,8 +180,8 @@ public sealed partial class CurrentGameFeature(
     );
 
     await Task.WhenAll(
-      images.PublishGameCoverAsync(romPath, ct),
-      images.PublishSystemLogoAsync(systemId, ct)
+      images.PublishGameCoverAsync(imageHelper.FindCover(romPath), ct),
+      images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct)
     );
     return;
   }
@@ -191,7 +193,7 @@ public sealed partial class CurrentGameFeature(
   /// </summary>
   /// <param name="args">Event data.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleGameStartAsync(string[] args, CancellationToken ct)
+  private async Task HandleGameStartAsync(string[] args, CancellationToken ct)
   {
     var romPath = args[0];
     var systemId = GetSystemId(romPath);
@@ -217,10 +219,12 @@ public sealed partial class CurrentGameFeature(
         }
     );
 
-    return Task.WhenAll(
-      images.PublishGameCoverAsync(romPath, ct),
-      images.PublishSystemLogoAsync(systemId, ct)
+    await Task.WhenAll(
+      images.PublishGameCoverAsync(imageHelper.FindCover(romPath), ct),
+      images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct)
     );
+
+    return;
   }
 
   /// <summary>
