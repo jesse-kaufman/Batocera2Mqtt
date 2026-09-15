@@ -168,22 +168,71 @@ public sealed partial class ImagePublisher(
     )
       return null;
 
-    var png = Path.Combine(options.SystemLogoDirectory, $"{systemId}.png");
-    if (File.Exists(png))
-      return png;
-
-    var svg = Path.Combine(options.SystemLogoDirectory, $"{systemId}.svg");
-    if (!File.Exists(svg))
+    var sourceLogo = GetSystemLogoPath(systemId);
+    if (sourceLogo is null)
       return null;
 
+    // Return path to PNGs as they are.
+    if (sourceLogo.EndsWith("png"))
+      return sourceLogo;
+
+    // Convert and cache SVGs
+    return await ConvertSvgSystemLogoAsync(systemId, sourceLogo, ct);
+  }
+
+  /// <summary>
+  /// Gets path to system logo, whether PNG or SVG.
+  /// </summary>
+  /// <param name="systemId">Game system ID.</param>
+  /// <returns>Path to logo or null if none found.</returns>
+  private string? GetSystemLogoPath(string? systemId)
+  {
+    // Prefer SVG logo over PNG
+    foreach (var ext in (string[])["svg", "png"])
+    {
+      // Prefer white text logo
+      var logo = Path.Combine(options.SystemLogoDirectory, $"{systemId}-w.{ext}");
+      if (File.Exists(logo))
+        return logo;
+
+      // Fall back to base logo
+      logo = Path.Combine(options.SystemLogoDirectory, $"{systemId}.{ext}");
+      if (File.Exists(logo))
+        return logo;
+    }
+
+    return null;
+  }
+
+  /// <summary>
+  /// Tries to get system logo from SVG source with cache.
+  /// <para>
+  /// Returns path to cached PNG if found. If no cache,
+  /// checks for <c>{systemId}-w.svg</c> or <c>{systemId}.svg</c> in logos directory and converts
+  /// to PNG if found. If not found or conversion fails, null is returned.
+  /// </para>
+  /// </summary>
+  /// <param name="systemId">ID of gaming system.</param>
+  /// <param name="svgPath">Path to source SVG.</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>Path to cached PNG; null if not found or conversion failed.</returns>
+  private async Task<string?> ConvertSvgSystemLogoAsync(
+    string? systemId,
+    string svgPath,
+    CancellationToken ct
+  )
+  {
     var cached = Path.Combine(options.LogoCacheDirectory, $"{systemId}.png");
-    if (File.Exists(cached) && File.GetLastWriteTimeUtc(cached) >= File.GetLastWriteTimeUtc(svg))
+    if (
+      File.Exists(cached)
+      && File.GetLastWriteTimeUtc(cached) >= File.GetLastWriteTimeUtc(svgPath)
+    )
     {
       LogCacheHit(cached);
       return cached;
     }
 
-    return await svgConverter.ConvertSvgAsync(svg, cached, ct);
+    return await svgConverter.ConvertSvgAsync(svgPath, cached, ct);
   }
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "ROM path issue: {Issue} - {Path}/{Filename}")]
