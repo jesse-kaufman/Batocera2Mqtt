@@ -142,7 +142,14 @@ public sealed partial class CurrentGameFeature(
 
     device.Update(
       DeviceState.Idle,
-      a => a with { SystemId = systemId, SystemName = systemName, SystemIcon = systemIcon }
+      a =>
+        a with
+        {
+          SystemId = systemId,
+          SystemName = systemName,
+          SystemIcon = systemIcon,
+          SelectedGame = null,
+        }
     );
 
     await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);
