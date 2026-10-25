@@ -55,6 +55,7 @@
     "kidgame",
     "lastplayed",
     "LOGFILE",
+    "lsusb",
     "messagebox",
     "mkfifo",
     "outgame",
@@ -70,12 +71,14 @@
     "snes",
     "sortname",
     "sszzz",
+    "sysfs",
     "systemname",
     "titleshot",
     "tojson",
     "totalgames",
     "visiblegames",
-    "xmldoc"
+    "xmldoc",
+    "xpad"
   ],
   "dotnet.formatting.organizeImportsOnFormat": true
 }
