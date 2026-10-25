@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Batocera2Mqtt.Daemon.Options;
+namespace Batocera2Mqtt.Daemon.Discovery;
 
 /// <summary>
 /// Options bound from the Discovery configuration section.
