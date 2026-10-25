@@ -52,7 +52,7 @@ public sealed record Game
   public DateTime? LastPlayed { get; init; }
 
   [JsonPropertyName("gametime")]
-  public int TotalGameTime { get; init; }
+  public int TotalPlayTime { get; init; }
 
   [JsonPropertyName("lang")]
   public string Language { get; init; } = "";
