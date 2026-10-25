@@ -17,7 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="scripts/install.sh" CopyToPublishDirectory="PreserveNewest" Link="install.sh" />
+    <Content
+      Include="scripts/install.sh"
+      CopyToPublishDirectory="PreserveNewest"
+      Link="install.sh"
+    />
     <Content Include="scripts/install-events.sh" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="scripts/batocera2mqtt-event" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="scripts/batocera2mqtt.service" CopyToPublishDirectory="PreserveNewest" />
