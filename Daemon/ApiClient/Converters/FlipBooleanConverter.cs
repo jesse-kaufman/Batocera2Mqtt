@@ -6,7 +6,7 @@ namespace Batocera2Mqtt.Daemon.ApiClient.Converters;
 /// <summary>
 /// JSON converter to flip boolean state when reading from API.
 /// </summary>
-public sealed class ApiFlipBoolConverter : JsonConverter<bool>
+public sealed class FlipBooleanConverter : JsonConverter<bool>
 {
   /// <inheritdoc />
   public override bool Read(

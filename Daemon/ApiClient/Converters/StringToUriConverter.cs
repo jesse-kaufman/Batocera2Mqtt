@@ -6,7 +6,7 @@ namespace Batocera2Mqtt.Daemon.ApiClient.Converters;
 /// <summary>
 /// JSON converter for converting a string to relative <see cref="Uri"/> when reading from API.
 /// </summary>
-public sealed class ApiUriConverter : JsonConverter<Uri?>
+public sealed class StringToUriConverter : JsonConverter<Uri?>
 {
   /// <inheritdoc />
   public override Uri? Read(

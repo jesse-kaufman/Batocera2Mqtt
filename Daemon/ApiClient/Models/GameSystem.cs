@@ -13,7 +13,7 @@ public sealed record GameSystem
   public string Manufacturer { get; init; } = "";
 
   [JsonPropertyName("visible")]
-  [JsonConverter(typeof(ApiFlipBoolConverter))]
+  [JsonConverter(typeof(FlipBooleanConverter))]
   public bool IsHidden { get; init; }
 
   /// <summary>
@@ -62,7 +62,7 @@ public sealed record GameSystem
   public string MostPlayedGame { get; init; } = "";
 
   [JsonPropertyName("logo")]
-  [JsonConverter(typeof(ApiUriConverter))]
+  [JsonConverter(typeof(StringToUriConverter))]
   public Uri? LogoUrl { get; init; }
 }
 
