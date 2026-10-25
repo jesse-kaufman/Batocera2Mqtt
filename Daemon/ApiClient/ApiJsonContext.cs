@@ -11,4 +11,5 @@ namespace Batocera2Mqtt.Daemon.ApiClient;
 [JsonSerializable(typeof(Game))]
 [JsonSerializable(typeof(GameSystem))]
 [JsonSerializable(typeof(MediaFile))]
+[JsonSerializable(typeof(List<bool>))]
 public sealed partial class ApiJsonContext : JsonSerializerContext;
