@@ -1,6 +1,6 @@
 using Batocera2Mqtt.Mqtt;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Startup;
 
 /// <summary>
 /// Retry helper for hosted services whose startup work needs the broker.

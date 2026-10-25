@@ -1,7 +1,7 @@
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Features;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Startup;
 
 public partial class AnnouncementWorker(
   IEnumerable<IFeature> features,

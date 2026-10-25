@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Options;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Startup;
 
 /// <summary>
 /// Startup-time diagnostics shown before logging is available.
 /// </summary>
-public static class Startup
+public static class StartupConfigCheck
 {
   /// <summary>
   /// Resolves an options section, returning its validation failures rather than
