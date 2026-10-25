@@ -1,6 +1,6 @@
 using MQTTnet;
 
-namespace Batocera2Mqtt.Mqtt;
+namespace Batocera2Mqtt.Daemon.Mqtt;
 
 /// <summary>
 /// Thrown when the broker refuses a connection, for example because the

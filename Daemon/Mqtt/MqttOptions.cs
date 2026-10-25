@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Batocera2Mqtt.Mqtt;
+namespace Batocera2Mqtt.Daemon.Mqtt;
 
 /// <summary>
 /// Options bound from the MQTT configuration section.

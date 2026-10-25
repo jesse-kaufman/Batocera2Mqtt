@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using MQTTnet;
 
-namespace Batocera2Mqtt.Mqtt;
+namespace Batocera2Mqtt.Daemon.Mqtt;
 
 public sealed partial class MqttConnection : IAsyncDisposable
 {
