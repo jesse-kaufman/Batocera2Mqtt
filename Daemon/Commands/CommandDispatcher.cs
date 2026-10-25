@@ -1,7 +1,7 @@
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Features;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Commands;
 
 public sealed partial class CommandDispatcher(
   IEnumerable<IFeature> features,

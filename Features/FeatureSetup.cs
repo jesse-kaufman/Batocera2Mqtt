@@ -1,6 +1,7 @@
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.GameControllers;
 using Batocera2Mqtt.Features.SystemState;
+using Batocera2Mqtt.Features.SystemState.Helpers;
 
 namespace Batocera2Mqtt.Features;
 
@@ -22,5 +23,8 @@ public static class FeatureSetup
       .AddSingleton<GameControllerNameResolver>()
       .AddSingleton<GameInfo>()
       .AddSingleton<ImageHelpers>()
+      .AddSingleton<StatePublisher>()
+      .AddSingleton<ImagePublisher>()
+      .AddSingleton<SvgConverter>()
       .AddSingleton<Device>();
 }

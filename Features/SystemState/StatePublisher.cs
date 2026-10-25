@@ -2,7 +2,7 @@ using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Features.SystemState.Models;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Features.SystemState;
 
 /// <summary>
 /// Handles publishing state payloads for Home Assistant entities.

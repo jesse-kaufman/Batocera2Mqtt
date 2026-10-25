@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Startup;

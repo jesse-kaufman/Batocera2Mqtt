@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
@@ -19,13 +20,11 @@ public static class DaemonSetup
   public static IServiceCollection AddDaemon(this IServiceCollection services)
   {
     services
-      // Add hosted services
       .AddHostedService<AnnouncementWorker>()
       .AddHostedService<MqttCommandListener>()
       .AddHostedService<StatePublisherWorker>()
       .AddHostedService<FifoEventListener>()
       .AddHostedService<StartupStateWorker>()
-      // Add MQTT connection and abstraction
       .AddSingleton(sp => new MqttConnection(
         sp.GetRequiredService<ILogger<MqttConnection>>(),
         sp.GetRequiredService<MqttOptions>(),
@@ -35,9 +34,6 @@ public static class DaemonSetup
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<CommandRunner>()
       .AddSingleton<DiscoveryPublisher>()
-      .AddSingleton<StatePublisher>()
-      .AddSingleton<ImagePublisher>()
-      .AddSingleton<SvgConverter>()
       .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
       .AddHttpClient<EmulationStation.EmulationStationApiClient>(c =>
