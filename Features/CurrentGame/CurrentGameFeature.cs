@@ -2,7 +2,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
-using Batocera2Mqtt.Daemon.EmulationStationApi;
+using Batocera2Mqtt.Daemon.EmulationStation;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Features.SystemState;
 using Batocera2Mqtt.Features.SystemState.Models;

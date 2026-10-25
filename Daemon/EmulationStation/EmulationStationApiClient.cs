@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Batocera2Mqtt.Daemon.EmulationStationApi.Models;
+using Batocera2Mqtt.Daemon.EmulationStation.Models;
 
-namespace Batocera2Mqtt.Daemon.EmulationStationApi;
+namespace Batocera2Mqtt.Daemon.EmulationStation;
 
 public sealed partial class EmulationStationApiClient(
   HttpClient http,

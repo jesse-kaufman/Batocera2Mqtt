@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Batocera2Mqtt.Daemon.EmulationStationApi.Converters;
+using Batocera2Mqtt.Daemon.EmulationStation.Converters;
 
-namespace Batocera2Mqtt.Daemon.EmulationStationApi.Models;
+namespace Batocera2Mqtt.Daemon.EmulationStation.Models;
 
 /*
 SAMPLE PAYLOAD:

@@ -40,7 +40,7 @@ public static class DaemonSetup
       .AddSingleton<SvgConverter>()
       .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
-      .AddHttpClient<EmulationStationApi.EmulationStationApiClient>(c =>
+      .AddHttpClient<EmulationStation.EmulationStationApiClient>(c =>
       {
         c.BaseAddress = new Uri("http://localhost:1234/");
         c.Timeout = TimeSpan.FromSeconds(3);

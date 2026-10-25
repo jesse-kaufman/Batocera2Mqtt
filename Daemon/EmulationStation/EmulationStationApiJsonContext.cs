@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Batocera2Mqtt.Daemon.EmulationStationApi.Models;
+using Batocera2Mqtt.Daemon.EmulationStation.Models;
 
-namespace Batocera2Mqtt.Daemon.EmulationStationApi;
+namespace Batocera2Mqtt.Daemon.EmulationStation;
 
 /// <summary>
 /// JSON Serializer context for interacting with Batocera API.
