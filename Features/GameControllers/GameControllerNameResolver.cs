@@ -1,10 +1,10 @@
-namespace Batocera2Mqtt.Features.Controllers;
+namespace Batocera2Mqtt.Features.GameControllers;
 
 /// <summary>
 /// Resolves a joystick device path (e.g. <c>/dev/input/js0</c>) to its human-readable name.
 /// </summary>
 /// <param name="logger">Logger instance.</param>
-public sealed partial class ControllerNameResolver(ILogger<ControllerNameResolver> logger)
+public sealed partial class GameControllerNameResolver(ILogger<GameControllerNameResolver> logger)
 {
   /// <summary>
   /// Looks up the controller name for a joystick device path.
@@ -39,7 +39,7 @@ public sealed partial class ControllerNameResolver(ILogger<ControllerNameResolve
       {
         var productPath = Path.Combine(current.FullName, "product");
 
-        if (File.Exists(productPath) && ReadTrimmed(productPath) is { Length: > 0 } product)
+        if (File.Exists(productPath) && ReadFileTrimmed(productPath) is { Length: > 0 } product)
           return product;
 
         current = current.Parent;
@@ -63,7 +63,7 @@ public sealed partial class ControllerNameResolver(ILogger<ControllerNameResolve
 
     try
     {
-      return ReadTrimmed(namePath);
+      return ReadFileTrimmed(namePath);
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     {
@@ -72,7 +72,7 @@ public sealed partial class ControllerNameResolver(ILogger<ControllerNameResolve
     }
   }
 
-  private static string? ReadTrimmed(string path) =>
+  private static string? ReadFileTrimmed(string path) =>
     File.ReadAllText(path).Trim() is { Length: > 0 } text ? text : null;
 
   [LoggerMessage(

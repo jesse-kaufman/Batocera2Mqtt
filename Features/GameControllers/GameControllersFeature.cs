@@ -4,7 +4,7 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Features.SystemState;
 
-namespace Batocera2Mqtt.Features.Controllers;
+namespace Batocera2Mqtt.Features.GameControllers;
 
 /// <summary>
 /// Handles controller-related events.
@@ -13,11 +13,11 @@ namespace Batocera2Mqtt.Features.Controllers;
 /// <param name="device">Current device state.</param>
 /// <param name="nameResolver">Resolves controller device paths to human-readable names.</param>
 /// <param name="logger">Logger instance.</param>
-public sealed partial class ControllersFeature(
+public sealed partial class GameControllersFeature(
   DeviceConfig deviceIdentity,
   Device device,
-  ControllerNameResolver nameResolver,
-  ILogger<ControllersFeature> logger
+  GameControllerNameResolver nameResolver,
+  ILogger<GameControllersFeature> logger
 ) : IFeature
 {
   /// <inheritdoc />
