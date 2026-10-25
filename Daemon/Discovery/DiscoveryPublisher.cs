@@ -1,8 +1,7 @@
 using System.Text.Json.Serialization.Metadata;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
-using Batocera2Mqtt.Daemon.Options;
-using Batocera2Mqtt.Mqtt;
+using Batocera2Mqtt.Daemon.Mqtt;
 
 namespace Batocera2Mqtt.Daemon.Discovery;
 

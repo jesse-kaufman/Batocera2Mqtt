@@ -5,7 +5,7 @@ namespace Batocera2Mqtt.Daemon.Startup;
 /// <summary>
 /// Startup-time diagnostics shown before logging is available.
 /// </summary>
-public static class StartupConfigCheck
+public static class StartupConfig
 {
   /// <summary>
   /// Resolves an options section, returning its validation failures rather than

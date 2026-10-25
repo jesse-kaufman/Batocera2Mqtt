@@ -1,9 +1,11 @@
 using Batocera2Mqtt.Daemon;
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Options;
+using Batocera2Mqtt.Daemon.Startup;
 using Batocera2Mqtt.Features;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Logging;
-using Batocera2Mqtt.Mqtt;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -31,14 +33,14 @@ var host = builder.Build();
 // section is checked so the user sees all the problems at once.
 List<string> failures =
 [
-  .. Startup.Validate<MqttOptions>(host.Services),
-  .. Startup.Validate<AppOptions>(host.Services),
-  .. Startup.Validate<DiscoveryOptions>(host.Services),
+  .. StartupConfig.Validate<MqttOptions>(host.Services),
+  .. StartupConfig.Validate<AppOptions>(host.Services),
+  .. StartupConfig.Validate<DiscoveryOptions>(host.Services),
 ];
 
 if (failures.Count > 0)
 {
-  Startup.ReportInvalidConfiguration(failures);
+  StartupConfig.ReportInvalidConfiguration(failures);
   return 1;
 }
 

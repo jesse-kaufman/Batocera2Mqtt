@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Batocera2Mqtt.Daemon.Options;
+using Batocera2Mqtt.Daemon.Discovery;
 
 namespace Batocera2Mqtt.Daemon.Models;
 

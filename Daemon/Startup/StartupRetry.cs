@@ -1,4 +1,4 @@
-using Batocera2Mqtt.Mqtt;
+using Batocera2Mqtt.Daemon.Mqtt;
 
 namespace Batocera2Mqtt.Daemon.Startup;
 
