@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Batocera2Mqtt.Daemon.ApiClient.Converters;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi.Converters;
 
 /// <summary>
 /// JSON converter to flip boolean state when reading from API.

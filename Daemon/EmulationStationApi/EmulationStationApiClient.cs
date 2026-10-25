@@ -2,11 +2,14 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-using Batocera2Mqtt.Daemon.ApiClient.Models;
+using Batocera2Mqtt.Daemon.EmulationStationApi.Models;
 
-namespace Batocera2Mqtt.Daemon.ApiClient;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi;
 
-public sealed partial class BatoceraApiClient(HttpClient http, ILogger<BatoceraApiClient> logger)
+public sealed partial class EmulationStationApiClient(
+  HttpClient http,
+  ILogger<EmulationStationApiClient> logger
+)
 {
   //
   // --- Game System Methods---
@@ -19,7 +22,7 @@ public sealed partial class BatoceraApiClient(HttpClient http, ILogger<BatoceraA
   /// <param name="ct">Cancellation token.</param>
   /// <returns><c><see cref="GameSystem"/></c> or <c>default</c> if it failed.</returns>
   public Task<Game?> GetGameSystemAsync(string gameSystemId, CancellationToken ct = default) =>
-    GetAsync($"systems/{gameSystemId}", ApiJsonContext.Default.Game, ct);
+    GetAsync($"systems/{gameSystemId}", EmulationStationApiJsonContext.Default.Game, ct);
 
   /// <summary>
   /// Gets game system logo from API.
@@ -40,7 +43,7 @@ public sealed partial class BatoceraApiClient(HttpClient http, ILogger<BatoceraA
   /// <param name="ct">Cancellation token.</param>
   /// <returns>Current running game as <c><see cref="Game"/></c> or <c>default</c> if it failed</returns>
   public Task<Game?> GetRunningGameAsync(CancellationToken ct = default) =>
-    GetAsync("runningGame", ApiJsonContext.Default.Game, ct);
+    GetAsync("runningGame", EmulationStationApiJsonContext.Default.Game, ct);
 
   /// <summary>
   /// Gets specified game  info from API.
@@ -53,7 +56,12 @@ public sealed partial class BatoceraApiClient(HttpClient http, ILogger<BatoceraA
     string gameSystemId,
     string gameId,
     CancellationToken ct = default
-  ) => GetAsync($"systems/{gameSystemId}/game/{gameId}", ApiJsonContext.Default.Game, ct);
+  ) =>
+    GetAsync(
+      $"systems/{gameSystemId}/game/{gameId}",
+      EmulationStationApiJsonContext.Default.Game,
+      ct
+    );
 
   /// <summary>
   /// Gets game image from API.

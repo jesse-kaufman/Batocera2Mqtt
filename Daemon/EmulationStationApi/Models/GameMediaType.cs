@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Daemon.ApiClient.Models;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi.Models;
 
 /// <summary>
 /// Valid types of game media.

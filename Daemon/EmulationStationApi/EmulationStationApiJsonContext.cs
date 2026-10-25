@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Batocera2Mqtt.Daemon.ApiClient.Models;
+using Batocera2Mqtt.Daemon.EmulationStationApi.Models;
 
-namespace Batocera2Mqtt.Daemon.ApiClient;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi;
 
 /// <summary>
 /// JSON Serializer context for interacting with Batocera API.
@@ -12,4 +12,4 @@ namespace Batocera2Mqtt.Daemon.ApiClient;
 [JsonSerializable(typeof(GameSystem))]
 [JsonSerializable(typeof(MediaFile))]
 [JsonSerializable(typeof(List<bool>))]
-public sealed partial class ApiJsonContext : JsonSerializerContext;
+public sealed partial class EmulationStationApiJsonContext : JsonSerializerContext;

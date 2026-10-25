@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Batocera2Mqtt.Daemon.ApiClient;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Options;
@@ -40,7 +39,7 @@ public static class DaemonSetup
       .AddSingleton<SvgConverter>()
       .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
-      .AddHttpClient<BatoceraApiClient>(c =>
+      .AddHttpClient<EmulationStationApi.EmulationStationApiClient>(c =>
       {
         c.BaseAddress = new Uri("http://localhost:1234/");
         c.Timeout = TimeSpan.FromSeconds(3);

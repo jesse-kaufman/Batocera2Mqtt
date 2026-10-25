@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Batocera2Mqtt.Daemon.ApiClient.Converters;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi.Converters;
 
 /// <summary>
 /// JSON converter to convert boolean array into boolean when reading from API.
@@ -13,7 +13,9 @@ public sealed class BooleanArrayToBooleanConverter : JsonConverter<bool>
     ref Utf8JsonReader reader,
     Type typeToConvert,
     JsonSerializerOptions options
-  ) => JsonSerializer.Deserialize(ref reader, ApiJsonContext.Default.ListBoolean)?[0] ?? false;
+  ) =>
+    JsonSerializer.Deserialize(ref reader, EmulationStationApiJsonContext.Default.ListBoolean)?[0]
+    ?? false;
 
   /// <inheritdoc />
   public override void Write(Utf8JsonWriter writer, bool value, JsonSerializerOptions options) =>

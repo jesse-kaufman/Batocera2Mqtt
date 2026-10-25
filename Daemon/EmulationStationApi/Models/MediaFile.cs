@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Daemon.ApiClient.Models;
+namespace Batocera2Mqtt.Daemon.EmulationStationApi.Models;
 
 /// <summary>
 /// Represents a media file with byte data and mimetype properties.
