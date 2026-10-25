@@ -12,6 +12,15 @@ public sealed partial class EmulationStationApiClient(
 )
 {
   //
+  // --- Batocera Commands ---
+  //
+  /// <summary>
+  /// Sends request to shut down Batocera.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  public Task QuitGameAsync(CancellationToken ct = default) => DoGetCommandAsync("emukill", ct);
+
+  //
   // --- Game System Methods---
   //
 
@@ -122,6 +131,27 @@ public sealed partial class EmulationStationApiClient(
       endpoint,
       ct
     );
+
+  /// <summary>
+  /// Performs a GET request and returns true if successful.
+  /// </summary>
+  /// <param name="endpoint">Endpoint for request.</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>True if successful, otherwise false.</returns>
+  private Task<bool> DoGetCommandAsync(string endpoint, CancellationToken ct)
+  {
+    var uri = new Uri(endpoint, UriKind.Relative);
+    return TryRequestAsync(
+      async () =>
+      {
+        using var response = await http.GetAsync(uri, ct);
+        response.EnsureSuccessStatusCode();
+        return true;
+      },
+      endpoint,
+      ct
+    );
+  }
 
   /// <summary>
   /// Wrapper for handling exceptions when making API requests.

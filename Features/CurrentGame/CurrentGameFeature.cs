@@ -2,6 +2,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
+using Batocera2Mqtt.Daemon.EmulationStationApi;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Features.SystemState;
 using Batocera2Mqtt.Features.SystemState.Models;
@@ -14,7 +15,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
 /// <param name="device">Current device state.</param>
 /// <param name="systems">Game system catalog.</param>
-/// <param name="commandRunner">Runner for configured shell commands.</param>
+/// <param name="esClient">EmulationStation API client.</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="gameInfo">Reader for `/tmp/game.xml`.</param>
 /// <param name="imageHelper">Image utility class.</param>
@@ -23,7 +24,7 @@ public sealed partial class CurrentGameFeature(
   DeviceConfig deviceIdentity,
   Device device,
   SystemCatalog systems,
-  CommandRunner commandRunner,
+  EmulationStationApiClient esClient,
   ImagePublisher images,
   GameInfo gameInfo,
   ImageHelpers imageHelper,
@@ -116,7 +117,7 @@ public sealed partial class CurrentGameFeature(
   public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken)
   {
     LogCommandReceived(command);
-    return commandRunner.RunAsync(command, stoppingToken);
+    return esClient.QuitGameAsync(stoppingToken);
   }
 
   // --- Private Helpers ---
