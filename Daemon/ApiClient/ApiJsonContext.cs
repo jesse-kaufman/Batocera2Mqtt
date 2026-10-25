@@ -1,0 +1,14 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Batocera2Mqtt.Daemon.ApiClient.Models;
+
+namespace Batocera2Mqtt.Daemon.ApiClient;
+
+/// <summary>
+/// JSON Serializer context for interacting with Batocera API.
+/// </summary>
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(Game))]
+[JsonSerializable(typeof(GameSystem))]
+[JsonSerializable(typeof(MediaFile))]
+public sealed partial class ApiJsonContext : JsonSerializerContext;

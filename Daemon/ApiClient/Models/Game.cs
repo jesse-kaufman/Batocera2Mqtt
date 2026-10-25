@@ -1,0 +1,59 @@
+using System.Text.Json.Serialization;
+using Batocera2Mqtt.Daemon.ApiClient.Converters;
+
+namespace Batocera2Mqtt.Daemon.ApiClient.Models;
+
+/*
+SAMPLE PAYLOAD:
+  {
+    "id": "cf39d3ee5fc15944a063d2d94603bbb4",
+    "path": "/userdata/roms/ps4/CUSA06262/LEGO Worlds.ps4",
+    "name": "LEGO Worlds",
+    "systemName": "ps4",
+    "thumbnail": "/systems/ps4/games/cf39d3ee5fc15944a063d2d94603bbb4/media/thumbnail",
+    "rating": "0.000000",
+    "releasedate": "not-a-date-time",
+    "family": "LEGO",
+    "favorite": "false",
+    "hidden": "false",
+    "kidgame": "false",
+    "playcount": "1",
+    "lastplayed": "20261018T150530",
+    "gametime": "2561",
+    "lang": "en",
+    "scraperId": "397272"
+  }
+*/
+
+/// <summary>
+/// Represents game data from API.
+/// </summary>
+public sealed record Game
+{
+  public required string Id { get; init; }
+  public required string Path { get; init; }
+
+  [JsonPropertyName("systemname")]
+  public required string GameSystemName { get; init; }
+  public string Description { get; init; } = "";
+  public string Thumbnail { get; init; } = "";
+
+  [JsonConverter(typeof(ApiDateConverter))]
+  public DateTime? ReleaseDate { get; init; }
+  public string Family { get; init; } = "";
+  public bool Favorite { get; init; }
+
+  [JsonPropertyName("hidden")]
+  public bool IsHidden { get; init; }
+
+  [JsonPropertyName("kidgame")]
+  public bool IsKidGame { get; init; }
+  public int PlayCount { get; init; }
+  public DateTime? LastPlayed { get; init; }
+
+  [JsonPropertyName("gametime")]
+  public int TotalGameTime { get; init; }
+
+  [JsonPropertyName("lang")]
+  public string Language { get; init; } = "";
+}
