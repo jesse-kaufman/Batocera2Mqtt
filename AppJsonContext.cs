@@ -6,6 +6,9 @@ using Batocera2Mqtt.Features.SystemState.Models;
 
 namespace Batocera2Mqtt;
 
+/// <summary>
+/// JSON Serializer context for interacting with MQTT/Home Assistant.
+/// </summary>
 [JsonSourceGenerationOptions(
   PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
   DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
