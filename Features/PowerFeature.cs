@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon;
+using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
