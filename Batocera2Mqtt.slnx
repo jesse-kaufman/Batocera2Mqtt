@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Batocera2Mqtt/Batocera2Mqtt.csproj" />
+  <Project Path="Batocera2Mqtt.Tests/Batocera2Mqtt.Tests.csproj" />
+</Solution>
