@@ -1,4 +1,5 @@
 using Batocera2Mqtt.Daemon.EmulationStation;
+using Batocera2Mqtt.Daemon.Events;
 
 namespace Batocera2Mqtt.Daemon;
 

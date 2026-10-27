@@ -1,0 +1,73 @@
+using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Discovery.Models;
+
+namespace Batocera2Mqtt.Features.CurrentGame;
+
+public sealed partial class CurrentGameFeature
+{
+  /// <inheritdoc/>
+  public IReadOnlyList<IEntityDefinition> Entities { get; } =
+  [
+    //
+    // --- Sensors ---
+    //
+
+    // Current game title (sensor)
+    Entity.Create(
+      "current_game_title",
+      new DiscoverySensor
+      {
+        Name = "Current game title",
+        Icon = "mdi:controller",
+        StateTopic = deviceIdentity.StateTopic,
+        ValueTemplate = "{{ value_json.attributes.current_game | default('No game selected') }}",
+      }
+    ),
+    // Current game cover (image)
+    Entity.Create(
+      "current_game_cover",
+      new DiscoveryImage
+      {
+        Name = "Current game cover",
+        Icon = "mdi:image",
+        ImageTopic = deviceIdentity.CurrentGameImageTopic,
+      }
+    ),
+    // Selected system logo (image)
+    Entity.Create(
+      "selected_system_logo",
+      new DiscoveryImage
+      {
+        Name = "Selected system logo",
+        Icon = "mdi:image",
+        ImageTopic = deviceIdentity.SelectedSystemLogoTopic,
+      }
+    ),
+    // Selected system name (logo)
+    Entity.Create(
+      "selected_system",
+      new DiscoverySensor
+      {
+        Name = "Selected system",
+        Icon = "mdi:gamepad-variant",
+        StateTopic = deviceIdentity.StateTopic,
+        ValueTemplate = "{{ value_json.attributes.system_name | default('No system selected') }}",
+      }
+    ),
+    //
+    // --- Commands ---
+    //
+
+    // Quit (button)
+    Entity.Create(
+      "quit",
+      new DiscoveryButton
+      {
+        Name = "Quit game",
+        Icon = "mdi:close",
+        CommandTopic = deviceIdentity.CommandTopic,
+        PayloadPress = "quit",
+      }
+    ),
+  ];
+}

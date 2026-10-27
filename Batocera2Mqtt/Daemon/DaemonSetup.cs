@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.EmulationStation;
+using Batocera2Mqtt.Daemon.Events;
 using Batocera2Mqtt.Daemon.Images;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;

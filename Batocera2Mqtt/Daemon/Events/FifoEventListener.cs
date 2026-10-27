@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Batocera2Mqtt.Daemon.Options;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Events;
 
 /// <summary>
 /// Reads Batocera events from a named pipe (FIFO) and dispatches them.

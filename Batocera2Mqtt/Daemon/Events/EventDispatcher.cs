@@ -1,7 +1,6 @@
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Features;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Events;
 
 public sealed partial class EventDispatcher(
   IEnumerable<IFeature> features,

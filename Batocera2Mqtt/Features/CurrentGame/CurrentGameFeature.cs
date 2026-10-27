@@ -45,59 +45,6 @@ public sealed partial class CurrentGameFeature(
   public IReadOnlySet<BatoceraCommand> Commands { get; } =
     new HashSet<BatoceraCommand> { BatoceraCommand.Quit };
 
-  /// <inheritdoc/>
-  public IReadOnlyList<IEntityDefinition> Entities { get; } =
-  [
-    Entity.Create(
-      "current_game_title",
-      new DiscoverySensor
-      {
-        Name = "Current game title",
-        Icon = "mdi:controller",
-        StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.current_game | default('No game selected') }}",
-      }
-    ),
-    Entity.Create(
-      "current_game_cover",
-      new DiscoveryImage
-      {
-        Name = "Current game cover",
-        Icon = "mdi:image",
-        ImageTopic = deviceIdentity.CurrentGameImageTopic,
-      }
-    ),
-    Entity.Create(
-      "selected_system_logo",
-      new DiscoveryImage
-      {
-        Name = "Selected system logo",
-        Icon = "mdi:image",
-        ImageTopic = deviceIdentity.SelectedSystemLogoTopic,
-      }
-    ),
-    Entity.Create(
-      "selected_system",
-      new DiscoverySensor
-      {
-        Name = "Selected system",
-        Icon = "mdi:gamepad-variant",
-        StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.system_name | default('No system selected') }}",
-      }
-    ),
-    Entity.Create(
-      "quit",
-      new DiscoveryButton
-      {
-        Name = "Quit game",
-        Icon = "mdi:close",
-        CommandTopic = deviceIdentity.CommandTopic,
-        PayloadPress = "quit",
-      }
-    ),
-  ];
-
   /// <inheritdoc />
   public Task HandleEventAsync(
     BatoceraEvent type,
