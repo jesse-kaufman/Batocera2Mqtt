@@ -3,16 +3,18 @@ using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
-using Batocera2Mqtt.Daemon.State;
 
-namespace Batocera2Mqtt.Features;
+namespace Batocera2Mqtt.Features.Screensaver;
 
 /// <summary>
 /// Handles screensaver-related events.
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
-/// <param name="device">Current device state.</param>
-public sealed class ScreensaverFeature(DeviceConfig deviceIdentity, Device device) : IFeature
+/// <param name="eventHandlers">Screensaver event handlers.</param>
+public sealed class ScreensaverFeature(
+  DeviceConfig deviceIdentity,
+  ScreensaverEventHandlers eventHandlers
+) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
@@ -41,29 +43,8 @@ public sealed class ScreensaverFeature(DeviceConfig deviceIdentity, Device devic
   ) =>
     type switch
     {
-      BatoceraEvent.ScreensaverStart => HandleScreensaverStartAsync(),
-      BatoceraEvent.ScreensaverStop => HandleScreensaverStopAsync(),
+      BatoceraEvent.ScreensaverStart => eventHandlers.HandleScreensaverStartAsync(),
+      BatoceraEvent.ScreensaverStop => eventHandlers.HandleScreensaverStopAsync(),
       _ => Task.CompletedTask,
     };
-
-  // --- Event Handlers ---
-
-  /// <summary>
-  /// Handles <c>screensaver-start</c> event. Sets device status to "screensaver"
-  /// and sets <c>screensaver_running</c> attribute.
-  /// </summary>
-  private Task HandleScreensaverStartAsync()
-  {
-    device.Update(DeviceState.Screensaver, a => a with { Screensaver = true });
-    return Task.CompletedTask;
-  }
-
-  /// <summary>
-  /// Handles <c>screensaver-stop</c> event. Sets device state to "idle" and updates device attribute.
-  /// </summary>
-  private Task HandleScreensaverStopAsync()
-  {
-    device.Update(DeviceState.Idle, a => a with { Screensaver = false });
-    return Task.CompletedTask;
-  }
 }

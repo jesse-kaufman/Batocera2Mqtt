@@ -1,7 +1,11 @@
 using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Features.Achievements;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.GameControllers;
+using Batocera2Mqtt.Features.Power;
+using Batocera2Mqtt.Features.Screensaver;
+using Batocera2Mqtt.Features.Settings;
 using Batocera2Mqtt.Features.SystemState;
 
 namespace Batocera2Mqtt.Features;
@@ -22,6 +26,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>()
       .AddSingleton<GameControllerNameResolver>()
+      .AddSingleton<CurrentGameEventHandlers>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<Device>();
 }

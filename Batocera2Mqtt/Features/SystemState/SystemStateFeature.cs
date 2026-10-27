@@ -18,6 +18,9 @@ public sealed class SystemStateFeature(DeviceConfig deviceIdentity) : IFeature
   /// <inheritdoc />
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
+    //
+    // Batocera device state (sensor)
+    //
     Entity.Create(
       "state",
       new DiscoverySensor()

@@ -5,14 +5,17 @@ using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.State;
 
-namespace Batocera2Mqtt.Features;
+namespace Batocera2Mqtt.Features.Achievements;
 
 /// <summary>
 /// Handles achievement-related events.
 /// </summary>
 /// <param name="deviceIdentity">Device identity information for state/command topics.</param>
-/// <param name="device">Current device state.</param>
-public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device device) : IFeature
+/// <param name="eventHandlers">Event handlers for achievement events.</param>
+public sealed class AchievementsFeature(
+  DeviceConfig deviceIdentity,
+  AchievementsEventHandlers eventHandlers
+) : IFeature
 {
   /// <inheritdoc />
   public IReadOnlySet<BatoceraEvent> HandledEvents { get; } =
@@ -21,6 +24,9 @@ public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device devi
   /// <inheritdoc/>
   public IReadOnlyList<IEntityDefinition> Entities { get; } =
   [
+    //
+    // Last achievement (sensor)
+    //
     Entity.Create(
       "achievement",
       new DiscoverySensor
@@ -42,26 +48,7 @@ public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device devi
   ) =>
     type switch
     {
-      BatoceraEvent.Achievements => HandleAchievementsAsync(data, stoppingToken),
+      BatoceraEvent.Achievements => eventHandlers.HandleAchievementsAsync(data, stoppingToken),
       _ => Task.CompletedTask,
     };
-
-  // --- Event Handlers ---
-
-  /// <summary>
-  /// Handles <c>achievements</c> event. Sets <c>last_achievement</c> and
-  /// <c>last_achievement_at</c> attribute.
-  /// </summary>
-  /// <param name="data">Event data.</param>
-  /// <param name="stoppingToken">Cancellation token.</param>
-  private Task HandleAchievementsAsync(string[] data, CancellationToken stoppingToken)
-  {
-    var _ = stoppingToken;
-    device.Update(
-      null,
-      a => a with { LastAchievement = string.Join(", ", data), LastAchievementAt = DateTime.UtcNow }
-    );
-
-    return Task.CompletedTask;
-  }
 }
