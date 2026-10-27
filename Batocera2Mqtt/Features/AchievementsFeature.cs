@@ -1,8 +1,9 @@
 using Batocera2Mqtt.Common.Models;
+using Batocera2Mqtt.Daemon;
 using Batocera2Mqtt.Daemon.Discovery;
 using Batocera2Mqtt.Daemon.Discovery.Models;
 using Batocera2Mqtt.Daemon.Models;
-using Batocera2Mqtt.Features.SystemState;
+using Batocera2Mqtt.Daemon.State;
 
 namespace Batocera2Mqtt.Features;
 
@@ -41,7 +42,7 @@ public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device devi
   ) =>
     type switch
     {
-      BatoceraEvent.Achievements => HandleAchievementsAsync(data),
+      BatoceraEvent.Achievements => HandleAchievementsAsync(data, stoppingToken),
       _ => Task.CompletedTask,
     };
 
@@ -52,8 +53,10 @@ public sealed class AchievementsFeature(DeviceConfig deviceIdentity, Device devi
   /// <c>last_achievement_at</c> attribute.
   /// </summary>
   /// <param name="data">Event data.</param>
-  private Task HandleAchievementsAsync(string[] data)
+  /// <param name="stoppingToken">Cancellation token.</param>
+  private Task HandleAchievementsAsync(string[] data, CancellationToken stoppingToken)
   {
+    var _ = stoppingToken;
     device.Update(
       null,
       a => a with { LastAchievement = string.Join(", ", data), LastAchievementAt = DateTime.UtcNow }

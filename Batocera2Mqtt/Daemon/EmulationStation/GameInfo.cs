@@ -1,7 +1,7 @@
 using System.Xml.Linq;
 using Batocera2Mqtt.Daemon.Options;
 
-namespace Batocera2Mqtt.Features.CurrentGame;
+namespace Batocera2Mqtt.Daemon.EmulationStation;
 
 /// <summary>
 /// A game entry read from EmulationStation's gamelist snapshot.

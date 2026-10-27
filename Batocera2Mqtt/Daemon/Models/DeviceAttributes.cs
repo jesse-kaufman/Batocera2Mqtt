@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Batocera2Mqtt.Features.SystemState.Models;
+namespace Batocera2Mqtt.Daemon.Models;
 
 /// <summary>
 /// Model of data sent as MQTT attributes.

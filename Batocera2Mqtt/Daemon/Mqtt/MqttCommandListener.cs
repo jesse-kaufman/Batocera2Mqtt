@@ -1,9 +1,8 @@
 using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Models;
-using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Startup;
 
-namespace Batocera2Mqtt.Daemon;
+namespace Batocera2Mqtt.Daemon.Mqtt;
 
 /// <summary>
 /// Listens for commands published to the device command topic.
@@ -21,25 +20,27 @@ public sealed partial class MqttCommandListener(
 {
   protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
     StartupRetry.RunAsync(
-      token =>
-        mqtt.SubscribeAsync(
-          deviceIdentity.CommandTopic,
-          async payload =>
-          {
-            try
-            {
-              await dispatcher.DispatchAsync(payload, token);
-            }
-            catch (Exception ex)
-            {
-              LogCommandFailed(ex, payload);
-            }
-          },
-          token
-        ),
+      SubscribeToCommandTopicAsync,
       "Subscribing to the command topic",
       logger,
       stoppingToken
+    );
+
+  private Task SubscribeToCommandTopicAsync(CancellationToken ct) =>
+    mqtt.SubscribeAsync(
+      deviceIdentity.CommandTopic,
+      async payload =>
+      {
+        try
+        {
+          await dispatcher.DispatchAsync(payload, ct);
+        }
+        catch (Exception ex)
+        {
+          LogCommandFailed(ex, payload);
+        }
+      },
+      ct
     );
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Failed to handle command: {Payload}")]

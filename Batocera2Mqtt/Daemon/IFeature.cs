@@ -1,7 +1,7 @@
 using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Discovery;
 
-namespace Batocera2Mqtt.Features;
+namespace Batocera2Mqtt.Daemon;
 
 public interface IFeature
 {

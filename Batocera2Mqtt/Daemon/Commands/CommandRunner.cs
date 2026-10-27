@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Batocera2Mqtt.Common.Models;
-using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Daemon.Commands;
 

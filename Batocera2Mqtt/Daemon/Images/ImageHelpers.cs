@@ -1,7 +1,7 @@
+using Batocera2Mqtt.Daemon.EmulationStation;
 using Batocera2Mqtt.Daemon.Options;
-using Batocera2Mqtt.Features.CurrentGame;
 
-namespace Batocera2Mqtt.Features.SystemState.Helpers;
+namespace Batocera2Mqtt.Daemon.Images;
 
 public partial class ImageHelpers(
   AppOptions options,

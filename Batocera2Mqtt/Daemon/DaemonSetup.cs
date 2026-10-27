@@ -1,11 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using Batocera2Mqtt.Daemon.Commands;
 using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.EmulationStation;
+using Batocera2Mqtt.Daemon.Images;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Daemon.Startup;
-using Batocera2Mqtt.Features.SystemState;
+using Batocera2Mqtt.Daemon.State;
 using Microsoft.Extensions.Options;
 
 namespace Batocera2Mqtt.Daemon;
@@ -20,7 +22,7 @@ public static class DaemonSetup
   public static IServiceCollection AddDaemon(this IServiceCollection services)
   {
     services
-      .AddHostedService<AnnouncementWorker>()
+      .AddHostedService<DiscoveryAnnouncementWorker>()
       .AddHostedService<MqttCommandListener>()
       .AddHostedService<StatePublisherWorker>()
       .AddHostedService<FifoEventListener>()
@@ -31,12 +33,16 @@ public static class DaemonSetup
         sp.GetRequiredService<DeviceConfig>().AvailabilityTopic
       ))
       .AddSingleton<EventDispatcher>()
+      .AddSingleton<ImagePublisher>()
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<CommandRunner>()
       .AddSingleton<DiscoveryPublisher>()
       .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
-      .AddHttpClient<EmulationStation.EmulationStationApiClient>(c =>
+      .AddSingleton<GameInfo>()
+      .AddSingleton<ImageHelpers>()
+      .AddSingleton<SvgConverter>()
+      .AddHttpClient<EmulationStationApiClient>(c =>
       {
         c.BaseAddress = new Uri("http://localhost:1234/");
         c.Timeout = TimeSpan.FromSeconds(3);

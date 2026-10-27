@@ -1,7 +1,6 @@
 using System.Text.Json;
-using Batocera2Mqtt.Daemon;
 
-namespace Batocera2Mqtt.Features.SystemState;
+namespace Batocera2Mqtt.Daemon.State;
 
 /// <summary>
 /// Publishes device state changes to MQTT as they occur.

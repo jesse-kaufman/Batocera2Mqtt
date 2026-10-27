@@ -1,4 +1,4 @@
-using Batocera2Mqtt.Features.CurrentGame;
+using Batocera2Mqtt.Daemon.EmulationStation;
 
 namespace Batocera2Mqtt.Daemon;
 

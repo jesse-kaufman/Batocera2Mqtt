@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Daemon.Options;
+namespace Batocera2Mqtt.Daemon.Commands;
 
 /// <summary>
 /// Shell commands run when Home Assistant sends a command, keyed by the command

@@ -1,4 +1,4 @@
-namespace Batocera2Mqtt.Features.SystemState.Models;
+namespace Batocera2Mqtt.Daemon.Models;
 
 public enum DeviceState
 {
