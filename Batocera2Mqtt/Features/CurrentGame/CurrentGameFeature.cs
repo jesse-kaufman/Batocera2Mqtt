@@ -6,7 +6,6 @@ using Batocera2Mqtt.Daemon.EmulationStation;
 using Batocera2Mqtt.Daemon.Images;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.State;
-using Batocera2Mqtt.Features.SystemState;
 
 namespace Batocera2Mqtt.Features.CurrentGame;
 
