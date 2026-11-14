@@ -39,6 +39,18 @@ public sealed partial class CurrentGameFeature
       }
     ),
     //
+    // Selected game cover (image)
+    //
+    Entity.Create(
+      "selected_game_cover",
+      new DiscoveryImage
+      {
+        Name = "Selected game cover",
+        Icon = "mdi:image",
+        ImageTopic = deviceIdentity.SelectedGameImageTopic,
+      }
+    ),
+    //
     // Selected system logo (image)
     //
     Entity.Create(

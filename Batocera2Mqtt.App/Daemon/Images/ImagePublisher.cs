@@ -25,13 +25,32 @@ public sealed partial class ImagePublisher(
   private byte[]? _defaultImage;
 
   /// <summary>
-  /// Publishes cover art for the selected or running game, falling back to the
-  /// default image when none is found or no game is running.
+  /// Publishes cover art for the running game, falling back to the default
+  /// image when none is found or no game is running.
   /// </summary>
   /// <param name="cover">Cover image from the API, or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
-    PublishAsync(deviceIdentity.CurrentGameImageTopic, cover?.Data.ToArray(), "game cover", ct);
+  public Task PublishCurrentGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
+    PublishAsync(
+      deviceIdentity.CurrentGameImageTopic,
+      cover?.Data.ToArray(),
+      "current game cover",
+      ct
+    );
+
+  /// <summary>
+  /// Publishes cover art for the selected game, falling back to the default
+  /// image when none is found or no game is selected.
+  /// </summary>
+  /// <param name="cover">Cover image from the API, or null if not found.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task PublishSelectedGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
+    PublishAsync(
+      deviceIdentity.SelectedGameImageTopic,
+      cover?.Data.ToArray(),
+      "selected game cover",
+      ct
+    );
 
   /// <summary>
   /// Publishes the logo for the given system, falling back to the default image
@@ -63,12 +82,13 @@ public sealed partial class ImagePublisher(
   }
 
   /// <summary>
-  /// Resets both images to the default, for when the device powers down or sleeps.
+  /// Resets all images to the default, for when the device powers down or sleeps.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   public async Task ResetAsync(CancellationToken ct)
   {
-    await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "game cover", ct);
+    await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "current game cover", ct);
+    await PublishAsync(deviceIdentity.SelectedGameImageTopic, null, "selected game cover", ct);
     await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, "system logo", ct);
   }
 

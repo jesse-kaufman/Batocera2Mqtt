@@ -62,7 +62,7 @@ public sealed partial class CurrentGameEventHandlers(
     );
 
     await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);
-    await images.PublishGameCoverAsync(null, ct);
+    await images.PublishSelectedGameCoverAsync(null, ct);
   }
 
   /// <summary>
@@ -134,12 +134,13 @@ public sealed partial class CurrentGameEventHandlers(
         }
     );
 
-    return images.PublishGameCoverAsync(null, ct);
+    return images.PublishCurrentGameCoverAsync(null, ct);
   }
 
   /// <summary>
   /// Updates game and system attributes for a selected or started game, then
-  /// publishes its cover and system logo.
+  /// publishes its cover (selected game, plus current game when playing) and
+  /// system logo.
   /// </summary>
   /// <param name="state">New device state; <see cref="DeviceState.Playing"/> also sets the current game.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
@@ -185,7 +186,8 @@ public sealed partial class CurrentGameEventHandlers(
     var logo = await imageHelper.FindSystemLogoAsync(systemId, ct);
 
     await Task.WhenAll(
-      images.PublishGameCoverAsync(cover, ct),
+      images.PublishSelectedGameCoverAsync(cover, ct),
+      isPlaying ? images.PublishCurrentGameCoverAsync(cover, ct) : Task.CompletedTask,
       images.PublishSystemLogoAsync(logo, ct)
     );
   }

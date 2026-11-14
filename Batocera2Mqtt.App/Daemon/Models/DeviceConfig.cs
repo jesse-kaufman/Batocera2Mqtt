@@ -42,6 +42,11 @@ public sealed partial class DeviceConfig(DiscoveryOptions options)
   public string CurrentGameImageTopic => $"{BaseTopic}/image/current-game";
 
   /// <summary>
+  /// Topic carrying cover art for the selected game (also the running game while playing).
+  /// </summary>
+  public string SelectedGameImageTopic => $"{BaseTopic}/image/selected-game";
+
+  /// <summary>
   /// Topic carrying logo for the currently-selected system.
   /// </summary>
   public string SelectedSystemLogoTopic => $"{BaseTopic}/image/selected-system";
