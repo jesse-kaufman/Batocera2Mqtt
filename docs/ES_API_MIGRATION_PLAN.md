@@ -66,50 +66,63 @@ Results are recorded in [API_ENDPOINTS.md](API_ENDPOINTS.md).
 System logos are unchanged: they still come from the theme logo folder, with SVGs converted and
 cached by `SvgConverter`. Only game covers move to the API.
 
-- **`ImagePublisher`:** make the private `PublishAsync` take bytes (`ReadOnlyMemory<byte>?`) instead
-  of a path, with `null` meaning "use the default image":
+- [x] **`ImagePublisher`:** make the private `PublishAsync` take bytes (`byte[]?`, since
+  `MqttConnection.PublishBinaryAsync` takes `byte[]`) instead of a path, with `null` meaning "use
+  the default image":
   - `PublishGameCoverAsync` takes `MediaFile?` and passes `media?.Data` through.
   - `PublishSystemLogoAsync` keeps taking a path; it reads the file and passes the bytes in.
   - Read the default image once (lazily or at construction) instead of on every fallback.
-- **`ImageHelpers`:** replace `FindCover(romPath)` (game.xml + `images/*-thumb.*` convention) with
+- [x] **`ImageHelpers`:** replace `FindCover(romPath)` (game.xml + `images/*-thumb.*` convention) with
   `GetGameCoverAsync(systemId, gameId)`, which walks `Thumbnail → Image → BoxArt` and returns the
-  first hit. Swap the `GameInfo` dependency for `EmulationStationApiClient`.
+  first hit. Swap the `GameInfo` dependency for `EmulationStationApiClient`. Handlers call it with
+  `GameId.FromPath(romPath)` until Phase 3 reworks them. Fallback order is tested in
+  [GameCoverTests.cs](../Batocera2Mqtt.Tests/Images/GameCoverTests.cs).
   `FindSystemLogoAsync` stays as-is.
-- **Optional cleanup (independent of the migration):** `SvgConverter` writes the squared SVG from
-  `SvgSquare.Wrap` to a temp file just so `rsvg-convert` can read it. Pass `-` as the input and write
-  the string to `process.StandardInput` instead; that removes the temp file, `MakeSquareSvgAsync`'s
+- [x] **Optional cleanup (independent of the migration):** `SvgConverter` writes the squared SVG from
+  `SvgSquare.Wrap` to a temp file just so `rsvg-convert` can read it. Omit the input file argument
+  (`rsvg-convert` then reads stdin) and write the string to `process.StandardInput` instead; that removes the temp file, `MakeSquareSvgAsync`'s
   file write, and `MaybeCleanupWrappedSvg`. The PNG output stays a file (it's the disk cache).
 
 ## Phase 3: Event handlers fetch from the API
 
-The event becomes a trigger plus an identifier; data comes from the API.
+The event becomes a trigger plus an identifier; data comes from the API. Implemented in
+[CurrentGameEventHandlers.cs](../Batocera2Mqtt.App/Features/CurrentGame/CurrentGameEventHandlers.cs).
 
-| Event             | Identifier                                    | Fetch                                             | Publish                                                                                       |
-| ----------------- | --------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `system-selected` | `args[0]` = system ID                         | `GET /systems/{id}`                               | `SystemName = sys.Name` (full name), logo from files, cover reset                             |
-| `game-selected`   | `args[0..1]` = system ID + ROM path → game ID | `GET /systems/{sys}/games/{id}`, `/systems/{sys}` | `SelectedGame = game.Name`, system fields; logo from files, cover from API                    |
-| `game-start`      | none                                          | `GET /runningGame`                                | Same as `game-selected`, plus `CurrentGame` and start time; fall back to event args if `null` |
-| `game-end`        | —                                             | none                                              | Unchanged                                                                                     |
+| Event             | Identifier                                          | Fetch                                                                      | Publish                                                                                  |
+| ----------------- | --------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `system-selected` | `args[0]` = system ID                               | `GET /systems/{id}`                                                        | System fields, logo from files, game details and cover cleared                           |
+| `game-selected`   | `args[0..1]` = system ID + ROM path → game ID       | `GET /systems/{sys}/games/{id}`, `/systems/{sys}`                          | `SelectedGame = game.Name`, system fields, game details; logo from files, cover from API |
+| `game-start`      | `args[0]` = ROM path → game ID; system ID from path | `GET /systems/{pathSys}/games/{id}`, else `/runningGame` (if path matches) | Same as `game-selected`, plus `CurrentGame` and start time                               |
+| `game-end`        | —                                                   | none                                                                       | Unchanged                                                                                |
 
-- **Fallbacks:** if the API returns `null` (ES busy or restarting), fall back to event args so state
-  doesn't break. The 3-second timeout bounds how long a handler can block.
-- **`GetSystemId(romPath)`:** the path-splitting hack goes away; `Game.GameSystemId` provides the
-  system.
-- **`SystemCatalog`:** the API has no icons, so keep the catalog for **icons only**, using its names
-  only as a fallback when the API fails. Names can then be stripped from `game-systems.json` or kept
-  as fallbacks.
-- **Optional new attributes:** description, release date, play count, family. Covers the "Current
-  game description" item in `TODO.md`.
+- [x] **Fallbacks:** if the API returns `null` (ES busy or restarting), the game title comes from
+  event args, the system name from `SystemCatalog`, and game details are cleared. The 3-second
+  timeout bounds how long a handler can block.
+- [x] **System ID for `game-start`:** the event has no system ID, so the path segment
+  (`/userdata/roms/{sys}/`) is still used to look the game up; after that, `Game.GameSystemId` is
+  used. `/runningGame` is the fallback (ES may not have marked the game as running yet when
+  `game-start` fires, so it isn't the first choice).
+- [x] **System names:** from the API (ES full names, e.g. "PlayStation 4"). `SystemCatalog` supplies
+  icons, and names only when the API fails. API systems are cached in memory per system ID.
+- [x] **New attributes** (left out of the payload when unset):
+  - System: `system_manufacturer`, `system_hardware_type`, `system_release_year`
+  - Game (selected game, which is also the running game while playing): `game_description`,
+    `game_genre`, `game_developer`, `game_publisher`, `game_family`, `game_players`,
+    `game_release_date`, `game_rating` (0–1, null when unrated), `game_favorite`,
+    `game_play_count`, `game_last_played`, `game_play_time` (seconds)
+
+  Covers the "Current game description" item in `TODO.md`.
 
 ## Phase 4: Startup
 
 In [StartupStateWorker.cs](../Batocera2Mqtt.App/Daemon/Startup/StartupStateWorker.cs):
 
-- Replace `EmulatorProcessCheck` + `gameInfo.ReadCurrent()` with a single `GET /runningGame`; if it
-  returns a game, dispatch `game-start`.
-- ES may not be up when the daemon starts. Retry `/runningGame` (or `/isIdle`) a few times with a
-  delay; `StartupRetry` may already be reusable for this.
-- Leave the `/dev/input/js*` controller scan as-is.
+- [x] Replace `EmulatorProcessCheck` + `gameInfo.ReadCurrent()` with a single `GET /runningGame`; if
+  it returns a game, dispatch `game-start`.
+- [x] **No retry:** a game can't be running without ES, and ES answers the API while a game runs. If
+  ES isn't up yet, nothing is running and ES sends its own events once it starts. (If ES is down,
+  the client logs one "API unreachable" error at startup.)
+- [x] Leave the `/dev/input/js*` controller scan as-is.
 
 ## Phase 5: Remove what's no longer needed
 
@@ -149,4 +162,7 @@ stub so handlers can run without a device.
 1. [x] Phase 0 (bug fixes)
 2. [x] Phase 1 (verify on device)
 3. [x] Converter tests
-4. [ ] Phases 2 → 5
+4. [x] Phase 2 (game covers from the API)
+5. [x] Phase 3 (event handlers)
+6. [x] Phase 4 (startup)
+7. [ ] Phase 5 (cleanup)
