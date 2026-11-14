@@ -19,6 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Batocera2Mqtt\Batocera2Mqtt.csproj" />
+    <ProjectReference Include="..\Batocera2Mqtt.App\Batocera2Mqtt.csproj" />
   </ItemGroup>
 </Project>

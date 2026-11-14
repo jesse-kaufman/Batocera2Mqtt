@@ -24,7 +24,7 @@ echo "==> Creating $TARGET on $HOST"
 ssh "$SSH" "mkdir -p $TARGET /userdata/system/services"
 
 echo "==> Copying binary and config"
-scp "$OUT/Batocera2Mqtt" "$SSH:$TARGET/batocera2mqtt"
+scp "$OUT/Batocera2Mqtt.App" "$SSH:$TARGET/batocera2mqtt"
 scp "$REPO/appsettings.json" "$SSH:$TARGET/appsettings.json"
 scp "$REPO/game-systems.json" "$SSH:$TARGET/game-systems.json"
 
