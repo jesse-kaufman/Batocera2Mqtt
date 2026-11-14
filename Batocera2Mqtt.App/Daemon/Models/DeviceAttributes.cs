@@ -7,7 +7,6 @@ namespace Batocera2Mqtt.Daemon.Models;
 /// </summary>
 public sealed record DeviceAttributes
 {
-  public string? Timestamp { get; init; }
   public string? RomPath { get; init; }
   public string? RomFilename { get; init; }
   public string? CurrentGame { get; init; }

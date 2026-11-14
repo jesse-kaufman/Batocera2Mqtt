@@ -38,10 +38,7 @@ public sealed class Device
     if (newState is not null)
       State = newState.Value;
 
-    Attributes = mutate(Attributes) with
-    {
-      Timestamp = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz"),
-    };
+    Attributes = mutate(Attributes);
 
     _changes.Writer.TryWrite(new DeviceStatePayload(State, Attributes));
   }
