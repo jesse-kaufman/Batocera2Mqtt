@@ -30,8 +30,12 @@ public sealed partial class EmulationStationApiClient(
   /// <param name="gameSystemId">ID of game system to retrieve.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns><c><see cref="GameSystem"/></c> or <c>default</c> if it failed.</returns>
-  public Task<Game?> GetGameSystemAsync(string gameSystemId, CancellationToken ct = default) =>
-    GetAsync($"systems/{gameSystemId}", EmulationStationApiJsonContext.Default.Game, ct);
+  public Task<GameSystem?> GetGameSystemAsync(string gameSystemId, CancellationToken ct = default) =>
+    GetAsync(
+      $"systems/{Uri.EscapeDataString(gameSystemId)}",
+      EmulationStationApiJsonContext.Default.GameSystem,
+      ct
+    );
 
   /// <summary>
   /// Gets game system logo from API.
@@ -67,7 +71,7 @@ public sealed partial class EmulationStationApiClient(
     CancellationToken ct = default
   ) =>
     GetAsync(
-      $"systems/{gameSystemId}/game/{gameId}",
+      $"systems/{Uri.EscapeDataString(gameSystemId)}/games/{Uri.EscapeDataString(gameId)}",
       EmulationStationApiJsonContext.Default.Game,
       ct
     );
@@ -75,8 +79,8 @@ public sealed partial class EmulationStationApiClient(
   /// <summary>
   /// Gets game image from API.
   /// </summary>
-  /// <param name="systemId">Game system ID to fetch logo for.</param>
-  /// <param name="gameId">Game ID to fetch logo for.</param>
+  /// <param name="systemId">Game system ID of the game.</param>
+  /// <param name="gameId">Game ID to fetch media for.</param>
   /// <param name="mediaType">Game media type to retrieve.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns><see cref="Image"/> with data and mimetype.</returns>
@@ -87,7 +91,7 @@ public sealed partial class EmulationStationApiClient(
     CancellationToken ct = default
   ) =>
     GetMediaAsync(
-      $"systems/{Uri.EscapeDataString(systemId)}/games/{gameId}/{mediaType.ToString().ToLowerInvariant()}",
+      $"systems/{Uri.EscapeDataString(systemId)}/games/{Uri.EscapeDataString(gameId)}/media/{mediaType.ToString().ToLowerInvariant()}",
       ct
     );
 
