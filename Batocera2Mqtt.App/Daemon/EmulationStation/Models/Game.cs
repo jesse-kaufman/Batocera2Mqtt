@@ -36,6 +36,8 @@ public sealed record Game
 
   [JsonPropertyName("systemname")]
   public required string GameSystemId { get; init; }
+
+  [JsonPropertyName("desc")]
   public string Description { get; init; } = "";
   public string Thumbnail { get; init; } = "";
 
