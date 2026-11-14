@@ -26,7 +26,6 @@ ssh "$SSH" "mkdir -p $TARGET /userdata/system/services"
 echo "==> Copying binary and config"
 scp "$OUT/Batocera2Mqtt.App" "$SSH:$TARGET/batocera2mqtt"
 scp "$REPO/appsettings.json" "$SSH:$TARGET/appsettings.json"
-scp "$REPO/game-systems.json" "$SSH:$TARGET/game-systems.json"
 
 echo "==> Installing service script"
 scp "$REPO/scripts/batocera2mqtt.service" "$SSH:/userdata/system/services/batocera2mqtt"

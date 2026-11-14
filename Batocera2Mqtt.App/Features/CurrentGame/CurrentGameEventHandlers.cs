@@ -13,14 +13,12 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// API is unavailable.
 /// </summary>
 /// <param name="device">Current device state.</param>
-/// <param name="systems">Game system catalog (icons, and names when the API fails).</param>
 /// <param name="images">Publisher for cover art and system logos.</param>
 /// <param name="api">EmulationStation API client.</param>
 /// <param name="imageHelper">Image utility class.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class CurrentGameEventHandlers(
   Device device,
-  SystemCatalog systems,
   ImagePublisher images,
   EmulationStationApiClient api,
   ImageHelpers imageHelper,
@@ -237,27 +235,26 @@ public sealed partial class CurrentGameEventHandlers(
   }
 
   /// <summary>
-  /// Sets system attributes from the API, falling back to the catalog name.
-  /// The icon always comes from the catalog.
+  /// Sets system attributes from the API, falling back to the system ID as the
+  /// name when the API lookup failed.
   /// </summary>
   /// <param name="a">Attributes to update.</param>
   /// <param name="systemId">Game system ID.</param>
   /// <param name="system">Game system from the API, or null if the lookup failed.</param>
   /// <returns>Updated attributes.</returns>
-  private DeviceAttributes WithSystem(DeviceAttributes a, string systemId, GameSystem? system)
-  {
-    var (catalogName, icon) = systems.Lookup(systemId);
-
-    return a with
+  private static DeviceAttributes WithSystem(
+    DeviceAttributes a,
+    string systemId,
+    GameSystem? system
+  ) =>
+    a with
     {
       SystemId = systemId,
-      SystemName = NullIfEmpty(system?.Name) ?? catalogName,
-      SystemIcon = icon,
+      SystemName = NullIfEmpty(system?.Name) ?? systemId,
       SystemManufacturer = NullIfEmpty(system?.Manufacturer),
       SystemHardwareType = NullIfEmpty(system?.HardwareType),
       SystemReleaseYear = system?.ReleaseYear,
     };
-  }
 
   /// <summary>
   /// Returns null for null or blank strings, so unset values are left out of the payload.

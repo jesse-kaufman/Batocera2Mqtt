@@ -21,7 +21,7 @@ mkdir -p "$TARGET/scripts" "$SERVICES"
 cp "$SRC/batocera2mqtt" "$TARGET/batocera2mqtt"
 cp "$SRC/appsettings.json" "$TARGET/appsettings.json"
 cp "$SRC/install.sh" "$TARGET/install.sh"
-cp "$SRC/game-systems.json" "$TARGET/game-systems.json"
+rm -f "$TARGET/game-systems.json" # no longer used
 cp "$SRC/scripts/install-events.sh" "$TARGET/scripts/install-events.sh"
 cp "$SRC/scripts/batocera2mqtt-event" "$TARGET/scripts/batocera2mqtt-event"
 cp "$SRC/scripts/batocera2mqtt.service" "$SERVICES/batocera2mqtt"

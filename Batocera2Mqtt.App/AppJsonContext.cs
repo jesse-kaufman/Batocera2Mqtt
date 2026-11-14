@@ -20,5 +20,4 @@ namespace Batocera2Mqtt;
 [JsonSerializable(typeof(DeviceInfo))]
 [JsonSerializable(typeof(DeviceAttributes))]
 [JsonSerializable(typeof(DeviceStatePayload))]
-[JsonSerializable(typeof(Dictionary<string, SystemInfo>), TypeInfoPropertyName = "GameSystemsFile")]
 public sealed partial class AppJsonContext : JsonSerializerContext;

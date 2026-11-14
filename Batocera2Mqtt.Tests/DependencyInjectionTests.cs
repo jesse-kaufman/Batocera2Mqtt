@@ -1,10 +1,7 @@
 using Batocera2Mqtt.Daemon;
-using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Features;
-using Batocera2Mqtt.Features.CurrentGame;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Batocera2Mqtt.Tests;
 
@@ -21,10 +18,6 @@ public class DependencyInjectionTests
     var services = new ServiceCollection()
       .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
       .AddLogging()
-      .AddSingleton(sp => new SystemCatalog(
-        sp.GetRequiredService<AppOptions>().GameSystemsFile,
-        sp.GetRequiredService<ILogger<SystemCatalog>>()
-      ))
       .AddDaemon()
       .AddFeatures();
 

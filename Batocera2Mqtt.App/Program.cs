@@ -4,7 +4,6 @@ using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Options;
 using Batocera2Mqtt.Daemon.Startup;
 using Batocera2Mqtt.Features;
-using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Logging;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -18,11 +17,7 @@ builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
 builder
-  .Services.AddSingleton(sp => new SystemCatalog(
-    sp.GetRequiredService<AppOptions>().GameSystemsFile,
-    sp.GetRequiredService<ILogger<SystemCatalog>>()
-  ))
-  .AddDaemon()
+  .Services.AddDaemon()
   .AddColorConsoleFormatter()
   .AddFeatures();
 

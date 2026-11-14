@@ -13,7 +13,6 @@ public sealed record DeviceAttributes
   public string? SelectedGame { get; init; }
   public string? SystemId { get; init; }
   public string? SystemName { get; init; }
-  public string? SystemIcon { get; init; }
   public string? SystemManufacturer { get; init; }
   public string? SystemHardwareType { get; init; }
   public int? SystemReleaseYear { get; init; }
