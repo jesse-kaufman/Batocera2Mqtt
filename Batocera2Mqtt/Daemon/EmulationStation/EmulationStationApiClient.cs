@@ -184,8 +184,9 @@ public sealed partial class EmulationStationApiClient(
       LogUnreachable(ex, endpoint);
       return default;
     }
-    catch (JsonException)
+    catch (JsonException ex)
     {
+      LogDeserializeFailed(ex, endpoint);
       return default;
     }
     catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -200,4 +201,7 @@ public sealed partial class EmulationStationApiClient(
 
   [LoggerMessage(Level = LogLevel.Warning, Message = "API timed-out: {Endpoint}")]
   private partial void LogTimeout(string endpoint);
+
+  [LoggerMessage(Level = LogLevel.Warning, Message = "Could not parse API response: {Endpoint}")]
+  private partial void LogDeserializeFailed(Exception ex, string endpoint);
 }
