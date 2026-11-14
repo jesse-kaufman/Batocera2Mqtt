@@ -46,8 +46,13 @@ public sealed partial class CurrentGameEventHandlers(
 
   /// <summary>
   /// Handles <c>system-selected</c> event.
-  /// Leaves device state as-is, sets game system-related attributes, and clears
+  /// Sets device state to "idle", sets game system-related attributes, and clears
   /// game details.
+  /// <para>
+  /// ES never sends this during the screensaver, but sometimes sends it instead
+  /// of <c>screensaver-stop</c> when the screensaver is woken, so it also ends
+  /// the screensaver.
+  /// </para>
   /// </summary>
   /// <param name="args">Event data: system ID.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -58,7 +63,10 @@ public sealed partial class CurrentGameEventHandlers(
 
     device.Update(
       DeviceState.Idle,
-      a => (WithSystem(a, systemId, system) with { SelectedGame = null }).WithGame(null)
+      a =>
+        (WithSystem(a, systemId, system) with { SelectedGame = null, Screensaver = false }).WithGame(
+          null
+        )
     );
 
     await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);
@@ -68,6 +76,9 @@ public sealed partial class CurrentGameEventHandlers(
   /// <summary>
   /// Handles <c>game-selected</c> event.
   /// Leaves device state as-is and updates game-related attributes.
+  /// <para>
+  /// Ignored while the screensaver runs: ES sends one for each screensaver video.
+  /// </para>
   /// </summary>
   /// <param name="args">Event data: system ID, ROM path, game title.</param>
   /// <param name="ct">Cancellation token.</param>
@@ -174,6 +185,9 @@ public sealed partial class CurrentGameEventHandlers(
             SelectedGame = name,
             CurrentGame = isPlaying ? name : a.CurrentGame,
             LastGameStart = isPlaying ? DateTime.UtcNow : a.LastGameStart,
+            // A game can't start from the screensaver, so it has ended even if
+            // ES didn't send screensaver-stop.
+            Screensaver = !isPlaying && a.Screensaver,
           }
         ).WithGame(game)
     );
