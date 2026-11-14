@@ -41,11 +41,14 @@ public static class DaemonSetup
       .AddSingleton<DeviceConfig>()
       .AddSingleton<ImageHelpers>()
       .AddSingleton<SvgConverter>()
-      .AddHttpClient<EmulationStationApiClient>(c =>
-      {
-        c.BaseAddress = new Uri("http://localhost:1234/");
-        c.Timeout = TimeSpan.FromSeconds(3);
-      });
+      .AddHttpClient<EmulationStationApiClient>(
+        (sp, c) =>
+        {
+          var port = sp.GetRequiredService<IOptions<DiscoveryOptions>>().Value.WebApiPort;
+          c.BaseAddress = new Uri($"http://localhost:{port}/");
+          c.Timeout = TimeSpan.FromSeconds(3);
+        }
+      );
 
     // Setup AppSettings validators
     AddValidatedOptions<AppOptions, AppOptionsValidator>(
