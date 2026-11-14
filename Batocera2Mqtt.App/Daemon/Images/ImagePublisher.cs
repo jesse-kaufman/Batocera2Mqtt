@@ -1,3 +1,4 @@
+using Batocera2Mqtt.Daemon.EmulationStation.Models;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Daemon.Options;
@@ -9,7 +10,7 @@ namespace Batocera2Mqtt.Daemon.Images;
 /// </summary>
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity for the image topics.</param>
-/// <param name="options">App options holding image paths.</param>
+/// <param name="options">App options holding the default image path.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ImagePublisher(
   MqttConnection mqtt,
@@ -19,13 +20,18 @@ public sealed partial class ImagePublisher(
 )
 {
   /// <summary>
-  /// Publishes cover art for the given ROM, falling back to the default image
-  /// when none is found or no game is running.
+  /// Default image bytes, read from disk on first use.
   /// </summary>
-  /// <param name="gameCoverPath">Path to the running game's cover or null if not found.</param>
+  private byte[]? _defaultImage;
+
+  /// <summary>
+  /// Publishes cover art for the selected or running game, falling back to the
+  /// default image when none is found or no game is running.
+  /// </summary>
+  /// <param name="cover">Cover image from the API, or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishGameCoverAsync(string? gameCoverPath, CancellationToken ct) =>
-    PublishAsync(deviceIdentity.CurrentGameImageTopic, gameCoverPath, ct);
+  public Task PublishGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
+    PublishAsync(deviceIdentity.CurrentGameImageTopic, cover?.Data.ToArray(), "game cover", ct);
 
   /// <summary>
   /// Publishes the logo for the given system, falling back to the default image
@@ -33,8 +39,28 @@ public sealed partial class ImagePublisher(
   /// </summary>
   /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public async Task PublishSystemLogoAsync(string? systemLogoPath, CancellationToken ct) =>
-    await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, systemLogoPath, ct);
+  public async Task PublishSystemLogoAsync(string? systemLogoPath, CancellationToken ct)
+  {
+    byte[]? logo = null;
+    if (systemLogoPath is not null)
+    {
+      try
+      {
+        logo = await File.ReadAllBytesAsync(systemLogoPath, ct);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+      {
+        LogReadFailed(ex, systemLogoPath);
+      }
+    }
+
+    await PublishAsync(
+      deviceIdentity.SelectedSystemLogoTopic,
+      logo,
+      systemLogoPath ?? "system logo",
+      ct
+    );
+  }
 
   /// <summary>
   /// Resets both images to the default, for when the device powers down or sleeps.
@@ -42,26 +68,32 @@ public sealed partial class ImagePublisher(
   /// <param name="ct">Cancellation token.</param>
   public async Task ResetAsync(CancellationToken ct)
   {
-    await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, ct);
-    await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, ct);
+    await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "game cover", ct);
+    await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, "system logo", ct);
   }
 
   /// <summary>
   /// Publishes an image to a topic, falling back to the configured default when
-  /// no file was found.
+  /// no image was found.
   /// </summary>
   /// <param name="topic">Topic to publish on.</param>
-  /// <param name="path">Resolved image path, or null to use the default.</param>
-  /// <param name="stoppingToken">Cancellation token.</param>
-  private async Task PublishAsync(string topic, string? path, CancellationToken stoppingToken)
+  /// <param name="image">Image bytes, or null to use the default.</param>
+  /// <param name="source">Description of the image for logging.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private async Task PublishAsync(string topic, byte[]? image, string source, CancellationToken ct)
   {
-    var imagePath = path ?? options.DefaultImage;
+    if (image is null)
+    {
+      source = options.DefaultImage;
+      image = await GetDefaultImageAsync(ct);
+      if (image is null)
+        return;
+    }
 
     try
     {
-      var bytes = await File.ReadAllBytesAsync(imagePath, stoppingToken);
-      await mqtt.PublishBinaryAsync(topic, bytes, stoppingToken, retain: true);
-      LogPublished(imagePath, bytes.Length);
+      await mqtt.PublishBinaryAsync(topic, image, ct, retain: true);
+      LogPublished(source, image.Length);
     }
     catch (OperationCanceledException)
     {
@@ -69,7 +101,29 @@ public sealed partial class ImagePublisher(
     }
     catch (Exception ex)
     {
-      LogPublishFailed(ex, imagePath);
+      LogPublishFailed(ex, source);
+    }
+  }
+
+  /// <summary>
+  /// Gets the default image, reading it from disk the first time. A failed read
+  /// is retried on the next call.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>Default image bytes, or null if it could not be read.</returns>
+  private async Task<byte[]?> GetDefaultImageAsync(CancellationToken ct)
+  {
+    if (_defaultImage is not null)
+      return _defaultImage;
+
+    try
+    {
+      return _defaultImage = await File.ReadAllBytesAsync(options.DefaultImage, ct);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      LogReadFailed(ex, options.DefaultImage);
+      return null;
     }
   }
 
@@ -78,4 +132,7 @@ public sealed partial class ImagePublisher(
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Could not publish image {Path}")]
   private partial void LogPublishFailed(Exception exception, string path);
+
+  [LoggerMessage(Level = LogLevel.Error, Message = "Could not read image {Path}")]
+  private partial void LogReadFailed(Exception exception, string path);
 }

@@ -94,7 +94,10 @@ public sealed partial class CurrentGameEventHandlers(
     );
 
     await Task.WhenAll(
-      images.PublishGameCoverAsync(imageHelper.FindCover(romPath), ct),
+      images.PublishGameCoverAsync(
+        await imageHelper.GetGameCoverAsync(systemId, GameId.FromPath(romPath), ct),
+        ct
+      ),
       images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct)
     );
     return;
@@ -134,7 +137,10 @@ public sealed partial class CurrentGameEventHandlers(
     );
 
     await Task.WhenAll(
-      images.PublishGameCoverAsync(imageHelper.FindCover(romPath), ct),
+      images.PublishGameCoverAsync(
+        await imageHelper.GetGameCoverAsync(systemId, GameId.FromPath(romPath), ct),
+        ct
+      ),
       images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct)
     );
 
