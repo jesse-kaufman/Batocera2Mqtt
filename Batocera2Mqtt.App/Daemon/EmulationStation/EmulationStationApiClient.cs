@@ -56,7 +56,24 @@ public sealed partial class EmulationStationApiClient(
   /// <param name="ct">Cancellation token.</param>
   /// <returns>Current running game as <c><see cref="Game"/></c> or <c>default</c> if it failed</returns>
   public Task<Game?> GetRunningGameAsync(CancellationToken ct = default) =>
-    GetAsync("runningGame", EmulationStationApiJsonContext.Default.Game, ct);
+    TryRequestAsync(
+      async () =>
+      {
+        using var response = await http.GetAsync(new Uri("runningGame", UriKind.Relative), ct);
+        response.EnsureSuccessStatusCode();
+
+        // ES returns 201 + { "msg": "NO GAME RUNNING" } when no game is running
+        if (response.StatusCode == HttpStatusCode.Created)
+          return null;
+
+        return await response.Content.ReadFromJsonAsync(
+          EmulationStationApiJsonContext.Default.Game,
+          ct
+        );
+      },
+      "runningGame",
+      ct
+    );
 
   /// <summary>
   /// Gets specified game  info from API.
