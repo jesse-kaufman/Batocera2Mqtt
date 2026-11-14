@@ -10,6 +10,7 @@ box shows up as a device in Home Assistant.
 - System state (`off`, `idle`, `playing`, `rebooting`, `screensaver`, or `sleeping`)
 - Current game title
 - Current game cover
+- Selected game cover
 - Selected game details: description, genre, developer, publisher, release date, rating, players,
   favorite, play count, play time, last played
 - Selected game system name
