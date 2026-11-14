@@ -61,19 +61,16 @@ Results are recorded in [API_ENDPOINTS.md](API_ENDPOINTS.md).
 - [x] **Missing media:** returns `404`, which the client maps to `null` without logging. Cover
       fallback order: `Thumbnail → Image → BoxArt → default image (from config)`.
 
-## Phase 2: Images from the API
+## Phase 2: Game covers from the API
 
-- **`ImagePublisher`:** add a `PublishAsync(string topic, MediaFile? media, ...)` overload that
-  publishes `media.Data`, keeping the default image file as the fallback when `media` is `null`.
-- **`SvgConverter` / `SvgSquare`:** both take file paths. Add overloads that take SVG text/bytes, or
-  write the API response to a temp file and reuse the path-based code.
-- **Logo cache:** cache the converted PNG per system ID, in memory or as
-  `LogoCacheDirectory/{systemId}.png`. There's no source mtime to compare anymore, so a per-process
-  cache plus the disk cache is enough; deleting the cache folder refreshes it (already documented).
-- **New service:** replace `ImageHelpers` with something like `GameImageProvider`:
-  - `GetSystemLogoAsync(systemId)` — fetch the logo, convert SVG → PNG, cache.
-  - `GetGameCoverAsync(systemId, gameId)` — walk `Thumbnail → Image → BoxArt` and return the
-    first hit; the caller falls back to the default image.
+System logos are unchanged: they still come from the theme logo folder, with SVGs converted and
+cached by `SvgConverter`. Only game covers move to the API.
+
+- **`ImagePublisher`:** `PublishGameCoverAsync` takes `MediaFile?` instead of a path; `null` means
+  "use the default image". `PublishSystemLogoAsync` keeps taking a path.
+- **`ImageHelpers`:** replace `FindCover(romPath)` (game.xml + `images/*-thumb.*` convention) with
+  `GetGameCoverAsync(systemId, gameId)`, which walks `Thumbnail → Image → BoxArt` and returns the
+  first hit. `FindSystemLogoAsync` stays as-is.
 
 ## Phase 3: Event handlers fetch from the API
 
@@ -81,14 +78,14 @@ The event becomes a trigger plus an identifier; data comes from the API.
 
 | Event             | Identifier                                    | Fetch                                             | Publish                                                                                       |
 | ----------------- | --------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `system-selected` | `args[0]` = system ID                         | `GET /systems/{id}`                               | `SystemName = sys.Name` (full name), logo from API, cover reset                               |
-| `game-selected`   | `args[0..1]` = system ID + ROM path → game ID | `GET /systems/{sys}/games/{id}`, `/systems/{sys}` | `SelectedGame = game.Name`, system fields; logo and cover from API                            |
+| `system-selected` | `args[0]` = system ID                         | `GET /systems/{id}`                               | `SystemName = sys.Name` (full name), logo from files, cover reset                             |
+| `game-selected`   | `args[0..1]` = system ID + ROM path → game ID | `GET /systems/{sys}/games/{id}`, `/systems/{sys}` | `SelectedGame = game.Name`, system fields; logo from files, cover from API                    |
 | `game-start`      | none                                          | `GET /runningGame`                                | Same as `game-selected`, plus `CurrentGame` and start time; fall back to event args if `null` |
 | `game-end`        | —                                             | none                                              | Unchanged                                                                                     |
 
 - **Fallbacks:** if the API returns `null` (ES busy or restarting), fall back to event args so state
   doesn't break. The 3-second timeout bounds how long a handler can block.
-- **`GetSystemId(romPath)`:** the path-splitting hack goes away; `Game.GameSystemName` provides the
+- **`GetSystemId(romPath)`:** the path-splitting hack goes away; `Game.GameSystemId` provides the
   system.
 - **`SystemCatalog`:** the API has no icons, so keep the catalog for **icons only**, using its names
   only as a fallback when the API fails. Names can then be stripped from `game-systems.json` or kept
@@ -109,8 +106,7 @@ In [StartupStateWorker.cs](../Batocera2Mqtt.App/Daemon/Startup/StartupStateWorke
 ## Phase 5: Remove what's no longer needed
 
 - `GameInfo.cs`, `GameXmlEntry.cs`, `AppOptions.GameXmlPath`
-- `ImageHelpers.cs` (or whatever the new provider doesn't reuse)
-- `AppOptions.SystemLogoDirectory` and its `appsettings.json` key
+- The cover-by-convention code in `ImageHelpers.cs` (`FindCover`, `FindCoverByConvention`)
 - `EmulatorProcessCheck.cs`, if startup no longer uses it
 - `CommandOptions.Quit` and the `"Quit"` command in `appsettings.json` (Quit uses the API now)
 - Update `SAMPLE_EVENTS` and the README to describe the "event triggers a fetch" model
