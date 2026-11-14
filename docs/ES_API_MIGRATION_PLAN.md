@@ -21,7 +21,7 @@ calls the API client except Quit.
 
 As written, every fetch would fail or come back `null`:
 
-1. [x] [EmulationStationApiClient.cs](../Batocera2Mqtt/Daemon/EmulationStation/EmulationStationApiClient.cs):
+1. [x] [EmulationStationApiClient.cs](../Batocera2Mqtt.App/Daemon/EmulationStation/EmulationStationApiClient.cs):
        `GetGameSystemAsync` returns `Task<Game?>` and uses `...Default.Game`. It should use
        `GameSystem` and `...Default.GameSystem`. It also doesn't escape `gameSystemId`.
 2. [x] `GetGameAsync` uses `systems/{id}/game/{gameId}`; the endpoint is `/games/`.
@@ -100,7 +100,7 @@ The event becomes a trigger plus an identifier; data comes from the API.
 
 ## Phase 4: Startup
 
-In [StartupStateWorker.cs](../Batocera2Mqtt/Daemon/Startup/StartupStateWorker.cs):
+In [StartupStateWorker.cs](../Batocera2Mqtt.App/Daemon/Startup/StartupStateWorker.cs):
 
 - Replace `EmulatorProcessCheck` + `gameInfo.ReadCurrent()` with a single `GET /runningGame`; if it
   returns a game, dispatch `game-start`.
