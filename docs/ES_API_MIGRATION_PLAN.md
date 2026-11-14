@@ -66,11 +66,19 @@ Results are recorded in [API_ENDPOINTS.md](API_ENDPOINTS.md).
 System logos are unchanged: they still come from the theme logo folder, with SVGs converted and
 cached by `SvgConverter`. Only game covers move to the API.
 
-- **`ImagePublisher`:** `PublishGameCoverAsync` takes `MediaFile?` instead of a path; `null` means
-  "use the default image". `PublishSystemLogoAsync` keeps taking a path.
+- **`ImagePublisher`:** make the private `PublishAsync` take bytes (`ReadOnlyMemory<byte>?`) instead
+  of a path, with `null` meaning "use the default image":
+  - `PublishGameCoverAsync` takes `MediaFile?` and passes `media?.Data` through.
+  - `PublishSystemLogoAsync` keeps taking a path; it reads the file and passes the bytes in.
+  - Read the default image once (lazily or at construction) instead of on every fallback.
 - **`ImageHelpers`:** replace `FindCover(romPath)` (game.xml + `images/*-thumb.*` convention) with
   `GetGameCoverAsync(systemId, gameId)`, which walks `Thumbnail → Image → BoxArt` and returns the
-  first hit. `FindSystemLogoAsync` stays as-is.
+  first hit. Swap the `GameInfo` dependency for `EmulationStationApiClient`.
+  `FindSystemLogoAsync` stays as-is.
+- **Optional cleanup (independent of the migration):** `SvgConverter` writes the squared SVG from
+  `SvgSquare.Wrap` to a temp file just so `rsvg-convert` can read it. Pass `-` as the input and write
+  the string to `process.StandardInput` instead; that removes the temp file, `MakeSquareSvgAsync`'s
+  file write, and `MaybeCleanupWrappedSvg`. The PNG output stays a file (it's the disk cache).
 
 ## Phase 3: Event handlers fetch from the API
 
