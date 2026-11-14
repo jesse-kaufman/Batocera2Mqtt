@@ -19,8 +19,8 @@ public sealed class DiscoveryOptions
   public string DeviceName { get; set; } = "";
 
   /// <summary>
-  /// Port the Batocera web API/UI listens on, used to build the device's
-  /// configuration URL shown in Home Assistant.
+  /// Port the Batocera web API/UI listens on. Used to call the EmulationStation
+  /// API and to build the device's configuration URL shown in Home Assistant.
   /// </summary>
   [Range(1, 65535)]
   public int WebApiPort { get; set; } = 1234;
