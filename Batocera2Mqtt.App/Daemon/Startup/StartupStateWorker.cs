@@ -9,13 +9,11 @@ namespace Batocera2Mqtt.Daemon;
 /// running (e.g. the daemon was restarted mid-game) and controllers already
 /// connected.
 /// </summary>
-/// <param name="emulatorCheck">Checks for a running emulator process.</param>
-/// <param name="gameInfo">Reader for EmulationStation's game list snapshot.</param>
+/// <param name="api">EmulationStation API client.</param>
 /// <param name="dispatcher">Dispatcher to replay the synthesized events through.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class StartupStateWorker(
-  EmulatorProcessCheck emulatorCheck,
-  GameInfo gameInfo,
+  EmulationStationApiClient api,
   EventDispatcher dispatcher,
   ILogger<StartupStateWorker> logger
 ) : BackgroundService
@@ -29,22 +27,21 @@ public sealed partial class StartupStateWorker(
   }
 
   /// <summary>
-  /// Checks whether an emulator is already running and, if so, replays a
-  /// <c>game-start</c> event so device state and cover art reflect the game
-  /// already in progress.
+  /// Asks the EmulationStation API for the running game and, if there is one,
+  /// replays a <c>game-start</c> event so device state and cover art reflect the
+  /// game already in progress.
+  /// <para>
+  /// No retry is needed: a game can't be running without ES, and ES answers the
+  /// API while a game runs. If ES isn't up yet, nothing is running and ES will
+  /// send its own events once it starts.
+  /// </para>
   /// </summary>
   /// <param name="stoppingToken">Cancellation token.</param>
   private async Task CheckRunningGameAsync(CancellationToken stoppingToken)
   {
-    if (!await emulatorCheck.IsEmulatorRunningAsync(stoppingToken))
-      return;
-
-    var game = gameInfo.ReadCurrent();
+    var game = await api.GetRunningGameAsync(stoppingToken);
     if (game is null)
-    {
-      LogEmulatorRunningWithoutGameInfo();
       return;
-    }
 
     LogFoundRunningGame(game.Name);
     await dispatcher.DispatchAsync(
@@ -80,15 +77,9 @@ public sealed partial class StartupStateWorker(
 
   [LoggerMessage(
     Level = LogLevel.Information,
-    Message = "Emulator already running for \"{GameName}\" at startup; replaying game-start"
+    Message = "Game already running at startup: \"{GameName}\"; replaying game-start"
   )]
   private partial void LogFoundRunningGame(string gameName);
-
-  [LoggerMessage(
-    Level = LogLevel.Warning,
-    Message = "Emulator running at startup but no game list snapshot was found"
-  )]
-  private partial void LogEmulatorRunningWithoutGameInfo();
 
   [LoggerMessage(
     Level = LogLevel.Information,
