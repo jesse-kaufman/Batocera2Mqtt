@@ -22,7 +22,6 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
     {
       BatoceraCommand.Shutdown => options.Shutdown,
       BatoceraCommand.Reboot => options.Reboot,
-      BatoceraCommand.Quit => options.Quit,
       _ => "",
     };
 

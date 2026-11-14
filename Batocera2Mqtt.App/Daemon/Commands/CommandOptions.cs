@@ -12,6 +12,4 @@ public sealed class CommandOptions
   public string Shutdown { get; set; } = "";
 
   public string Reboot { get; set; } = "";
-
-  public string Quit { get; set; } = "";
 }
