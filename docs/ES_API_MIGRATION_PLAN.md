@@ -21,14 +21,14 @@ calls the API client except Quit.
 
 As written, every fetch would fail or come back `null`:
 
-1. [EmulationStationApiClient.cs](../Batocera2Mqtt/Daemon/EmulationStation/EmulationStationApiClient.cs):
-   `GetGameSystemAsync` returns `Task<Game?>` and uses `...Default.Game`. It should use `GameSystem`
-   and `...Default.GameSystem`. It also doesn't escape `gameSystemId`.
-2. `GetGameAsync` uses `systems/{id}/game/{gameId}`; the endpoint is `/games/`.
-3. `GetGameMediaAsync` is missing the `/media/` segment. It should be
-   `systems/{sys}/games/{id}/media/{type}`.
-4. **The API sends booleans as strings** (`"favorite": "false"`, `"visible": "true"`,
-   `"collection": "false"`):
+1. [x] [EmulationStationApiClient.cs](../Batocera2Mqtt/Daemon/EmulationStation/EmulationStationApiClient.cs):
+       `GetGameSystemAsync` returns `Task<Game?>` and uses `...Default.Game`. It should use
+       `GameSystem` and `...Default.GameSystem`. It also doesn't escape `gameSystemId`.
+2. [x] `GetGameAsync` uses `systems/{id}/game/{gameId}`; the endpoint is `/games/`.
+3. [x] `GetGameMediaAsync` is missing the `/media/` segment. It should be
+       `systems/{sys}/games/{id}/media/{type}`.
+4. [x] **The API sends booleans as strings** (`"favorite": "false"`, `"visible": "true"`,
+       `"collection": "false"`):
    - `Game.Favorite`, `IsHidden`, and `IsKidGame` will throw `JsonException`.
    - All `GameSystem` bool fields will throw too.
    - `FlipBooleanConverter` calls `reader.GetBoolean()`, which also throws on a string.
@@ -37,15 +37,15 @@ As written, every fetch would fail or come back `null`:
    call silently returns `null`. Add a converter that reads both string and real booleans, plus a
    flipped variant for `visible`.
 
-5. `Game.LastPlayed` has no `[JsonConverter(typeof(ApiDateConverter))]`; `"20261018T150530"` isn't
-   ISO 8601, so it throws.
-6. `Game` has no `Name` property even though the payload includes `name`. It's needed for the game
-   title.
-7. `StringToUriConverter` calls `new Uri("/systems/ps4/logo")`, which on Linux becomes an absolute
-   `file:///systems/...` URI. Use `UriKind.Relative`.
-8. `BooleanArrayToBooleanConverter.Write` writes `!value` (copy-paste from the flip converter). It's
-   unused — delete it unless needed.
-9. Log in the `JsonException` catch, otherwise mismatches like #4 are very hard to track down.
+5. [x] `Game.LastPlayed` has no `[JsonConverter(typeof(ApiDateConverter))]`; `"20261018T150530"`
+       isn't ISO 8601, so it throws.
+6. [x] `Game` has no `Name` property even though the payload includes `name`. It's needed for the
+       game title.
+7. [x] `StringToUriConverter` calls `new Uri("/systems/ps4/logo")`, which on Linux becomes an
+       absolute `file:///systems/...` URI. Use `UriKind.Relative`.
+8. [x] `BooleanArrayToBooleanConverter.Write` writes `!value` (copy-paste from the flip converter).
+       It's unused — delete it unless needed.
+9. [x] Log in the `JsonException` catch, otherwise mismatches like #4 are very hard to track down.
 
 ## Phase 1: Verify API behavior on the device
 
