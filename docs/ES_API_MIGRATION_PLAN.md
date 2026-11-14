@@ -49,19 +49,17 @@ As written, every fetch would fail or come back `null`:
 
 ## Phase 1: Verify API behavior on the device
 
-Check these with `curl` on the Batocera box before building on assumptions:
+Results are recorded in [API_ENDPOINTS.md](API_ENDPOINTS.md).
 
-- **Game ID:** `game-selected` only provides a system and ROM path, but the API needs `{gameId}`.
-  The ID is 32 hex characters, which suggests an MD5 of the ROM path. Verify: start a game,
-  `curl localhost:1234/runningGame`, then `printf '%s' "<path>" | md5sum`. If they match, add a
-  `GameId.FromPath(string)` helper. If not, check what ES's `HttpApi` source uses and find another
-  lookup approach.
-- **`/runningGame` with no game running:** 404, 201, or a JSON message? Determines how "no game" is
-  detected.
-- **`/systems/{id}/logo`:** content type (probably SVG from the active theme), and behavior for
-  collections (`recent`) and grouped ports (`prboom`).
-- **`/media/thumbnail` for a game with no thumbnail:** confirm it's a 404, then decide a fallback
-  order, e.g. `Thumbnail → Image → BoxArt`.
+- [x] **Game ID:** the ID is the lowercase hex MD5 of the full ROM path (verified against three
+      games). `GameId.FromPath(string)` is added and tested.
+- [x] **`/runningGame` with no game running:** returns `201` with `{ "msg": "NO GAME RUNNING" }`.
+      `GetRunningGameAsync` returns `null` on `201` without deserializing. `/isIdle` also returns
+      `201` when idle.
+- [x] **`/systems/{id}/logo`:** returns binary image data or SVG text, so branch on
+      `MediaFile.Mimetype`. Collections and built-in systems have their own logos.
+- [x] **Missing media:** returns `404`, which the client maps to `null` without logging. Cover
+      fallback order: `Thumbnail → Image → BoxArt → default image (from config)`.
 
 ## Phase 2: Images from the API
 
@@ -74,8 +72,8 @@ Check these with `curl` on the Batocera box before building on assumptions:
   cache plus the disk cache is enough; deleting the cache folder refreshes it (already documented).
 - **New service:** replace `ImageHelpers` with something like `GameImageProvider`:
   - `GetSystemLogoAsync(systemId)` — fetch the logo, convert SVG → PNG, cache.
-  - `GetGameCoverAsync(systemId, gameId)` — walk the media-type fallback order and return the first
-    hit.
+  - `GetGameCoverAsync(systemId, gameId)` — walk `Thumbnail → Image → BoxArt` and return the
+    first hit; the caller falls back to the default image.
 
 ## Phase 3: Event handlers fetch from the API
 
@@ -137,15 +135,14 @@ Keep the attribute names; only values change. System names will become ES's full
 
 ## Testing
 
-Converter tests against the sample payloads in `Game.cs` and `GameSystem.cs` are the cheapest step
-and would catch Phase 0 items #4, #5, and #7. For handler tests, add a small `HttpMessageHandler`
+Converter tests against the sample payloads are in
+[ApiJsonTests.cs](../Batocera2Mqtt.Tests/EmulationStation/ApiJsonTests.cs) (models, converters,
+and `GameId`). For handler tests, add a small `HttpMessageHandler`
 stub so handlers can run without a device.
 
 ## Suggested order
 
-1. Phase 0 (bug fixes)
-2. Phase 1 (verify on device)
-3. Converter tests
-4. Phases 2 → 5
-
-Phase 1's game-ID check is the one unknown that could change the design for `game-selected`.
+1. [x] Phase 0 (bug fixes)
+2. [x] Phase 1 (verify on device)
+3. [x] Converter tests
+4. [ ] Phases 2 → 5
