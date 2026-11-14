@@ -24,6 +24,9 @@ box shows up as a device in Home Assistant.
 - Last settings change date/time
 - Last game start
 - Last game end
+- System stats (polled every 60 seconds): CPU/GPU/NVMe temperatures, CPU load, memory used, data
+  partition free space
+- Host info (diagnostic): hardware model, CPU, kernel, display, IP address (from `batocera-info`)
 
 ### Home Assistant buttons
 
