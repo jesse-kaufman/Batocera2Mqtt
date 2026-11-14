@@ -40,6 +40,19 @@ public sealed record Game
   [JsonPropertyName("desc")]
   public string Description { get; init; } = "";
   public string Thumbnail { get; init; } = "";
+  public string Genre { get; init; } = "";
+  public string Developer { get; init; } = "";
+  public string Publisher { get; init; } = "";
+
+  /// <summary>
+  /// Rating from 0 to 1, where 0 means unrated.
+  /// </summary>
+  public double Rating { get; init; }
+
+  /// <summary>
+  /// Number of players, e.g. <c>"2"</c> or <c>"1-4"</c>.
+  /// </summary>
+  public string Players { get; init; } = "";
 
   [JsonConverter(typeof(ApiDateConverter))]
   public DateTime? ReleaseDate { get; init; }
@@ -56,6 +69,9 @@ public sealed record Game
   [JsonConverter(typeof(ApiDateConverter))]
   public DateTime? LastPlayed { get; init; }
 
+  /// <summary>
+  /// Total time played, in seconds.
+  /// </summary>
   [JsonPropertyName("gametime")]
   public int TotalPlayTime { get; init; }
 

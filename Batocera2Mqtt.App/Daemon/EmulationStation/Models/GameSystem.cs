@@ -12,6 +12,12 @@ public sealed record GameSystem
   public string Name { get; init; } = "";
   public string Manufacturer { get; init; } = "";
 
+  /// <summary>
+  /// Hardware type, e.g. <c>"console"</c>, <c>"port"</c>, <c>"auto collection"</c>.
+  /// </summary>
+  public string HardwareType { get; init; } = "";
+  public int? ReleaseYear { get; init; }
+
   [JsonPropertyName("visible")]
   [JsonConverter(typeof(FlipBooleanConverter))]
   public bool IsHidden { get; init; }
