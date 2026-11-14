@@ -40,7 +40,7 @@ Gets system idle status.
 **Response:**
 
 ```json
-// No game running
+// No game running [HTTP 201]
 [true]
 
 // Game running
@@ -54,7 +54,7 @@ Gets information about the currently-running game (if any).
 **Response:**
 
 ```json
-// No game running
+// No game running [HTTP 201]
 { "msg": "NO GAME RUNNING" }
 
 // Game running
