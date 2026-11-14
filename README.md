@@ -10,8 +10,11 @@ box shows up as a device in Home Assistant.
 - System state (`off`, `idle`, `playing`, `rebooting`, `screensaver`, or `sleeping`)
 - Current game title
 - Current game cover
+- Selected game details: description, genre, developer, publisher, release date, rating, players,
+  favorite, play count, play time, last played
 - Selected game system name
 - Selected game system logo
+- Selected game system details: manufacturer, hardware type, release year
 - Connected controller count
 - Connected controller name list
 - Screensaver state: `on`, `off`
@@ -36,10 +39,18 @@ automatically without any YAML on the HA side.
 
 `EmulationStation (event script) ─▶ FIFO ─▶ daemon ─▶ MQTT ─▶ Home Assistant`
 
-The reverse path works too: buttons pressed in Home Assistant publish a command over MQTT, which the
-daemon picks up and runs as a shell command on the device (shutdown, reboot, quit game).
+For game and system events, the event only says _what_ happened (which system or game). The daemon
+then fetches the details (game title, description, system name, cover art, etc.) from
+EmulationStation's local web API, falling back to the event's arguments if the API doesn't respond.
+System logos come from the theme's logo folder instead.
 
-`Home Assistant (buttons) ─▶ MQTT ─▶ daemon ─▶ Batocera (shell command)`
+`EmulationStation (event script) ─▶ FIFO ─▶ daemon ◀─▶ EmulationStation API`
+
+The reverse path works too: buttons pressed in Home Assistant publish a command over MQTT, which the
+daemon picks up and runs on the device: shutdown and reboot run a shell command, and quit game goes
+through the EmulationStation API.
+
+`Home Assistant (buttons) ─▶ MQTT ─▶ daemon ─▶ Batocera (shell command or ES API)`
 
 ## Installing on a Batocera device
 
@@ -77,6 +88,7 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - Host and username are required
 - `Discovery`:
   - Discovery topic prefix and the device ID/name shown in Home Assistant
+  - `WebApiPort` is the EmulationStation web API port (default `1234`)
 - `App.EventPipe`
   - Path to the FIFO the event scripts write to
 - `App.SystemLogoDirectory`
@@ -84,7 +96,7 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - Defaults to the Carbon theme
   - Point this at a different theme's `art/logos` folder to use different artwork.
 - `Commands`:
-  - List of shell command run for each Home Assistant button (`Shutdown`, `Reboot`, `Quit`)
+  - Shell command run for each Home Assistant power button (`Shutdown`, `Reboot`)
   - Set one to an empty string to disable that button's effect without removing it from Home
     Assistant
 
@@ -120,18 +132,19 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
 ## Development
 
 The daemon targets .NET 10 and is normally cross-compiled and pushed to a real device rather than
-run locally, since it talks to `mkfifo`, `rsvg-convert`, and Batocera-specific paths that don't
-exist on a dev machine. For local testing, `appsettings.Development.json` points the FIFO at
-`/tmp/batocera2mqtt.fifo`; `SAMPLE_EVENTS` has example event lines in the same `name|arg|arg` format
-the real event scripts write, which you can pipe in by hand to exercise event handling without
-EmulationStation:
+run locally, since it talks to `mkfifo`, `rsvg-convert`, the EmulationStation API, and
+Batocera-specific paths that don't exist on a dev machine. For local testing,
+`appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
+has example event lines in the same `name|arg|arg` format the real event scripts write, which you
+can pipe in by hand to exercise event handling without EmulationStation (with no ES API available,
+game and system details fall back to the event arguments):
 
 ```sh
 echo "controller-connected|controller device" > /tmp/batocera2mqtt.fifo
 ```
 
 ```sh
-while IFS= read -r line; do printf '%s\n' "$line" > /tmp/batocera2mqtt.fifo; done < SAMPLE_EVENTS
+while IFS= read -r line; do printf '%s\n' "$line" > /tmp/batocera2mqtt.fifo; done < docs/SAMPLE_EVENTS
 ```
 
 ```sh
