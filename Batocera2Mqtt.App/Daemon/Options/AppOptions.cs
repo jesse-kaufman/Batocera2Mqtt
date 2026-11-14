@@ -38,10 +38,4 @@ public sealed class AppOptions
   /// </summary>
   [Required(AllowEmptyStrings = false)]
   public string LogoCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/logos";
-
-  /// <summary>
-  /// Path to the XML game file written when game is launched.
-  /// </summary>
-  [Required(AllowEmptyStrings = false)]
-  public string GameXmlPath { get; set; } = "/tmp/game.xml";
 }

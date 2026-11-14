@@ -38,9 +38,7 @@ public static class DaemonSetup
       .AddSingleton<CommandDispatcher>()
       .AddSingleton<CommandRunner>()
       .AddSingleton<DiscoveryPublisher>()
-      .AddSingleton<EmulatorProcessCheck>()
       .AddSingleton<DeviceConfig>()
-      .AddSingleton<GameInfo>()
       .AddSingleton<ImageHelpers>()
       .AddSingleton<SvgConverter>()
       .AddHttpClient<EmulationStationApiClient>(c =>
