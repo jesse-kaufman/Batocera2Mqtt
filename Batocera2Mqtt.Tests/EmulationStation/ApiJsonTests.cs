@@ -14,8 +14,12 @@ public class ApiJsonTests
       "systemName": "ps4",
       "desc": "LEGO Batman 3: Beyond Gotham is the sequel.",
       "thumbnail": "/systems/ps4/games/b236f365c5618b637c83826109ef810f/media/thumbnail",
+      "genre": "Action, Adventure",
       "rating": "0.75",
       "releasedate": "20141111T000000",
+      "developer": "TT Games",
+      "publisher": "Warner Bros. Interactive Entertainment",
+      "players": "1-2",
       "family": "LEGO",
       "favorite": "true",
       "hidden": "false",
@@ -33,6 +37,7 @@ public class ApiJsonTests
       "fullname": "PrBoom",
       "hardwareType": "port",
       "manufacturer": "Ports",
+      "releaseYear": 1997,
       "theme": "prboom",
       "theme": "prboom",
       "extensions": [".iwad", ".pwad", ".wad"],
@@ -64,6 +69,11 @@ public class ApiJsonTests
     Assert.Equal("ps4", game.GameSystemId);
     Assert.Equal("LEGO Batman 3: Beyond Gotham is the sequel.", game.Description);
     Assert.Equal("LEGO", game.Family);
+    Assert.Equal("Action, Adventure", game.Genre);
+    Assert.Equal("TT Games", game.Developer);
+    Assert.Equal("Warner Bros. Interactive Entertainment", game.Publisher);
+    Assert.Equal("1-2", game.Players);
+    Assert.Equal(0.75, game.Rating);
     Assert.True(game.Favorite);
     Assert.False(game.IsHidden);
     Assert.False(game.IsKidGame);
@@ -116,6 +126,8 @@ public class ApiJsonTests
     Assert.Equal("prboom", system.Id);
     Assert.Equal("PrBoom", system.Name);
     Assert.Equal("Ports", system.Manufacturer);
+    Assert.Equal("port", system.HardwareType);
+    Assert.Equal(1997, system.ReleaseYear);
     Assert.True(system.IsHidden); // "visible": "false" is flipped
     Assert.False(system.IsCollection);
     Assert.True(system.IsGameSystem);
