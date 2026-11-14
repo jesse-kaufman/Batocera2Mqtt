@@ -17,6 +17,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Batocera2Mqtt.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content
       Include="scripts/install.sh"
       CopyToPublishDirectory="PreserveNewest"
