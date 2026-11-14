@@ -26,7 +26,12 @@ public static class FeatureSetup
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>()
       .AddSingleton<GameControllerNameResolver>()
+      .AddSingleton<AchievementsEventHandlers>()
       .AddSingleton<CurrentGameEventHandlers>()
+      .AddSingleton<GameControllerEventHandlers>()
+      .AddSingleton<PowerEventHandlers>()
+      .AddSingleton<ScreensaverEventHandlers>()
+      .AddSingleton<SettingsEventHandlers>()
       .AddSingleton<StatePublisher>()
       .AddSingleton<Device>();
 }
