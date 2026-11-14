@@ -1,78 +1,52 @@
 using Batocera2Mqtt.Daemon.EmulationStation;
+using Batocera2Mqtt.Daemon.EmulationStation.Models;
 using Batocera2Mqtt.Daemon.Options;
 
 namespace Batocera2Mqtt.Daemon.Images;
 
 public partial class ImageHelpers(
   AppOptions options,
-  GameInfo gameInfo,
+  EmulationStationApiClient api,
   SvgConverter svgConverter,
   ILogger<ImageHelpers> logger
 )
 {
   /// <summary>
-  /// Looks for cover art for the given ROM, preferring the game list snapshot's
-  /// thumbnail path and falling back to Batocera's naming convention when that
-  /// snapshot is missing, stale, or has no thumbnail.
+  /// Media types to try for a game cover, in order of preference.
   /// </summary>
-  /// <param name="romPath">Path to the ROM, or null when idle.</param>
-  /// <returns>Path to the cover image, or null when there is none.</returns>
-  public string? FindCover(string? romPath)
-  {
-    if (string.IsNullOrWhiteSpace(romPath))
-    {
-      LogRomPathIssue("ROM path not set", romPath ?? "");
-      return null;
-    }
-
-    var thumbnailPath = gameInfo.Read(romPath)?.ThumbnailPath;
-    if (thumbnailPath is not null)
-    {
-      LogCoverFound(thumbnailPath);
-      return thumbnailPath;
-    }
-
-    return FindCoverByConvention(romPath);
-  }
+  private static readonly GameMediaType[] CoverMediaTypes =
+  [
+    GameMediaType.Thumbnail,
+    GameMediaType.Image,
+    GameMediaType.BoxArt,
+  ];
 
   /// <summary>
-  /// Looks for cover art next to the ROM, following Batocera's convention of
-  /// <c>{rom-dir}/images/{rom-name}-thumb.{ext}</c>.
+  /// Gets cover art for a game from the EmulationStation API, trying each type
+  /// in <see cref="CoverMediaTypes"/> and returning the first one found.
   /// </summary>
-  /// <param name="romPath">Path to the running ROM.</param>
-  /// <returns>Path to the cover image, or null when there is none.</returns>
-  private string? FindCoverByConvention(string romPath)
+  /// <param name="systemId">Game system ID of the game.</param>
+  /// <param name="gameId">API game ID (see <see cref="GameId.FromPath"/>).</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>Cover image, or null when the game has none.</returns>
+  public async Task<MediaFile?> GetGameCoverAsync(
+    string systemId,
+    string gameId,
+    CancellationToken ct
+  )
   {
-    var romDir = Path.GetDirectoryName(romPath);
-    if (string.IsNullOrEmpty(romDir))
+    foreach (var mediaType in CoverMediaTypes)
     {
-      LogRomPathIssue("ROM dir empty", romDir ?? "");
-      return null;
+      var media = await api.GetGameMediaAsync(systemId, gameId, mediaType, ct);
+      if (media is not null)
+      {
+        LogCoverFound(systemId, gameId, mediaType);
+        return media;
+      }
     }
 
-    var imageDir = Path.Combine(romDir, "images");
-    if (!Directory.Exists(imageDir))
-    {
-      LogRomPathIssue("Images dir not found", imageDir);
-      return null;
-    }
-
-    // Only the final extension is dropped: game names often contain dots, as in
-    // "Super Smash Bros. Wii U.wud", whose image is "Super Smash Bros. Wii U-thumb.png".
-    var baseName = Path.GetFileNameWithoutExtension(romPath);
-
-    var coverDir = Directory
-      .EnumerateFiles(imageDir, $"{baseName}-thumb.*", SearchOption.TopDirectoryOnly)
-      .FirstOrDefault();
-
-    if (coverDir is null)
-    {
-      LogRomPathIssue("No matching images in images dir", imageDir, baseName);
-      return null;
-    }
-
-    LogCoverFound(coverDir);
-    return coverDir;
+    LogNoCover(systemId, gameId);
+    return null;
   }
 
   /// <summary>
@@ -163,11 +137,14 @@ public partial class ImageHelpers(
     return await svgConverter.ConvertSvgAsync(svgPath, cached, ct);
   }
 
-  [LoggerMessage(Level = LogLevel.Debug, Message = "ROM path issue: {Issue} - {Path}/{Filename}")]
-  private partial void LogRomPathIssue(string issue, string path, string filename = "");
+  [LoggerMessage(
+    Level = LogLevel.Debug,
+    Message = "Cover found for {SystemId}/{GameId}: {MediaType}"
+  )]
+  private partial void LogCoverFound(string systemId, string gameId, GameMediaType mediaType);
 
-  [LoggerMessage(Level = LogLevel.Debug, Message = "Cover image found: {CoverPath}")]
-  private partial void LogCoverFound(string coverPath);
+  [LoggerMessage(Level = LogLevel.Debug, Message = "No cover found for {SystemId}/{GameId}")]
+  private partial void LogNoCover(string systemId, string gameId);
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
   private partial void LogCacheHit(string filePath);
