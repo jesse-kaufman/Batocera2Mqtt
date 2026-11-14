@@ -31,13 +31,17 @@ public sealed record DeviceInfo
 
   public Uri ConfigurationUrl { get; }
 
-  public DeviceInfo(string deviceId, string name, int webApiPort)
+  /// <param name="deviceId">Device ID.</param>
+  /// <param name="name">Device name.</param>
+  /// <param name="webApiPort">ES web API port, for the configuration URL.</param>
+  /// <param name="hardwareModel">Hardware model from <c>batocera-info</c>, or null to use the OS name.</param>
+  public DeviceInfo(string deviceId, string name, int webApiPort, string? hardwareModel = null)
   {
     var (model, version) = GetOsInfo();
 
     Identifiers = [deviceId];
     Name = name;
-    Model = model;
+    Model = hardwareModel ?? model;
     HwVersion = version;
     ConfigurationUrl = new Uri($"http://{GetLocalIPAddress()}:{webApiPort}");
   }

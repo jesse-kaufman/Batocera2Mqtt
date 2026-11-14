@@ -1,9 +1,10 @@
 using System.Text.RegularExpressions;
 using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Host;
 
 namespace Batocera2Mqtt.Daemon.Models;
 
-public sealed partial class DeviceConfig(DiscoveryOptions options)
+public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo hostInfo)
 {
   /// <summary>
   /// Device ID from options (default: "batocera") formatted to be safe
@@ -52,10 +53,15 @@ public sealed partial class DeviceConfig(DiscoveryOptions options)
   public string SelectedSystemLogoTopic => $"{BaseTopic}/image/selected-system";
 
   /// <summary>
+  /// Topic carrying system stats (temperatures, memory, disk, CPU load) and host info.
+  /// </summary>
+  public string StatsTopic => $"{BaseTopic}/stats";
+
+  /// <summary>
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>
-  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name, options.WebApiPort);
+  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name, options.WebApiPort, hostInfo.Model);
 
   /// <summary>
   /// Converts device ID into a value safe for MQTT topic and Home Assistant unique ID.

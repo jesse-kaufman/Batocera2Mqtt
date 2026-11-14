@@ -7,6 +7,7 @@ using Batocera2Mqtt.Features.Power;
 using Batocera2Mqtt.Features.Screensaver;
 using Batocera2Mqtt.Features.Settings;
 using Batocera2Mqtt.Features.SystemState;
+using Batocera2Mqtt.Features.SystemStats;
 
 namespace Batocera2Mqtt.Features;
 
@@ -25,6 +26,9 @@ public static class FeatureSetup
       .AddSingleton<IFeature, PowerFeature>()
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>()
+      .AddSingleton<IFeature, SystemStatsFeature>()
+      .AddSingleton(_ => new SystemStatsReader("/sys", "/proc", "/userdata"))
+      .AddHostedService<SystemStatsWorker>()
       .AddSingleton<GameControllerNameResolver>()
       .AddSingleton<AchievementsEventHandlers>()
       .AddSingleton<CurrentGameEventHandlers>()
