@@ -32,6 +32,7 @@ public sealed record Game
 {
   public required string Id { get; init; }
   public required string Path { get; init; }
+  public required string Name { get; init; }
 
   [JsonPropertyName("systemname")]
   public required string GameSystemName { get; init; }
@@ -49,6 +50,8 @@ public sealed record Game
   [JsonPropertyName("kidgame")]
   public bool IsKidGame { get; init; }
   public int PlayCount { get; init; }
+
+  [JsonConverter(typeof(ApiDateConverter))]
   public DateTime? LastPlayed { get; init; }
 
   [JsonPropertyName("gametime")]
