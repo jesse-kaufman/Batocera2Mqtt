@@ -13,6 +13,13 @@ public record class DiscoveryBase
   [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
   public required string? Name { get; init; }
   public string? UniqueId { get; init; }
+
+  /// <summary>
+  /// Entity ID Home Assistant uses when it first creates the entity (e.g.
+  /// <c>sensor.batocera_cpu_load</c>), so entity IDs are predictable. Ignored for
+  /// entities that already exist or have been renamed.
+  /// </summary>
+  public string? DefaultEntityId { get; init; }
   public DeviceInfo? Device { get; init; }
   public string? Icon { get; init; }
   public string? AvailabilityTopic { get; init; }
@@ -31,12 +38,21 @@ public record class DiscoveryBase
   /// </summary>
   /// <param name="deviceIdentity">Device identity information for merging.</param>
   /// <param name="entityId">ID of entity being announced.</param>
+  /// <param name="component">Component type (e.g. <c>sensor</c>), for the default entity ID.</param>
   /// <returns>Complete discovery payload with device information.</returns>
-  public DiscoveryBase WithIdentity(DeviceConfig deviceIdentity, string entityId) =>
+  public DiscoveryBase WithIdentity(
+    DeviceConfig deviceIdentity,
+    string entityId,
+    string component
+  ) =>
     this with
     {
       Device = deviceIdentity.ToDeviceInfo(),
       UniqueId = $"{deviceIdentity.DeviceId}_{entityId}",
+      // The main entity (no name) is named after the device alone, e.g. sensor.batocera.
+      DefaultEntityId = Name is null
+        ? $"{component}.{deviceIdentity.DeviceId}"
+        : $"{component}.{deviceIdentity.DeviceId}_{entityId}",
       AvailabilityTopic = deviceIdentity.AvailabilityTopic,
     };
 }

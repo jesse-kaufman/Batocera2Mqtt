@@ -34,7 +34,7 @@ public sealed class DiscoveryPublisher(
   {
     var topic = $"{_prefix}/{T.Component}/{deviceIdentity.DeviceId}/{entityId}/config";
 
-    var payload = (T)discovery.WithIdentity(deviceIdentity, entityId);
+    var payload = (T)discovery.WithIdentity(deviceIdentity, entityId, T.Component);
 
     var typeInfo = (JsonTypeInfo<T>)AppJsonContext.Default.GetTypeInfo(typeof(T))!;
     return mqtt.PublishJsonAsync(topic, payload, typeInfo, true, stoppingToken);
