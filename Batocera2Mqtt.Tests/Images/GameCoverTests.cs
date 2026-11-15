@@ -38,10 +38,15 @@ public class GameCoverTests
   {
     var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:1234/") };
     var api = new EmulationStationApiClient(http, NullLogger<EmulationStationApiClient>.Instance);
+    var options = new AppOptions
+    {
+      CoverCacheDirectory = Path.Combine(Path.GetTempPath(), $"b2m-covers-{Guid.NewGuid():N}"),
+    };
     return new ImageHelpers(
-      new AppOptions(),
+      options,
       api,
       new SvgConverter(NullLogger<SvgConverter>.Instance),
+      new CoverResizer(options, NullLogger<CoverResizer>.Instance),
       NullLogger<ImageHelpers>.Instance
     );
   }

@@ -101,6 +101,9 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - Path to game system logo art
   - Defaults to the Carbon theme
   - Point this at a different theme's `art/logos` folder to use different artwork.
+- `App.CoverCacheDirectory`
+  - Where game covers are cached after being shrunk to 512px JPEG with `ffmpeg`
+  - Safe to delete; covers are converted again on demand
 - `Commands`:
   - Shell command run for each Home Assistant power button (`Shutdown`, `Reboot`)
   - Set one to an empty string to disable that button's effect without removing it from Home

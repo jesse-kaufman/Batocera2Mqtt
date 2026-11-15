@@ -35,4 +35,11 @@ public sealed class AppOptions
   /// </summary>
   [Required(AllowEmptyStrings = false)]
   public string LogoCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/logos";
+
+  /// <summary>
+  /// Directory holding resized game covers, named by the source image's hash.
+  /// Safe to delete; it is rebuilt on demand.
+  /// </summary>
+  [Required(AllowEmptyStrings = false)]
+  public string CoverCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/covers";
 }

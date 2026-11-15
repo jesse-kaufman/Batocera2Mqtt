@@ -43,6 +43,7 @@ public static class DaemonSetup
       .AddSingleton<HostInfo>()
       .AddSingleton<ImageHelpers>()
       .AddSingleton<SvgConverter>()
+      .AddSingleton<CoverResizer>()
       .AddHttpClient<EmulationStationApiClient>(
         (sp, c) =>
         {

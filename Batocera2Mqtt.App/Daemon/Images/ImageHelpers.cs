@@ -8,6 +8,7 @@ public partial class ImageHelpers(
   AppOptions options,
   EmulationStationApiClient api,
   SvgConverter svgConverter,
+  CoverResizer coverResizer,
   ILogger<ImageHelpers> logger
 )
 {
@@ -23,7 +24,8 @@ public partial class ImageHelpers(
 
   /// <summary>
   /// Gets cover art for a game from the EmulationStation API, trying each type
-  /// in <see cref="CoverMediaTypes"/> and returning the first one found.
+  /// in <see cref="CoverMediaTypes"/> and returning the first one found, resized
+  /// by <see cref="CoverResizer"/>.
   /// </summary>
   /// <param name="systemId">Game system ID of the game.</param>
   /// <param name="gameId">API game ID (see <see cref="GameId.FromPath"/>).</param>
@@ -41,7 +43,7 @@ public partial class ImageHelpers(
       if (media is not null)
       {
         LogCoverFound(systemId, gameId, mediaType);
-        return media;
+        return await coverResizer.ResizeAsync(media, ct);
       }
     }
 
