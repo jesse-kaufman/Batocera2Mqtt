@@ -1,6 +1,11 @@
 #!/bin/sh
 #
-# Builds a native x86_64 binary and deploys it to a Batocera device over SSH.
+# Builds a release package on this machine and installs it on a Batocera device
+# over SSH, using the package's own install.sh so deploys match manual installs.
+#
+# If the service is running on the device, it's stopped before installing (a
+# running binary can't be overwritten) and started again afterwards. A fresh
+# install isn't started, as it needs MQTT settings first; install.sh says how.
 #
 # Usage: ./deploy.sh <host> [user]
 #   e.g. ./deploy.sh batocera.local root
@@ -12,41 +17,53 @@ USER="${2:-root}"
 [ -n "$HOST" ] || { echo "Usage: $0 <host> [user]" >&2; exit 1; }
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$REPO/bin/deploy"
-TARGET="/userdata/system/batocera2mqtt"
 SSH="$USER@$HOST"
 
-echo "==> Publishing native x86_64 binary"
-rm -rf "$OUT"
-dotnet publish "$REPO" -c Release -r linux-x64 --self-contained -o "$OUT"
+"$REPO/scripts/package.sh"
 
-echo "==> Creating $TARGET on $HOST"
-ssh "$SSH" "mkdir -p $TARGET /userdata/system/services"
+# package.sh clears package/ first, so the tarball it just built is the only one.
+TARBALL="$(ls "$REPO"/package/*.tar.gz)"
+REMOTE_TARBALL="/tmp/$(basename "$TARBALL")"
 
-echo "==> Copying binary and config"
-scp "$OUT/Batocera2Mqtt.App" "$SSH:$TARGET/batocera2mqtt"
-scp "$REPO/appsettings.json" "$SSH:$TARGET/appsettings.json"
+echo
+echo "==> Copying $(basename "$TARBALL") to $HOST"
+scp "$TARBALL" "$SSH:$REMOTE_TARBALL"
 
-echo "==> Installing service script"
-scp "$REPO/scripts/batocera2mqtt.service" "$SSH:/userdata/system/services/batocera2mqtt"
+echo "==> Installing on $HOST"
+ssh "$SSH" sh -s -- "$REMOTE_TARBALL" <<'EOF'
+set -e
 
-echo "==> Installing event forwarder"
-scp "$REPO/scripts/batocera2mqtt-event" "$SSH:$TARGET/batocera2mqtt-event"
-scp "$REPO/scripts/install-events.sh" "$SSH:$TARGET/install-events.sh"
+TARBALL="$1"
+SERVICE="/userdata/system/services/batocera2mqtt"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK" "$TARBALL"' EXIT
 
-ssh "$SSH" "chmod +x $TARGET/batocera2mqtt $TARGET/batocera2mqtt-event \
-  $TARGET/install-events.sh /userdata/system/services/batocera2mqtt"
+tar -xzf "$TARBALL" -C "$WORK"
 
-echo "==> Linking event scripts"
-ssh "$SSH" "cd $TARGET && ./install-events.sh" > /dev/null
+# The service script's status exits non-zero when stopped; no script means not installed.
+WAS_RUNNING=0
+if [ -x "$SERVICE" ] && "$SERVICE" status > /dev/null 2>&1; then
+  WAS_RUNNING=1
+  echo "==> Stopping batocera2mqtt"
+  batocera-services stop batocera2mqtt
+fi
 
-cat <<EOF
+"$WORK"/*/install.sh
 
-Deployed to $HOST:$TARGET
-
-Next steps on the device:
-  batocera-services enable batocera2mqtt
-  batocera-services start  batocera2mqtt
-
-Logs: $TARGET/batocera2mqtt.log
+if [ "$WAS_RUNNING" -eq 1 ]; then
+  echo "==> Starting batocera2mqtt"
+  batocera-services start batocera2mqtt
+fi
 EOF
+
+# Confirms the device is running exactly the binary that was just built.
+LOCAL_SUM="$(tar -xzOf "$TARBALL" --wildcards '*/batocera2mqtt' | md5sum | cut -d' ' -f1)"
+REMOTE_SUM="$(ssh "$SSH" md5sum /userdata/system/batocera2mqtt/batocera2mqtt | cut -d' ' -f1)"
+
+echo
+if [ "$LOCAL_SUM" = "$REMOTE_SUM" ]; then
+  echo "Deployed to $HOST (binary $LOCAL_SUM)"
+else
+  echo "Binary on $HOST ($REMOTE_SUM) doesn't match the build ($LOCAL_SUM)" >&2
+  exit 1
+fi
