@@ -3,7 +3,11 @@ using Batocera2Mqtt.Daemon.Models;
 
 namespace Batocera2Mqtt.Daemon.State;
 
-public sealed class Device
+/// <summary>
+/// Current state of the Batocera device.
+/// </summary>
+/// <param name="marker">Marker recording whether the screensaver is running, for restarts.</param>
+public sealed class Device(ScreensaverMarker marker)
 {
   /// <summary>
   /// Pending state change. Bounded to one item so rapid updates collapse
@@ -38,7 +42,11 @@ public sealed class Device
     if (newState is not null)
       State = newState.Value;
 
+    var wasScreensaver = Attributes.Screensaver;
     Attributes = mutate(Attributes);
+
+    if (Attributes.Screensaver != wasScreensaver)
+      marker.Set(Attributes.Screensaver);
 
     _changes.Writer.TryWrite(new DeviceStatePayload(State, Attributes));
   }

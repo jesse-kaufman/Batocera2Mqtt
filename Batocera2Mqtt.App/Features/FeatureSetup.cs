@@ -37,5 +37,6 @@ public static class FeatureSetup
       .AddSingleton<ScreensaverEventHandlers>()
       .AddSingleton<SettingsEventHandlers>()
       .AddSingleton<StatePublisher>()
+      .AddSingleton<ScreensaverMarker>()
       .AddSingleton<Device>();
 }
