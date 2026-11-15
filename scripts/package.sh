@@ -10,11 +10,11 @@ set -e
 APP_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:-$(date +%Y.%-m.%-d)}"
 NAME="batocera2mqtt-$VERSION-linux-x64"
-STAGE="$APP_ROOT/artifacts/bin/package/$NAME"
-OUT="$APP_ROOT/artifacts/bin/package/$NAME.tar.gz"
+STAGE="$APP_ROOT/package/$NAME"
+OUT="$APP_ROOT/package/$NAME.tar.gz"
 
 echo "==> Publishing native x86_64 binary"
-rm -rf "$APP_ROOT/artifacts/bin/package"
+rm -rf "$APP_ROOT/package"
 mkdir -p "$STAGE"
 dotnet publish "$APP_ROOT" -c Release -r linux-x64 --self-contained -o "$STAGE" \
   -p:DebugType=none > /dev/null
@@ -29,7 +29,7 @@ chmod +x "$STAGE/batocera2mqtt" "$STAGE/install.sh" \
   "$STAGE/scripts/batocera2mqtt.service"
 
 echo "==> Creating tarball"
-tar -czf "$OUT" -C "$APP_ROOT/artifacts/bin/package" "$NAME"
+tar -czf "$OUT" -C "$APP_ROOT/package" "$NAME"
 
 echo
 echo "Release: $OUT"
