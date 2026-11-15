@@ -19,6 +19,8 @@ box shows up as a device in Home Assistant.
 - Connected controller count
 - Connected controller name list
 - Screensaver state: `on`, `off`
+- Screensaver game cover and system logo (the game the screensaver is showing; kept after it
+  stops), plus `screensaver_game` and `screensaver_system` attributes
 - Last achievement date/time
 - Last control mapping change date/time
 - Last settings change date/time
