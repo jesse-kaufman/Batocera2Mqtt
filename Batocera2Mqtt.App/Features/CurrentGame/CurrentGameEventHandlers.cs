@@ -249,7 +249,7 @@ public sealed partial class CurrentGameEventHandlers(
         a with
         {
           ScreensaverGame = NullIfEmpty(name),
-          ScreensaverPlatform = NullIfEmpty(platform?.Name) ?? platformId,
+          ScreensaverPlatform = GetPlatformName(platformId, platform),
         }
     );
 

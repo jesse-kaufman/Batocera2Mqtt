@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Batocera2Mqtt.Daemon.EmulationStation;
 using Batocera2Mqtt.Daemon.EmulationStation.Models;
 using Batocera2Mqtt.Features.CurrentGame;
 
@@ -38,5 +40,38 @@ public sealed class PlatformNameTests
   public void Uses_id_when_lookup_failed()
   {
     Assert.Equal("ports", CurrentGameEventHandlers.GetPlatformName("ports", null));
+  }
+
+  [Theory]
+  [InlineData("collections", "collections", "Collections")]
+  [InlineData("favorites", "favorites", "Favorites")]
+  [InlineData("recent", "last played", "Last played")]
+  public void Capitalizes_collection_name_from_api_json(string id, string fullName, string expected)
+  {
+    // As sent by the API: string booleans and a duplicated "theme" key.
+    var json = $$"""
+      {
+        "name": "{{id}}",
+        "fullname": "{{fullName}}",
+        "hardwareType": "auto collection",
+        "manufacturer": "Collections",
+        "theme": "auto-{{id}}",
+        "theme": "auto-{{id}}",
+        "visible": "true",
+        "collection": "true",
+        "gamesystem": "true",
+        "groupsystem": "false",
+        "totalGames": 2
+      }
+      """;
+
+    var platform = JsonSerializer.Deserialize(
+      json,
+      EmulationStationApiJsonContext.Default.GameSystem
+    );
+
+    Assert.NotNull(platform);
+    Assert.True(platform.IsCollection);
+    Assert.Equal(expected, CurrentGameEventHandlers.GetPlatformName(id, platform));
   }
 }
