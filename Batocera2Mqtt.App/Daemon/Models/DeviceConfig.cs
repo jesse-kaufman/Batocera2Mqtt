@@ -48,9 +48,9 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string SelectedGameImageTopic => $"{BaseTopic}/image/selected-game";
 
   /// <summary>
-  /// Topic carrying logo for the currently-selected system.
+  /// Topic carrying logo for the currently-selected platform.
   /// </summary>
-  public string SelectedSystemLogoTopic => $"{BaseTopic}/image/selected-system";
+  public string SelectedPlatformLogoTopic => $"{BaseTopic}/image/selected-platform";
 
   /// <summary>
   /// Topic carrying cover art for the game shown by the screensaver.
@@ -58,12 +58,12 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string ScreensaverGameImageTopic => $"{BaseTopic}/image/screensaver-game";
 
   /// <summary>
-  /// Topic carrying logo for the system of the game shown by the screensaver.
+  /// Topic carrying logo for the platform of the game shown by the screensaver.
   /// </summary>
-  public string ScreensaverSystemLogoTopic => $"{BaseTopic}/image/screensaver-system";
+  public string ScreensaverPlatformLogoTopic => $"{BaseTopic}/image/screensaver-platform";
 
   /// <summary>
-  /// Topic carrying system stats (temperatures, memory, disk, CPU load) and host info.
+  /// Topic carrying host stats (temperatures, memory, disk, CPU load) and host info.
   /// </summary>
   public string StatsTopic => $"{BaseTopic}/stats";
 

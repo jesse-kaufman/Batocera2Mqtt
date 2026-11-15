@@ -22,11 +22,11 @@ public sealed class AppOptions
   public string DefaultImage { get; set; } = "/usr/share/batocera/splash/boot-logo.png";
 
   /// <summary>
-  /// Directory holding per-system logos, named after the Batocera system id.
+  /// Directory holding per-platform logos, named by platform ID.
   /// Change this to use a different EmulationStation theme's artwork.
   /// </summary>
   [Required(AllowEmptyStrings = false)]
-  public string SystemLogoDirectory { get; set; } =
+  public string PlatformLogoDirectory { get; set; } =
     "/usr/share/emulationstation/themes/es-theme-carbon/art/logos";
 
   /// <summary>

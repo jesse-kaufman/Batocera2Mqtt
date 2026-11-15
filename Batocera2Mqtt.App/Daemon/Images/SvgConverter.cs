@@ -5,7 +5,7 @@ namespace Batocera2Mqtt.Daemon.Images;
 public sealed partial class SvgConverter(ILogger<SvgConverter> logger)
 {
   /// <summary>
-  /// Width and height of converted system logos, in pixels.
+  /// Width and height of converted platform logos, in pixels.
   /// </summary>
   private const int LogoSize = 512;
 

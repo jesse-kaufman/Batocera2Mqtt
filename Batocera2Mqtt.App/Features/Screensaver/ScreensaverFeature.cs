@@ -44,12 +44,12 @@ public sealed class ScreensaverFeature(
       }
     ),
     Entity.Create(
-      "screensaver_system_logo",
+      "screensaver_platform_logo",
       new DiscoveryImage
       {
-        Name = "Screensaver system logo",
+        Name = "Screensaver platform logo",
         Icon = "mdi:image",
-        ImageTopic = deviceIdentity.ScreensaverSystemLogoTopic,
+        ImageTopic = deviceIdentity.ScreensaverPlatformLogoTopic,
       }
     ),
   ];

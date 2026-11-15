@@ -11,11 +11,11 @@ public sealed record DeviceAttributes
   public string? RomFilename { get; init; }
   public string? CurrentGame { get; init; }
   public string? SelectedGame { get; init; }
-  public string? SystemId { get; init; }
-  public string? SystemName { get; init; }
-  public string? SystemManufacturer { get; init; }
-  public string? SystemHardwareType { get; init; }
-  public int? SystemReleaseYear { get; init; }
+  public string? PlatformId { get; init; }
+  public string? PlatformName { get; init; }
+  public string? PlatformManufacturer { get; init; }
+  public string? PlatformHardwareType { get; init; }
+  public int? PlatformReleaseYear { get; init; }
 
   // Details of the selected game (also the running game while playing).
   public string? GameDescription { get; init; }
@@ -42,7 +42,7 @@ public sealed record DeviceAttributes
 
   // Game shown by the screensaver; kept after it stops.
   public string? ScreensaverGame { get; init; }
-  public string? ScreensaverSystem { get; init; }
+  public string? ScreensaverPlatform { get; init; }
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedDictionary<string, string> ConnectedControllers { get; init; } =

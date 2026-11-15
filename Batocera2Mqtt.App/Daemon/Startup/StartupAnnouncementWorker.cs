@@ -22,6 +22,9 @@ public partial class DiscoveryAnnouncementWorker(
   private static readonly (string Component, string EntityId)[] RemovedEntities =
   [
     ("sensor", "screensaver"), // Now a binary_sensor.
+    ("sensor", "selected_system"), // Now selected_platform.
+    ("image", "selected_system_logo"), // Now selected_platform_logo.
+    ("image", "screensaver_system_logo"), // Now screensaver_platform_logo.
   ];
 
   /// <inheritdoc />

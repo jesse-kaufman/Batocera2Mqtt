@@ -7,26 +7,30 @@ box shows up as a device in Home Assistant.
 
 ### Home Assistant sensors
 
+_Platform_ means what a game runs on (a console, arcade board, computer, etc.), which Batocera and
+EmulationStation call a "system". Here, _system_ means Batocera itself and _host_ means the
+hardware it runs on. The EmulationStation events and API keep their own names.
+
 - System state (`off`, `idle`, `playing`, `rebooting`, `screensaver`, or `sleeping`)
 - Current game title
 - Current game cover
 - Selected game cover
 - Selected game details: description, genre, developer, publisher, release date, rating, players,
   favorite, play count, play time, last played
-- Selected game system name
-- Selected game system logo
-- Selected game system details: manufacturer, hardware type, release year
+- Selected platform name
+- Selected platform logo
+- Selected platform details: manufacturer, hardware type, release year
 - Connected controller count
 - Connected controller name list
-- Screensaver state: `on`, `off`
-- Screensaver game cover and system logo (the game the screensaver is showing; kept after it
-  stops), plus `screensaver_game` and `screensaver_system` attributes
+- Screensaver: running / not running
+- Screensaver game cover and platform logo (the game the screensaver is showing; kept after it
+  stops), plus `screensaver_game` and `screensaver_platform` attributes
 - Last achievement date/time
 - Last control mapping change date/time
 - Last settings change date/time
 - Last game start
 - Last game end
-- System stats (polled every 60 seconds): CPU/GPU/NVMe temperatures, CPU load, memory used, data
+- Host stats (polled every 60 seconds): CPU/GPU/NVMe temperatures, CPU load, memory used, data
   partition free space
 - Host info (diagnostic): hardware model, CPU, kernel, display, IP address (from `batocera-info`)
 
@@ -38,17 +42,17 @@ box shows up as a device in Home Assistant.
 
 ## How it works
 
-EmulationStation calls a shell script on every event (game start/end, system selected, screensaver,
+EmulationStation calls a shell script on every event (game start/end, platform selected, screensaver,
 controller connect, etc). That script writes a line to a named pipe, which the daemon reads and
 turns into MQTT state updates, using Home Assistant's MQTT discovery so entities appear
 automatically without any YAML on the HA side.
 
 `EmulationStation (event script) ─▶ FIFO ─▶ daemon ─▶ MQTT ─▶ Home Assistant`
 
-For game and system events, the event only says _what_ happened (which system or game). The daemon
-then fetches the details (game title, description, system name, cover art, etc.) from
+For game and platform events, the event only says _what_ happened (which platform or game). The
+daemon then fetches the details (game title, description, platform name, cover art, etc.) from
 EmulationStation's local web API, falling back to the event's arguments if the API doesn't respond.
-System logos come from the theme's logo folder instead.
+Platform logos come from the theme's logo folder instead.
 
 `EmulationStation (event script) ─▶ FIFO ─▶ daemon ◀─▶ EmulationStation API`
 
@@ -97,8 +101,8 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - `WebApiPort` is the EmulationStation web API port (default `1234`)
 - `App.EventPipe`
   - Path to the FIFO the event scripts write to
-- `App.SystemLogoDirectory`
-  - Path to game system logo art
+- `App.PlatformLogoDirectory`
+  - Path to platform logo art
   - Defaults to the Carbon theme
   - Point this at a different theme's `art/logos` folder to use different artwork.
 - `App.CoverCacheDirectory`
@@ -146,7 +150,7 @@ Batocera-specific paths that don't exist on a dev machine. For local testing,
 `appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
 has example event lines in the same `name|arg|arg` format the real event scripts write, which you
 can pipe in by hand to exercise event handling without EmulationStation (with no ES API available,
-game and system details fall back to the event arguments):
+game and platform details fall back to the event arguments):
 
 ```sh
 echo "controller-connected|controller device" > /tmp/batocera2mqtt.fifo

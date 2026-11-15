@@ -8,7 +8,7 @@ using Batocera2Mqtt.Daemon.Options;
 namespace Batocera2Mqtt.Daemon.Images;
 
 /// <summary>
-/// Publishes game cover art and system logos to Home Assistant.
+/// Publishes game cover art and platform logos to Home Assistant.
 /// </summary>
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity for the image topics.</param>
@@ -57,7 +57,7 @@ public sealed partial class ImagePublisher(
 
   /// <summary>
   /// SHA-256 of the last image published to each topic, so an unchanged image
-  /// (e.g. the same system logo for every game in a system) isn't sent again.
+  /// (e.g. the same platform logo for every game in a platform) isn't sent again.
   /// Images are retained, so the broker still holds the last one.
   /// </summary>
   private readonly ConcurrentDictionary<string, byte[]> _lastPublished = new(
@@ -210,46 +210,46 @@ public sealed partial class ImagePublisher(
     );
 
   /// <summary>
-  /// Publishes the logo for the selected system, falling back to the default image
+  /// Publishes the logo for the selected platform, falling back to the default image
   /// when the theme has no matching logo.
   /// </summary>
-  /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
+  /// <param name="platformLogoPath">Platform logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishSystemLogoAsync(string? systemLogoPath, CancellationToken ct) =>
-    PublishLogoAsync(deviceIdentity.SelectedSystemLogoTopic, systemLogoPath, ct);
+  public Task PublishPlatformLogoAsync(string? platformLogoPath, CancellationToken ct) =>
+    PublishLogoAsync(deviceIdentity.SelectedPlatformLogoTopic, platformLogoPath, ct);
 
   /// <summary>
-  /// Publishes the logo for the system of the game shown by the screensaver,
+  /// Publishes the logo for the platform of the game shown by the screensaver,
   /// falling back to the default image when the theme has no matching logo.
   /// </summary>
-  /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
+  /// <param name="platformLogoPath">Platform logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishScreensaverSystemLogoAsync(string? systemLogoPath, CancellationToken ct) =>
-    PublishLogoAsync(deviceIdentity.ScreensaverSystemLogoTopic, systemLogoPath, ct);
+  public Task PublishScreensaverPlatformLogoAsync(string? platformLogoPath, CancellationToken ct) =>
+    PublishLogoAsync(deviceIdentity.ScreensaverPlatformLogoTopic, platformLogoPath, ct);
 
   /// <summary>
-  /// Reads a system logo from disk and publishes it to a topic, falling back to
+  /// Reads a platform logo from disk and publishes it to a topic, falling back to
   /// the default image when it is missing or unreadable.
   /// </summary>
   /// <param name="topic">Topic to publish on.</param>
-  /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
+  /// <param name="platformLogoPath">Platform logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  private async Task PublishLogoAsync(string topic, string? systemLogoPath, CancellationToken ct)
+  private async Task PublishLogoAsync(string topic, string? platformLogoPath, CancellationToken ct)
   {
     byte[]? logo = null;
-    if (systemLogoPath is not null)
+    if (platformLogoPath is not null)
     {
       try
       {
-        logo = await File.ReadAllBytesAsync(systemLogoPath, ct);
+        logo = await File.ReadAllBytesAsync(platformLogoPath, ct);
       }
       catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
       {
-        LogReadFailed(ex, systemLogoPath);
+        LogReadFailed(ex, platformLogoPath);
       }
     }
 
-    await PublishAsync(topic, logo, systemLogoPath ?? "system logo", ct);
+    await PublishAsync(topic, logo, platformLogoPath ?? "platform logo", ct);
   }
 
   /// <summary>
@@ -260,7 +260,7 @@ public sealed partial class ImagePublisher(
   {
     await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "current game cover", ct);
     await PublishSelectedGameCoverAsync(null, ct);
-    await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, "system logo", ct);
+    await PublishAsync(deviceIdentity.SelectedPlatformLogoTopic, null, "platform logo", ct);
     await PublishAsync(
       deviceIdentity.ScreensaverGameImageTopic,
       null,
@@ -268,9 +268,9 @@ public sealed partial class ImagePublisher(
       ct
     );
     await PublishAsync(
-      deviceIdentity.ScreensaverSystemLogoTopic,
+      deviceIdentity.ScreensaverPlatformLogoTopic,
       null,
-      "screensaver system logo",
+      "screensaver platform logo",
       ct
     );
   }

@@ -8,12 +8,12 @@ using Batocera2Mqtt.Daemon.State;
 namespace Batocera2Mqtt.Features.CurrentGame;
 
 /// <summary>
-/// Handles game-related events. Events identify the system/game; details are
+/// Handles game-related events. Events identify the platform/game; details are
 /// fetched from the EmulationStation API, falling back to event args when the
 /// API is unavailable.
 /// </summary>
 /// <param name="device">Current device state.</param>
-/// <param name="images">Publisher for cover art and system logos.</param>
+/// <param name="images">Publisher for cover art and platform logos.</param>
 /// <param name="api">EmulationStation API client.</param>
 /// <param name="imageHelper">Image utility class.</param>
 /// <param name="logger">Logger instance.</param>
@@ -26,25 +26,25 @@ public sealed partial class CurrentGameEventHandlers(
 )
 {
   /// <summary>
-  /// Game systems fetched from the API, by system ID. Only the descriptive
+  /// Platforms fetched from the API, by platform ID. Only the descriptive
   /// fields are used, which don't change while ES is running.
   /// </summary>
-  private readonly ConcurrentDictionary<string, GameSystem> _systemCache = new(
+  private readonly ConcurrentDictionary<string, GameSystem> _platformCache = new(
     StringComparer.Ordinal
   );
 
   /// <summary>
-  /// Parses system ID from a ROM path (<c>/userdata/roms/{systemId}/...</c>).
-  /// Only used to look up the game for <c>game-start</c>, which has no system ID.
+  /// Parses platform ID from a ROM path (<c>/userdata/roms/{platformId}/...</c>).
+  /// Only used to look up the game for <c>game-start</c>, which has no platform ID.
   /// </summary>
   /// <param name="romPath">Path to parse.</param>
-  /// <returns>Batocera system ID.</returns>
-  private static string GetSystemIdFromPath(string romPath) =>
+  /// <returns>Platform ID.</returns>
+  private static string GetPlatformIdFromPath(string romPath) =>
     romPath.Split('/').ElementAtOrDefault(3) ?? "unknown";
 
   /// <summary>
   /// Handles <c>system-selected</c> event.
-  /// Sets device state to "idle", sets game system-related attributes, and clears
+  /// Sets device state to "idle", sets platform-related attributes, and clears
   /// game details.
   /// <para>
   /// ES never sends this during the screensaver, but sometimes sends it instead
@@ -52,18 +52,18 @@ public sealed partial class CurrentGameEventHandlers(
   /// the screensaver.
   /// </para>
   /// </summary>
-  /// <param name="args">Event data: system ID.</param>
+  /// <param name="args">Event data: platform ID.</param>
   /// <param name="ct">Cancellation token.</param>
-  public async Task HandleSystemSelectedAsync(string[] args, CancellationToken ct)
+  public async Task HandlePlatformSelectedAsync(string[] args, CancellationToken ct)
   {
-    var systemId = args[0];
-    var system = await GetGameSystemAsync(systemId, ct);
+    var platformId = args[0];
+    var platform = await GetPlatformAsync(platformId, ct);
 
     device.Update(
       DeviceState.Idle,
       a =>
         (
-          WithSystem(a, systemId, system) with
+          WithPlatform(a, platformId, platform) with
           {
             SelectedGame = null,
             Screensaver = false,
@@ -71,7 +71,10 @@ public sealed partial class CurrentGameEventHandlers(
         ).WithGame(null)
     );
 
-    await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);
+    await images.PublishPlatformLogoAsync(
+      await imageHelper.FindPlatformLogoAsync(platformId, ct),
+      ct
+    );
     await images.PublishSelectedGameCoverAsync(null, ct);
   }
 
@@ -83,22 +86,22 @@ public sealed partial class CurrentGameEventHandlers(
   /// update the screensaver game instead of the selected game.
   /// </para>
   /// </summary>
-  /// <param name="args">Event data: system ID, ROM path, game title.</param>
+  /// <param name="args">Event data: platform ID, ROM path, game title.</param>
   /// <param name="ct">Cancellation token.</param>
   public async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
   {
-    var systemId = args[0];
+    var platformId = args[0];
     var romPath = args[1];
 
     if (device.Attributes.Screensaver)
     {
-      await UpdateScreensaverGameAsync(systemId, romPath, args[2], ct);
+      await UpdateScreensaverGameAsync(platformId, romPath, args[2], ct);
       return;
     }
 
-    var game = await api.GetGameAsync(systemId, GameId.FromPath(romPath), ct);
+    var game = await api.GetGameAsync(platformId, GameId.FromPath(romPath), ct);
 
-    await UpdateGameAsync(DeviceState.Idle, romPath, game, systemId, args[2], ct);
+    await UpdateGameAsync(DeviceState.Idle, romPath, game, platformId, args[2], ct);
   }
 
   /// <summary>
@@ -112,18 +115,18 @@ public sealed partial class CurrentGameEventHandlers(
   {
     var romPath = args[0];
 
-    // game-start has no system ID, so look the game up using the system folder
+    // game-start has no platform ID, so look the game up using the platform folder
     // from the ROM path, then fall back to whatever ES reports as running.
-    var pathSystemId = GetSystemIdFromPath(romPath);
+    var pathPlatformId = GetPlatformIdFromPath(romPath);
     var game =
-      await api.GetGameAsync(pathSystemId, GameId.FromPath(romPath), ct)
+      await api.GetGameAsync(pathPlatformId, GameId.FromPath(romPath), ct)
       ?? await GetRunningGameAsync(romPath, ct);
 
     await UpdateGameAsync(
       DeviceState.Playing,
       romPath,
       game,
-      game?.GameSystemId ?? pathSystemId,
+      game?.GameSystemId ?? pathPlatformId,
       args[2],
       ct
     );
@@ -155,37 +158,37 @@ public sealed partial class CurrentGameEventHandlers(
   }
 
   /// <summary>
-  /// Updates game and system attributes for a selected or started game, then
+  /// Updates game and platform attributes for a selected or started game, then
   /// publishes its cover (selected game, plus current game when playing) and
-  /// system logo. A selected game's cover is published after a short delay; see
+  /// platform logo. A selected game's cover is published after a short delay; see
   /// <see cref="ImagePublisher.ScheduleSelectedGameCover"/>.
   /// </summary>
   /// <param name="state">New device state; <see cref="DeviceState.Playing"/> also sets the current game.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
   /// <param name="game">Game from the API, or null if the API lookup failed.</param>
-  /// <param name="systemId">Game system ID.</param>
+  /// <param name="platformId">Platform ID.</param>
   /// <param name="fallbackName">Game title from event args, used when <paramref name="game"/> is null.</param>
   /// <param name="ct">Cancellation token.</param>
   private async Task UpdateGameAsync(
     DeviceState state,
     string romPath,
     Game? game,
-    string systemId,
+    string platformId,
     string fallbackName,
     CancellationToken ct
   )
   {
-    var system = await GetGameSystemAsync(systemId, ct);
+    var platform = await GetPlatformAsync(platformId, ct);
     var name = game?.Name ?? fallbackName;
     var isPlaying = state == DeviceState.Playing;
 
-    LogParsedData(romPath, systemId, isPlaying ? name : "not changed", name);
+    LogParsedData(romPath, platformId, isPlaying ? name : "not changed", name);
 
     device.Update(
       state,
       a =>
         (
-          WithSystem(a, systemId, system) with
+          WithPlatform(a, platformId, platform) with
           {
             RomPath = romPath,
             RomFilename = Path.GetFileName(romPath),
@@ -200,45 +203,45 @@ public sealed partial class CurrentGameEventHandlers(
     );
 
     var gameId = game?.Id ?? GameId.FromPath(romPath);
-    var logo = await imageHelper.FindSystemLogoAsync(systemId, ct);
+    var logo = await imageHelper.FindPlatformLogoAsync(platformId, ct);
 
     if (!isPlaying)
     {
       // ES sends game-selected for every game the cursor passes while
       // scrolling, so only fetch and publish the cover once it stops.
       images.ScheduleSelectedGameCover(
-        token => imageHelper.GetGameCoverAsync(systemId, gameId, token),
+        token => imageHelper.GetGameCoverAsync(platformId, gameId, token),
         ct
       );
-      await images.PublishSystemLogoAsync(logo, ct);
+      await images.PublishPlatformLogoAsync(logo, ct);
       return;
     }
 
-    var cover = await imageHelper.GetGameCoverAsync(systemId, gameId, ct);
+    var cover = await imageHelper.GetGameCoverAsync(platformId, gameId, ct);
 
     await Task.WhenAll(
       images.PublishSelectedGameCoverAsync(cover, ct),
       images.PublishCurrentGameCoverAsync(cover, ct),
-      images.PublishSystemLogoAsync(logo, ct)
+      images.PublishPlatformLogoAsync(logo, ct)
     );
   }
 
   /// <summary>
   /// Updates the game shown by the screensaver and publishes its cover art and
-  /// system logo. Leaves the selected game and device state as-is.
+  /// platform logo. Leaves the selected game and device state as-is.
   /// </summary>
-  /// <param name="systemId">Game system ID.</param>
+  /// <param name="platformId">Platform ID.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
   /// <param name="name">Game title from event args.</param>
   /// <param name="ct">Cancellation token.</param>
   private async Task UpdateScreensaverGameAsync(
-    string systemId,
+    string platformId,
     string romPath,
     string name,
     CancellationToken ct
   )
   {
-    var system = await GetGameSystemAsync(systemId, ct);
+    var platform = await GetPlatformAsync(platformId, ct);
 
     device.Update(
       null,
@@ -246,35 +249,35 @@ public sealed partial class CurrentGameEventHandlers(
         a with
         {
           ScreensaverGame = NullIfEmpty(name),
-          ScreensaverSystem = NullIfEmpty(system?.Name) ?? systemId,
+          ScreensaverPlatform = NullIfEmpty(platform?.Name) ?? platformId,
         }
     );
 
-    var cover = await imageHelper.GetGameCoverAsync(systemId, GameId.FromPath(romPath), ct);
-    var logo = await imageHelper.FindSystemLogoAsync(systemId, ct);
+    var cover = await imageHelper.GetGameCoverAsync(platformId, GameId.FromPath(romPath), ct);
+    var logo = await imageHelper.FindPlatformLogoAsync(platformId, ct);
 
     await Task.WhenAll(
       images.PublishScreensaverGameCoverAsync(cover, ct),
-      images.PublishScreensaverSystemLogoAsync(logo, ct)
+      images.PublishScreensaverPlatformLogoAsync(logo, ct)
     );
   }
 
   /// <summary>
-  /// Gets a game system from the API, using the cache when it has been fetched before.
+  /// Gets a platform from the API, using the cache when it has been fetched before.
   /// </summary>
-  /// <param name="systemId">Game system ID.</param>
+  /// <param name="platformId">Platform ID.</param>
   /// <param name="ct">Cancellation token.</param>
-  /// <returns>Game system, or null if the API lookup failed.</returns>
-  private async Task<GameSystem?> GetGameSystemAsync(string systemId, CancellationToken ct)
+  /// <returns>Platform, or null if the API lookup failed.</returns>
+  private async Task<GameSystem?> GetPlatformAsync(string platformId, CancellationToken ct)
   {
-    if (_systemCache.TryGetValue(systemId, out var cached))
+    if (_platformCache.TryGetValue(platformId, out var cached))
       return cached;
 
-    var system = await api.GetGameSystemAsync(systemId, ct);
-    if (system is not null)
-      _systemCache[systemId] = system;
+    var platform = await api.GetGameSystemAsync(platformId, ct);
+    if (platform is not null)
+      _platformCache[platformId] = platform;
 
-    return system;
+    return platform;
   }
 
   /// <summary>
@@ -290,25 +293,25 @@ public sealed partial class CurrentGameEventHandlers(
   }
 
   /// <summary>
-  /// Sets system attributes from the API, falling back to the system ID as the
+  /// Sets platform attributes from the API, falling back to the platform ID as the
   /// name when the API lookup failed.
   /// </summary>
   /// <param name="a">Attributes to update.</param>
-  /// <param name="systemId">Game system ID.</param>
-  /// <param name="system">Game system from the API, or null if the lookup failed.</param>
+  /// <param name="platformId">Platform ID.</param>
+  /// <param name="platform">Platform from the API, or null if the lookup failed.</param>
   /// <returns>Updated attributes.</returns>
-  private static DeviceAttributes WithSystem(
+  private static DeviceAttributes WithPlatform(
     DeviceAttributes a,
-    string systemId,
-    GameSystem? system
+    string platformId,
+    GameSystem? platform
   ) =>
     a with
     {
-      SystemId = systemId,
-      SystemName = NullIfEmpty(system?.Name) ?? systemId,
-      SystemManufacturer = NullIfEmpty(system?.Manufacturer),
-      SystemHardwareType = NullIfEmpty(system?.HardwareType),
-      SystemReleaseYear = system?.ReleaseYear,
+      PlatformId = platformId,
+      PlatformName = NullIfEmpty(platform?.Name) ?? platformId,
+      PlatformManufacturer = NullIfEmpty(platform?.Manufacturer),
+      PlatformHardwareType = NullIfEmpty(platform?.HardwareType),
+      PlatformReleaseYear = platform?.ReleaseYear,
     };
 
   /// <summary>
@@ -321,11 +324,11 @@ public sealed partial class CurrentGameEventHandlers(
 
   [LoggerMessage(
     Level = LogLevel.Debug,
-    Message = "Parsed data: romPath = {RomPath}, systemId = {SystemId}, currentGame = {CurrentGame}, selectedGame = {SelectedGame}"
+    Message = "Parsed data: romPath = {RomPath}, platformId = {PlatformId}, currentGame = {CurrentGame}, selectedGame = {SelectedGame}"
   )]
   private partial void LogParsedData(
     string romPath,
-    string systemId,
+    string platformId,
     string currentGame,
     string selectedGame
   );

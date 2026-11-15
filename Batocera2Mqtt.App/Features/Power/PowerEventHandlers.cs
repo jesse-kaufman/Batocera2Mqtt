@@ -10,7 +10,7 @@ namespace Batocera2Mqtt.Features.Power;
 /// Handles power-related features.
 /// </summary>
 /// <param name="device">Current device state.</param>
-/// <param name="images">Publisher for cover art and system logos.</param>
+/// <param name="images">Publisher for cover art and platform logos.</param>
 /// <param name="logger">Logger instance</param>
 public sealed partial class PowerEventHandlers(
   Device device,
@@ -72,8 +72,8 @@ public sealed partial class PowerEventHandlers(
     CurrentGame = null,
     RomFilename = null,
     Screensaver = false,
-    SystemId = null,
-    SystemName = null,
+    PlatformId = null,
+    PlatformName = null,
   };
 
   /// <summary>

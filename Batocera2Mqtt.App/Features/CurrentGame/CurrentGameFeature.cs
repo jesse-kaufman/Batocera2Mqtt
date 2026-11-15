@@ -44,7 +44,10 @@ public sealed partial class CurrentGameFeature(
       BatoceraEvent.GameStart => eventHandlers.HandleGameStartAsync(data, stoppingToken),
       BatoceraEvent.GameEnd => eventHandlers.HandleGameEndAsync(stoppingToken),
       BatoceraEvent.GameSelected => eventHandlers.HandleGameSelectedAsync(data, stoppingToken),
-      BatoceraEvent.SystemSelected => eventHandlers.HandleSystemSelectedAsync(data, stoppingToken),
+      BatoceraEvent.SystemSelected => eventHandlers.HandlePlatformSelectedAsync(
+        data,
+        stoppingToken
+      ),
       _ => Task.CompletedTask,
     };
 

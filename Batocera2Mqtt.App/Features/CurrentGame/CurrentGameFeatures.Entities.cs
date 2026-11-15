@@ -48,34 +48,35 @@ public sealed partial class CurrentGameFeature
         Name = "Selected game cover",
         Icon = "mdi:image",
         ImageTopic = deviceIdentity.SelectedGameImageTopic,
-        // Still published (debounced), but the card shows the system logo while
+        // Still published (debounced), but the card shows the platform logo while
         // browsing, so most setups don't need it.
         EnabledByDefault = false,
       }
     ),
     //
-    // Selected system logo (image)
+    // Selected platform logo (image)
     //
     Entity.Create(
-      "selected_system_logo",
+      "selected_platform_logo",
       new DiscoveryImage
       {
-        Name = "Selected system logo",
+        Name = "Selected platform logo",
         Icon = "mdi:image",
-        ImageTopic = deviceIdentity.SelectedSystemLogoTopic,
+        ImageTopic = deviceIdentity.SelectedPlatformLogoTopic,
       }
     ),
     //
-    // Selected system name (logo)
+    // Selected platform name (sensor)
     //
     Entity.Create(
-      "selected_system",
+      "selected_platform",
       new DiscoverySensor
       {
-        Name = "Selected system",
+        Name = "Selected platform",
         Icon = "mdi:gamepad-variant",
         StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.system_name | default('No system selected') }}",
+        ValueTemplate =
+          "{{ value_json.attributes.platform_name | default('No platform selected') }}",
       }
     ),
     //
