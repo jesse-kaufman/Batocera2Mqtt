@@ -102,7 +102,6 @@ public sealed class SystemStatsTests : IDisposable
   [InlineData("amdgpu", "edge", "gpu", true)]
   [InlineData("nvme", "Composite", "nvme", true)]
   [InlineData("nvme", "Sensor 1", "nvme_sensor_1", false)]
-  [InlineData("acpitz", "temp1", "acpitz_temp1", false)]
   public void Classify_names_known_sensors(string chip, string label, string key, bool enabled)
   {
     var result = SystemStatsReader.Classify(chip, label);
@@ -112,9 +111,13 @@ public sealed class SystemStatsTests : IDisposable
     Assert.Equal(enabled, result.Value.Enabled);
   }
 
-  [Fact]
-  public void Classify_skips_per_core_coretemp() =>
-    Assert.Null(SystemStatsReader.Classify("coretemp", "Core 3"));
+  [Theory]
+  [InlineData("coretemp", "Core 3")]
+  [InlineData("acpitz", "temp1")]
+  [InlineData("iwlwifi_1", "temp1")]
+  [InlineData("r8169_0_100:00", "temp1")]
+  public void Classify_skips_ignored_sensors(string chip, string label) =>
+    Assert.Null(SystemStatsReader.Classify(chip, label));
 
   [Fact]
   public void FindTemperatureSensors_scans_hwmon_and_dedupes_keys()
@@ -130,18 +133,18 @@ public sealed class SystemStatsTests : IDisposable
     var sensors = reader.TemperatureSensors.ToDictionary(s => s.Key);
 
     Assert.Equal(
-      ["cpu", "k10temp_tccd1", "gpu", "nvme", "nvme_2", "acpitz_temp1"],
+      ["cpu", "k10temp_tccd1", "gpu", "nvme", "nvme_2"],
       reader.TemperatureSensors.Select(s => s.Key)
     );
     Assert.Equal("CPU temperature", sensors["cpu"].Name);
     Assert.Equal("NVMe temperature 2", sensors["nvme_2"].Name);
-    Assert.False(sensors["acpitz_temp1"].EnabledByDefault);
+    Assert.False(sensors["k10temp_tccd1"].EnabledByDefault);
 
     var temperatures = reader.Read(new Dictionary<string, string>()).Temperatures;
     Assert.Equal(36, temperatures["cpu"]);
     Assert.Equal(41, temperatures["gpu"]);
     Assert.Equal(39, temperatures["nvme"]);
-    Assert.Equal(28, temperatures["acpitz_temp1"]);
+    Assert.False(temperatures.ContainsKey("acpitz_temp1"));
   }
 
   [Fact]

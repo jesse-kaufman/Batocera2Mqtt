@@ -211,7 +211,7 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
   /// <summary>
   /// Scans hwmon for temperature inputs. Common CPU/GPU/NVMe readings get
   /// friendly names and are enabled; everything else is discovered but disabled.
-  /// Per-core <c>coretemp</c> readings are skipped.
+  /// Per-core <c>coretemp</c>, ACPI thermal zone and network chip readings are skipped.
   /// </summary>
   /// <param name="hwmonDir">Path to <c>/sys/class/hwmon</c>.</param>
   /// <returns>Sensors found, in a stable order.</returns>
@@ -283,6 +283,10 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
         true
       ),
       ("coretemp", _) => null,
+      // Board, Wi-Fi and Ethernet chip readings aren't useful to surface.
+      ("acpitz", _) => null,
+      _ when chip.StartsWith("iwlwifi", StringComparison.Ordinal) => null,
+      _ when chip.StartsWith("r8169", StringComparison.Ordinal) => null,
       ("amdgpu", "edge") => ("gpu", "GPU temperature", true),
       ("nvme", "Composite") => ("nvme", "NVMe temperature", true),
       _ => (ToKey($"{chip}_{label}"), $"{chip} {label} temperature", false),
