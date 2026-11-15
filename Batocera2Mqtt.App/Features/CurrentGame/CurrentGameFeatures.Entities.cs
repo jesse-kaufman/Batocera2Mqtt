@@ -48,6 +48,9 @@ public sealed partial class CurrentGameFeature
         Name = "Selected game cover",
         Icon = "mdi:image",
         ImageTopic = deviceIdentity.SelectedGameImageTopic,
+        // Still published (debounced), but the card shows the system logo while
+        // browsing, so most setups don't need it.
+        EnabledByDefault = false,
       }
     ),
     //

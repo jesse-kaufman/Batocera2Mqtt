@@ -19,8 +19,37 @@ public sealed partial class ImagePublisher(
   DeviceConfig deviceIdentity,
   AppOptions options,
   ILogger<ImagePublisher> logger
-)
+) : IDisposable
 {
+  /// <summary>
+  /// How long the selected game must stay selected before its cover is
+  /// published, so scrolling through a game list only publishes the game the
+  /// cursor stops on.
+  /// </summary>
+  private static readonly TimeSpan SelectedGameCoverDelay = TimeSpan.FromMilliseconds(300);
+
+  /// <summary>
+  /// Guards <see cref="_pendingSelectedGameCover"/>.
+  /// </summary>
+  private readonly Lock _pendingLock = new();
+
+  /// <summary>
+  /// Serializes publishes to the selected game cover topic, so a delayed publish
+  /// can't land after a newer immediate one.
+  /// </summary>
+  private readonly SemaphoreSlim _selectedGameCoverGate = new(1, 1);
+
+  /// <summary>
+  /// Cancels the delayed selected game cover publish that is waiting, if any.
+  /// The delayed publish disposes it when it finishes.
+  /// </summary>
+  [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Usage",
+    "CA2213:Disposable fields should be disposed",
+    Justification = "Owned and disposed by PublishSelectedGameCoverLaterAsync."
+  )]
+  private CancellationTokenSource? _pendingSelectedGameCover;
+
   /// <summary>
   /// Default image bytes, read from disk on first use.
   /// </summary>
@@ -50,18 +79,121 @@ public sealed partial class ImagePublisher(
     );
 
   /// <summary>
-  /// Publishes cover art for the selected game, falling back to the default
-  /// image when none is found or no game is selected.
+  /// Publishes cover art for the selected game now, falling back to the default
+  /// image when none is found or no game is selected. Cancels any delayed
+  /// publish from <see cref="ScheduleSelectedGameCover"/>.
   /// </summary>
   /// <param name="cover">Cover image from the API, or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishSelectedGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
-    PublishAsync(
-      deviceIdentity.SelectedGameImageTopic,
-      cover?.Data.ToArray(),
-      "selected game cover",
-      ct
-    );
+  public async Task PublishSelectedGameCoverAsync(MediaFile? cover, CancellationToken ct)
+  {
+    CancelPendingSelectedGameCover();
+
+    await _selectedGameCoverGate.WaitAsync(ct);
+    try
+    {
+      await PublishAsync(
+        deviceIdentity.SelectedGameImageTopic,
+        cover?.Data.ToArray(),
+        "selected game cover",
+        ct
+      );
+    }
+    finally
+    {
+      _selectedGameCoverGate.Release();
+    }
+  }
+
+  /// <summary>
+  /// Publishes cover art for the selected game once it has stayed selected for
+  /// <see cref="SelectedGameCoverDelay"/>. A later call, or an immediate
+  /// <see cref="PublishSelectedGameCoverAsync"/>, cancels it, so the cover is
+  /// only fetched and published for the game the cursor stops on.
+  /// </summary>
+  /// <param name="getCover">Fetches the cover; only called once the delay has passed.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public void ScheduleSelectedGameCover(
+    Func<CancellationToken, Task<MediaFile?>> getCover,
+    CancellationToken ct
+  )
+  {
+    var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    lock (_pendingLock)
+    {
+      _pendingSelectedGameCover?.Cancel();
+      _pendingSelectedGameCover = cts;
+    }
+
+    _ = PublishSelectedGameCoverLaterAsync(getCover, cts);
+  }
+
+  /// <summary>
+  /// Waits out the delay, then fetches and publishes the selected game cover
+  /// unless it was cancelled in the meantime.
+  /// </summary>
+  /// <param name="getCover">Fetches the cover.</param>
+  /// <param name="cts">Source for this publish's cancellation; disposed when done.</param>
+  private async Task PublishSelectedGameCoverLaterAsync(
+    Func<CancellationToken, Task<MediaFile?>> getCover,
+    CancellationTokenSource cts
+  )
+  {
+    var token = cts.Token;
+    try
+    {
+      await Task.Delay(SelectedGameCoverDelay, token);
+      var cover = await getCover(token);
+
+      await _selectedGameCoverGate.WaitAsync(token);
+      try
+      {
+        // Cancellation is always requested before an immediate publish takes
+        // the gate, so checking here keeps a superseded cover from landing.
+        token.ThrowIfCancellationRequested();
+        await PublishAsync(
+          deviceIdentity.SelectedGameImageTopic,
+          cover?.Data.ToArray(),
+          "selected game cover",
+          token
+        );
+      }
+      finally
+      {
+        _selectedGameCoverGate.Release();
+      }
+    }
+    catch (OperationCanceledException)
+    {
+      // Superseded by a newer selection, or shutting down.
+    }
+    catch (Exception ex)
+    {
+      LogPublishFailed(ex, "selected game cover");
+    }
+    finally
+    {
+      lock (_pendingLock)
+      {
+        if (_pendingSelectedGameCover == cts)
+          _pendingSelectedGameCover = null;
+      }
+
+      cts.Dispose();
+    }
+  }
+
+  /// <summary>
+  /// Cancels the delayed selected game cover publish, if one is waiting.
+  /// </summary>
+  private void CancelPendingSelectedGameCover()
+  {
+    lock (_pendingLock)
+    {
+      _pendingSelectedGameCover?.Cancel();
+      _pendingSelectedGameCover = null;
+    }
+  }
 
   /// <summary>
   /// Publishes cover art for the game shown by the screensaver, falling back to
@@ -127,7 +259,7 @@ public sealed partial class ImagePublisher(
   public async Task ResetAsync(CancellationToken ct)
   {
     await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "current game cover", ct);
-    await PublishAsync(deviceIdentity.SelectedGameImageTopic, null, "selected game cover", ct);
+    await PublishSelectedGameCoverAsync(null, ct);
     await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, "system logo", ct);
     await PublishAsync(
       deviceIdentity.ScreensaverGameImageTopic,
@@ -206,6 +338,13 @@ public sealed partial class ImagePublisher(
       LogReadFailed(ex, options.DefaultImage);
       return null;
     }
+  }
+
+  /// <inheritdoc />
+  public void Dispose()
+  {
+    CancelPendingSelectedGameCover();
+    _selectedGameCoverGate.Dispose();
   }
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Published image {Path} ({Bytes} bytes)")]

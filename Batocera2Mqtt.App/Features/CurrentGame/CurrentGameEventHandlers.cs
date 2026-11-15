@@ -157,7 +157,8 @@ public sealed partial class CurrentGameEventHandlers(
   /// <summary>
   /// Updates game and system attributes for a selected or started game, then
   /// publishes its cover (selected game, plus current game when playing) and
-  /// system logo.
+  /// system logo. A selected game's cover is published after a short delay; see
+  /// <see cref="ImagePublisher.ScheduleSelectedGameCover"/>.
   /// </summary>
   /// <param name="state">New device state; <see cref="DeviceState.Playing"/> also sets the current game.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
@@ -198,16 +199,26 @@ public sealed partial class CurrentGameEventHandlers(
         ).WithGame(game)
     );
 
-    var cover = await imageHelper.GetGameCoverAsync(
-      systemId,
-      game?.Id ?? GameId.FromPath(romPath),
-      ct
-    );
+    var gameId = game?.Id ?? GameId.FromPath(romPath);
     var logo = await imageHelper.FindSystemLogoAsync(systemId, ct);
+
+    if (!isPlaying)
+    {
+      // ES sends game-selected for every game the cursor passes while
+      // scrolling, so only fetch and publish the cover once it stops.
+      images.ScheduleSelectedGameCover(
+        token => imageHelper.GetGameCoverAsync(systemId, gameId, token),
+        ct
+      );
+      await images.PublishSystemLogoAsync(logo, ct);
+      return;
+    }
+
+    var cover = await imageHelper.GetGameCoverAsync(systemId, gameId, ct);
 
     await Task.WhenAll(
       images.PublishSelectedGameCoverAsync(cover, ct),
-      isPlaying ? images.PublishCurrentGameCoverAsync(cover, ct) : Task.CompletedTask,
+      images.PublishCurrentGameCoverAsync(cover, ct),
       images.PublishSystemLogoAsync(logo, ct)
     );
   }
