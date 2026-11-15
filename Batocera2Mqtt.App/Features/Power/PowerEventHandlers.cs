@@ -80,6 +80,7 @@ public sealed partial class PowerEventHandlers(
       RomFilename = null,
       CurrentGame = null,
       SelectedGame = null,
+      SelectedCustomCollection = null,
       PlatformId = null,
       PlatformName = null,
       PlatformManufacturer = null,

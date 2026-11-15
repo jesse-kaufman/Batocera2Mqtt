@@ -11,6 +11,12 @@ public sealed record DeviceAttributes
   public string? RomFilename { get; init; }
   public string? CurrentGame { get; init; }
   public string? SelectedGame { get; init; }
+
+  /// <summary>
+  /// Custom collection under the cursor while browsing the <c>collections</c> group,
+  /// or null when not browsing it.
+  /// </summary>
+  public string? SelectedCustomCollection { get; init; }
   public string? PlatformId { get; init; }
   public string? PlatformName { get; init; }
   public string? PlatformManufacturer { get; init; }

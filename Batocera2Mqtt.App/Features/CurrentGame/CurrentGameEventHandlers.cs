@@ -66,6 +66,7 @@ public sealed partial class CurrentGameEventHandlers(
           WithPlatform(a, platformId, platform) with
           {
             SelectedGame = null,
+            SelectedCustomCollection = null,
             Screensaver = false,
           }
         ).WithGame(null)
@@ -99,9 +100,53 @@ public sealed partial class CurrentGameEventHandlers(
       return;
     }
 
+    if (IsCustomCollection(romPath))
+    {
+      await HandleCustomCollectionSelectedAsync(args[2], ct);
+      return;
+    }
+
     var game = await api.GetGameAsync(platformId, GameId.FromPath(romPath), ct);
 
     await UpdateGameAsync(DeviceState.Idle, romPath, game, platformId, args[2], ct);
+  }
+
+  /// <summary>
+  /// Whether a <c>game-selected</c> event is for a custom collection rather than a game.
+  /// Inside the <c>collections</c> group, ES lists each custom collection as an entry
+  /// whose platform, ROM path and name are all the collection's name (e.g.
+  /// <c>LEGO|LEGO|LEGO</c>), so its "ROM path" isn't a path.
+  /// </summary>
+  /// <param name="romPath">ROM path from the event.</param>
+  /// <returns>True if the entry is a custom collection.</returns>
+  internal static bool IsCustomCollection(string romPath) => !romPath.StartsWith('/');
+
+  /// <summary>
+  /// Handles a custom collection being selected while browsing the <c>collections</c>
+  /// group: the platform stays the group, no game is selected, and the collection's
+  /// name is set as the selected collection.
+  /// </summary>
+  /// <param name="name">Custom collection name.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private Task HandleCustomCollectionSelectedAsync(string name, CancellationToken ct)
+  {
+    device.Update(
+      DeviceState.Idle,
+      a =>
+        (
+          a with
+          {
+            RomPath = null,
+            RomFilename = null,
+            SelectedGame = null,
+            SelectedCustomCollection = name,
+            Screensaver = false,
+          }
+        ).WithGame(null)
+    );
+
+    // Custom collections have no cover; also cancels a cover still pending from a game.
+    return images.PublishSelectedGameCoverAsync(null, ct);
   }
 
   /// <summary>
@@ -193,6 +238,7 @@ public sealed partial class CurrentGameEventHandlers(
             RomPath = romPath,
             RomFilename = Path.GetFileName(romPath),
             SelectedGame = name,
+            SelectedCustomCollection = null,
             CurrentGame = isPlaying ? name : a.CurrentGame,
             LastGameStart = isPlaying ? DateTime.UtcNow : a.LastGameStart,
             // A game can't start from the screensaver, so it has ended even if

@@ -74,4 +74,13 @@ public sealed class PlatformNameTests
     Assert.True(platform.IsCollection);
     Assert.Equal(expected, CurrentGameEventHandlers.GetPlatformName(id, platform));
   }
+
+  [Theory]
+  [InlineData("LEGO", true)]
+  [InlineData("Darkwing Duck", true)]
+  [InlineData("/userdata/roms/snes/Contra III (USA).zip", false)]
+  public void Recognizes_custom_collection_entries(string romPath, bool expected)
+  {
+    Assert.Equal(expected, CurrentGameEventHandlers.IsCustomCollection(romPath));
+  }
 }
