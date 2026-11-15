@@ -131,7 +131,8 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
       var drive = new DriveInfo(dataPath);
       return (drive.AvailableFreeSpace, drive.TotalSize);
     }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+    catch (Exception ex)
+      when (ex is IOException or UnauthorizedAccessException or ArgumentException)
     {
       return (0, 0);
     }
@@ -160,7 +161,8 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
       total += value;
     }
 
-    var idle = long.Parse(fields[4], CultureInfo.InvariantCulture)
+    var idle =
+      long.Parse(fields[4], CultureInfo.InvariantCulture)
       + long.Parse(fields[5], CultureInfo.InvariantCulture);
     return (idle, total);
   }
@@ -171,7 +173,10 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
   /// <param name="previous">Earlier sample.</param>
   /// <param name="current">Later sample.</param>
   /// <returns>Load in percent (one decimal), or null if no time passed.</returns>
-  internal static double? CpuLoadBetween((long Idle, long Total) previous, (long Idle, long Total) current)
+  internal static double? CpuLoadBetween(
+    (long Idle, long Total) previous,
+    (long Idle, long Total) current
+  )
   {
     var total = current.Total - previous.Total;
     var idle = current.Idle - previous.Idle;

@@ -30,7 +30,10 @@ public sealed partial class EmulationStationApiClient(
   /// <param name="gameSystemId">ID of game system to retrieve.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns><c><see cref="GameSystem"/></c> or <c>default</c> if it failed.</returns>
-  public Task<GameSystem?> GetGameSystemAsync(string gameSystemId, CancellationToken ct = default) =>
+  public Task<GameSystem?> GetGameSystemAsync(
+    string gameSystemId,
+    CancellationToken ct = default
+  ) =>
     GetAsync(
       $"systems/{Uri.EscapeDataString(gameSystemId)}",
       EmulationStationApiJsonContext.Default.GameSystem,

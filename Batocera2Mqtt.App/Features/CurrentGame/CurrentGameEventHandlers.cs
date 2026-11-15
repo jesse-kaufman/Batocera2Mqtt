@@ -62,9 +62,13 @@ public sealed partial class CurrentGameEventHandlers(
     device.Update(
       DeviceState.Idle,
       a =>
-        (WithSystem(a, systemId, system) with { SelectedGame = null, Screensaver = false }).WithGame(
-          null
-        )
+        (
+          WithSystem(a, systemId, system) with
+          {
+            SelectedGame = null,
+            Screensaver = false,
+          }
+        ).WithGame(null)
     );
 
     await images.PublishSystemLogoAsync(await imageHelper.FindSystemLogoAsync(systemId, ct), ct);

@@ -16,10 +16,7 @@ builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, relo
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
-builder
-  .Services.AddDaemon()
-  .AddColorConsoleFormatter()
-  .AddFeatures();
+builder.Services.AddDaemon().AddColorConsoleFormatter().AddFeatures();
 
 var host = builder.Build();
 

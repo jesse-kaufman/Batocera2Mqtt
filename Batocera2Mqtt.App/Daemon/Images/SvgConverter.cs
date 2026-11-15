@@ -26,7 +26,12 @@ public sealed partial class SvgConverter(ILogger<SvgConverter> logger)
     // A wrapped SVG is already square with the artwork centred, so it is
     // rendered at its natural size and read from stdin (no input file argument).
     if (!isWrapped)
-      args.AddRange([$"--width={LogoSize}", $"--height={LogoSize}", "--keep-aspect-ratio", svgPath]);
+      args.AddRange([
+        $"--width={LogoSize}",
+        $"--height={LogoSize}",
+        "--keep-aspect-ratio",
+        svgPath,
+      ]);
 
     return args;
   }

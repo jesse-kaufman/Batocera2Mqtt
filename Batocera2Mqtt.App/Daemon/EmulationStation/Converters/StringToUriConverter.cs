@@ -13,8 +13,7 @@ public sealed class StringToUriConverter : JsonConverter<Uri?>
     ref Utf8JsonReader reader,
     Type typeToConvert,
     JsonSerializerOptions options
-  ) =>
-    Uri.TryCreate(reader.GetString(), UriKind.Relative, out var uri) ? uri : null;
+  ) => Uri.TryCreate(reader.GetString(), UriKind.Relative, out var uri) ? uri : null;
 
   /// <inheritdoc />
   public override void Write(Utf8JsonWriter writer, Uri? value, JsonSerializerOptions options) =>
