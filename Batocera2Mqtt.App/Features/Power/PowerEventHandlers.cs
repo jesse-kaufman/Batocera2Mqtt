@@ -3,6 +3,7 @@ using Batocera2Mqtt.Common.Models;
 using Batocera2Mqtt.Daemon.Images;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.State;
+using Batocera2Mqtt.Features.CurrentGame;
 
 namespace Batocera2Mqtt.Features.Power;
 
@@ -64,30 +65,29 @@ public sealed partial class PowerEventHandlers(
   //
 
   /// <summary>
-  /// Default attributes reset to for shutdown/reboot.
-  /// </summary>
-  private readonly DeviceAttributes _defaultAttributes = new()
-  {
-    ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
-    CurrentGame = null,
-    RomFilename = null,
-    Screensaver = false,
-    PlatformId = null,
-    PlatformName = null,
-  };
-
-  /// <summary>
-  /// Resets attributes to defaults, keeping static host details and setting last
-  /// game end if current state is <see cref="DeviceState.Playing"/>.
+  /// Clears session attributes (game, selection, platform, controllers, screensaver)
+  /// for shutdown/sleep/reboot. History (last game start/end, achievements, settings
+  /// changes, last screensaver game) and host details are kept. Sets last game end
+  /// if current state is <see cref="DeviceState.Playing"/>.
   /// </summary>
   /// <param name="current">Current attributes.</param>
   /// <param name="state">Current device state.</param>
-  /// <returns>Default attributes, with host details and last game end possibly set.</returns>
-  private DeviceAttributes Reset(DeviceAttributes current, DeviceState state) =>
-    _defaultAttributes with
+  /// <returns>Attributes with session values cleared.</returns>
+  internal static DeviceAttributes Reset(DeviceAttributes current, DeviceState state) =>
+    current.WithGame(null) with
     {
-      Host = current.Host,
-      LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : null,
+      RomPath = null,
+      RomFilename = null,
+      CurrentGame = null,
+      SelectedGame = null,
+      PlatformId = null,
+      PlatformName = null,
+      PlatformManufacturer = null,
+      PlatformHardwareType = null,
+      PlatformReleaseYear = null,
+      ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
+      Screensaver = false,
+      LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : current.LastGameEnd,
     };
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Power command received: {Command}")]
