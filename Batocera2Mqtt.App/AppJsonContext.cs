@@ -15,6 +15,7 @@ namespace Batocera2Mqtt;
   UseStringEnumConverter = true
 )]
 [JsonSerializable(typeof(DiscoverySensor))]
+[JsonSerializable(typeof(DiscoveryBinarySensor))]
 [JsonSerializable(typeof(DiscoveryButton))]
 [JsonSerializable(typeof(DiscoveryImage))]
 [JsonSerializable(typeof(DeviceInfo))]

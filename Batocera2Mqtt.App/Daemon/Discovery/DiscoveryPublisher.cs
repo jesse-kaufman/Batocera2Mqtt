@@ -39,4 +39,18 @@ public sealed class DiscoveryPublisher(
     var typeInfo = (JsonTypeInfo<T>)AppJsonContext.Default.GetTypeInfo(typeof(T))!;
     return mqtt.PublishJsonAsync(topic, payload, typeInfo, true, stoppingToken);
   }
+
+  /// <summary>
+  /// Removes an entity from Home Assistant by clearing its retained discovery config.
+  /// </summary>
+  /// <param name="component">Component type (e.g. <c>sensor</c>).</param>
+  /// <param name="entityId">ID of entity to remove.</param>
+  /// <param name="stoppingToken">Cancellation token.</param>
+  public Task RemoveAsync(string component, string entityId, CancellationToken stoppingToken) =>
+    mqtt.PublishAsync(
+      $"{_prefix}/{component}/{deviceIdentity.DeviceId}/{entityId}/config",
+      "",
+      stoppingToken,
+      retain: true
+    );
 }

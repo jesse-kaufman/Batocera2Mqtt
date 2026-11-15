@@ -15,6 +15,15 @@ public partial class DiscoveryAnnouncementWorker(
   ILogger<DiscoveryAnnouncementWorker> logger
 ) : BackgroundService
 {
+  /// <summary>
+  /// Entities published by earlier versions under a component or ID that has since
+  /// changed. Their retained configs are cleared so Home Assistant drops them.
+  /// </summary>
+  private static readonly (string Component, string EntityId)[] RemovedEntities =
+  [
+    ("sensor", "screensaver"), // Now a binary_sensor.
+  ];
+
   /// <inheritdoc />
   protected override Task ExecuteAsync(CancellationToken ct) =>
     StartupRetry.RunAsync(
@@ -30,6 +39,9 @@ public partial class DiscoveryAnnouncementWorker(
   /// <param name="ct">Cancellation token.</param>
   private async Task PublishAnnouncementsAsync(CancellationToken ct)
   {
+    foreach (var (component, entityId) in RemovedEntities)
+      await discovery.RemoveAsync(component, entityId, ct);
+
     var count = 0;
     foreach (var f in features)
     {

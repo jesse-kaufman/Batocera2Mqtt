@@ -25,12 +25,13 @@ public sealed class ScreensaverFeature(
   [
     Entity.Create(
       "screensaver",
-      new DiscoverySensor
+      new DiscoveryBinarySensor
       {
         Name = "Screensaver",
-        Icon = "mdi:controller",
+        Icon = "mdi:television-play",
+        DeviceClass = "running",
         StateTopic = deviceIdentity.StateTopic,
-        ValueTemplate = "{{ value_json.attributes.screensaver | default('none') }}",
+        ValueTemplate = "{{ 'ON' if value_json.attributes.screensaver else 'OFF' }}",
       }
     ),
     Entity.Create(
