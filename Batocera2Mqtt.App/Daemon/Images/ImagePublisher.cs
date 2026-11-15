@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
 using Batocera2Mqtt.Daemon.EmulationStation.Models;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
@@ -23,6 +25,15 @@ public sealed partial class ImagePublisher(
   /// Default image bytes, read from disk on first use.
   /// </summary>
   private byte[]? _defaultImage;
+
+  /// <summary>
+  /// SHA-256 of the last image published to each topic, so an unchanged image
+  /// (e.g. the same system logo for every game in a system) isn't sent again.
+  /// Images are retained, so the broker still holds the last one.
+  /// </summary>
+  private readonly ConcurrentDictionary<string, byte[]> _lastPublished = new(
+    StringComparer.Ordinal
+  );
 
   /// <summary>
   /// Publishes cover art for the running game, falling back to the default
@@ -150,9 +161,19 @@ public sealed partial class ImagePublisher(
         return;
     }
 
+    var hash = SHA256.HashData(image);
+    if (
+      _lastPublished.TryGetValue(topic, out var lastHash) && hash.AsSpan().SequenceEqual(lastHash)
+    )
+    {
+      LogUnchanged(source);
+      return;
+    }
+
     try
     {
       await mqtt.PublishBinaryAsync(topic, image, ct, retain: true);
+      _lastPublished[topic] = hash;
       LogPublished(source, image.Length);
     }
     catch (OperationCanceledException)
@@ -189,6 +210,9 @@ public sealed partial class ImagePublisher(
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Published image {Path} ({Bytes} bytes)")]
   private partial void LogPublished(string path, int bytes);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "Image {Path} unchanged; not publishing")]
+  private partial void LogUnchanged(string path);
 
   [LoggerMessage(Level = LogLevel.Error, Message = "Could not publish image {Path}")]
   private partial void LogPublishFailed(Exception exception, string path);
