@@ -1,10 +1,17 @@
+using System.Text.Json.Serialization;
 using Batocera2Mqtt.Daemon.Models;
 
 namespace Batocera2Mqtt.Daemon.Discovery.Models;
 
 public record class DiscoveryBase
 {
-  public required string Name { get; init; }
+  /// <summary>
+  /// Entity name, shown after the device name. Null makes this the device's main
+  /// entity, named after the device alone (always serialized, as HA reads an
+  /// explicit null differently from a missing name).
+  /// </summary>
+  [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+  public required string? Name { get; init; }
   public string? UniqueId { get; init; }
   public DeviceInfo? Device { get; init; }
   public string? Icon { get; init; }

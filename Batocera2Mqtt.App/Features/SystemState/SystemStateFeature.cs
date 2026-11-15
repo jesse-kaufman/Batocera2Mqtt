@@ -25,7 +25,8 @@ public sealed class SystemStateFeature(DeviceConfig deviceIdentity) : IFeature
       "state",
       new DiscoverySensor()
       {
-        Name = deviceIdentity.Name,
+        // Main entity: HA names it after the device.
+        Name = null,
         StateTopic = deviceIdentity.StateTopic,
         ValueTemplate = "{{ value_json.state }}",
         JsonAttributesTopic = deviceIdentity.StateTopic,
