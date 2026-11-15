@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Batocera2Mqtt.Daemon.Host;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.Mqtt;
 
@@ -9,13 +8,11 @@ namespace Batocera2Mqtt.Features.SystemStats;
 /// Polls system stats and publishes them on the stats topic when they change.
 /// </summary>
 /// <param name="reader">Stats reader.</param>
-/// <param name="hostInfo">Static host info.</param>
 /// <param name="mqtt">MQTT connection.</param>
 /// <param name="deviceIdentity">Device identity, for the stats topic.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class SystemStatsWorker(
   SystemStatsReader reader,
-  HostInfo hostInfo,
   MqttConnection mqtt,
   DeviceConfig deviceIdentity,
   ILogger<SystemStatsWorker> logger
@@ -30,7 +27,7 @@ public sealed partial class SystemStatsWorker(
   protected override async Task ExecuteAsync(CancellationToken stoppingToken)
   {
     // Prime the CPU counters so the first publish includes CPU load.
-    reader.Read(hostInfo.Values);
+    reader.Read();
 
     string? lastPayload = null;
     using var timer = new PeriodicTimer(Interval);
@@ -40,7 +37,7 @@ public sealed partial class SystemStatsWorker(
       try
       {
         var payload = JsonSerializer.Serialize(
-          reader.Read(hostInfo.Values),
+          reader.Read(),
           SystemStatsJsonContext.Default.SystemStatsPayload
         );
 

@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Batocera2Mqtt.Daemon.Host;
 using Batocera2Mqtt.Daemon.Models;
 
 namespace Batocera2Mqtt.Daemon.State;
@@ -7,7 +8,8 @@ namespace Batocera2Mqtt.Daemon.State;
 /// Current state of the Batocera device.
 /// </summary>
 /// <param name="marker">Marker recording whether the screensaver is running, for restarts.</param>
-public sealed class Device(ScreensaverMarker marker)
+/// <param name="hostInfo">Static host info, for the <c>host</c> attribute.</param>
+public sealed class Device(ScreensaverMarker marker, HostInfo hostInfo)
 {
   /// <summary>
   /// Pending state change. Bounded to one item so rapid updates collapse
@@ -30,7 +32,8 @@ public sealed class Device(ScreensaverMarker marker)
   /// <summary>
   /// Attributes on main sensor of Batocera device.
   /// </summary>
-  public DeviceAttributes Attributes { get; private set; } = new();
+  public DeviceAttributes Attributes { get; private set; } =
+    new() { Host = hostInfo.ToAttributes() };
 
   /// <summary>
   /// Updates main device sensor.

@@ -8,7 +8,8 @@ namespace Batocera2Mqtt.Features.SystemStats;
 
 /// <summary>
 /// System stats entities: temperatures, CPU load, memory, data partition space,
-/// and host info. Values are published by <see cref="SystemStatsWorker"/>.
+/// and host info. Stats are published by <see cref="SystemStatsWorker"/>; host
+/// info is the <c>host</c> attribute on the main sensor.
 /// </summary>
 /// <param name="deviceIdentity">Device identity, for the stats topic.</param>
 /// <param name="reader">Stats reader, for the temperature sensors found at startup.</param>
@@ -108,10 +109,10 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
         Name = "Host",
         Icon = "mdi:information-outline",
         EntityCategory = "diagnostic",
-        StateTopic = deviceIdentity.StatsTopic,
-        ValueTemplate = "{{ value_json.host.model | default('unknown') }}",
-        JsonAttributesTopic = deviceIdentity.StatsTopic,
-        JsonAttributesTemplate = "{{ value_json.host | tojson }}",
+        StateTopic = deviceIdentity.StateTopic,
+        ValueTemplate = "{{ value_json.attributes.host.info.model | default('unknown') }}",
+        JsonAttributesTopic = deviceIdentity.StateTopic,
+        JsonAttributesTemplate = "{{ value_json.attributes.host | tojson }}",
       }
     ),
   ];

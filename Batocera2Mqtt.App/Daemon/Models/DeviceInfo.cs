@@ -34,15 +34,14 @@ public sealed record DeviceInfo
   /// <param name="deviceId">Device ID.</param>
   /// <param name="name">Device name.</param>
   /// <param name="webApiPort">ES web API port, for the configuration URL.</param>
-  /// <param name="hardwareModel">Hardware model from <c>batocera-info</c>, or null to use the OS name.</param>
-  public DeviceInfo(string deviceId, string name, int webApiPort, string? hardwareModel = null)
+  /// <param name="model">Hardware model, or the OS name when unknown.</param>
+  /// <param name="osVersion">Batocera version.</param>
+  public DeviceInfo(string deviceId, string name, int webApiPort, string model, string osVersion)
   {
-    var (model, version) = GetOsInfo();
-
     Identifiers = [deviceId];
     Name = name;
-    Model = hardwareModel ?? model;
-    HwVersion = version;
+    Model = model;
+    HwVersion = osVersion;
     ConfigurationUrl = new Uri($"http://{GetLocalIPAddress()}:{webApiPort}");
   }
 
@@ -64,32 +63,5 @@ public sealed record DeviceInfo
     {
       return "127.0.0.1";
     }
-  }
-
-  /// <summary>
-  /// Reads the <c>VERSION=</c> line from <c>/etc/os-release</c> (the Batocera version).
-  /// </summary>
-  /// <returns>The OS version, or "unknown" if it could not be determined.</returns>
-  private static (string, string) GetOsInfo()
-  {
-    const string path = "/etc/os-release";
-
-    try
-    {
-      foreach (var line in File.ReadLines(path))
-      {
-        if (!line.StartsWith("PRETTY_NAME=", StringComparison.Ordinal))
-          continue;
-
-        var parts = line["PRETTY_NAME=".Length..].Trim('"', ' ').Split(" ");
-        return (parts[0], parts[1]);
-      }
-    }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-    {
-      return new("unknown", "unknown");
-    }
-
-    return new("unknown", "unknown");
   }
 }

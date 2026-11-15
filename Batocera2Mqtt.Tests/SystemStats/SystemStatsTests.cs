@@ -49,6 +49,39 @@ public sealed class SystemStatsTests : IDisposable
   }
 
   [Fact]
+  public void HostInfo_parses_os_release()
+  {
+    var (name, version) = HostInfo.ParseOsRelease([
+      "NAME=batocera.linux",
+      "PRETTY_NAME=\"batocera.linux 41\"",
+      "VERSION=41",
+    ]);
+
+    Assert.Equal("batocera.linux", name);
+    Assert.Equal("41", version);
+  }
+
+  [Fact]
+  public void HostInfo_parses_os_release_without_pretty_name()
+  {
+    Assert.Equal((null, null), HostInfo.ParseOsRelease(["NAME=batocera.linux"]));
+  }
+
+  [Fact]
+  public void HostInfo_parses_boot_time()
+  {
+    var bootTime = HostInfo.ParseBootTime(["cpu  1 2 3 4", "btime 1700000000", "processes 42"]);
+
+    Assert.Equal(new DateTime(2023, 11, 14, 22, 13, 20, DateTimeKind.Utc), bootTime);
+  }
+
+  [Fact]
+  public void HostInfo_parses_missing_boot_time_as_null()
+  {
+    Assert.Null(HostInfo.ParseBootTime(["cpu  1 2 3 4"]));
+  }
+
+  [Fact]
   public void HostInfo_leaves_out_runtime_values()
   {
     var values = HostInfo.Parse(BatoceraInfoOutput);
@@ -140,7 +173,7 @@ public sealed class SystemStatsTests : IDisposable
     Assert.Equal("NVMe temperature 2", sensors["nvme_2"].Name);
     Assert.False(sensors["k10temp_tccd1"].EnabledByDefault);
 
-    var temperatures = reader.Read(new Dictionary<string, string>()).Temperatures;
+    var temperatures = reader.Read().Temperatures;
     Assert.Equal(36, temperatures["cpu"]);
     Assert.Equal(41, temperatures["gpu"]);
     Assert.Equal(39, temperatures["nvme"]);
@@ -155,9 +188,7 @@ public sealed class SystemStatsTests : IDisposable
       "MemTotal:       28505000 kB\nMemAvailable:   25581000 kB\n"
     );
 
-    var stats = new SystemStatsReader(_root, _root, Path.Combine(_root, "missing")).Read(
-      new Dictionary<string, string>()
-    );
+    var stats = new SystemStatsReader(_root, _root, Path.Combine(_root, "missing")).Read();
 
     Assert.Equal(10.3, stats.MemoryUsedPercent);
     Assert.Equal(24981, stats.MemoryAvailableMb);

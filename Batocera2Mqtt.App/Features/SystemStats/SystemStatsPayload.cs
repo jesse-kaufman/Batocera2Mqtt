@@ -25,11 +25,6 @@ public sealed record SystemStatsPayload
   public double? DiskFreeGib { get; init; }
   public double? DiskTotalGib { get; init; }
   public double? DiskUsedPercent { get; init; }
-
-  /// <summary>
-  /// Static host details from <c>batocera-info</c>.
-  /// </summary>
-  public required IReadOnlyDictionary<string, string> Host { get; init; }
 }
 
 /// <summary>

@@ -52,4 +52,9 @@ public sealed record DeviceAttributes
   public DateTime? LastAchievementAt { get; init; }
   public DateTime? LastSettingsChange { get; init; }
   public DateTime? LastControlMappingChange { get; init; }
+
+  /// <summary>
+  /// Static host details; kept when other attributes are reset.
+  /// </summary>
+  public HostAttributes? Host { get; init; }
 }

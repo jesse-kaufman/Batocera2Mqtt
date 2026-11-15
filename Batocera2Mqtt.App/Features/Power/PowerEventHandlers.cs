@@ -25,7 +25,7 @@ public sealed partial class PowerEventHandlers(
   /// <param name="ct">Cancellation token.</param>
   public Task HandleShutdownAsync(CancellationToken ct)
   {
-    device.Update(DeviceState.Off, _ => MaybeSetLastGameEnd(device.State));
+    device.Update(DeviceState.Off, a => Reset(a, device.State));
     return images.ResetAsync(ct);
   }
 
@@ -36,7 +36,7 @@ public sealed partial class PowerEventHandlers(
   /// <param name="ct">Cancellation token.</param>
   public Task HandleSleepAsync(CancellationToken ct)
   {
-    device.Update(DeviceState.Sleeping, _ => MaybeSetLastGameEnd(device.State));
+    device.Update(DeviceState.Sleeping, a => Reset(a, device.State));
     return images.ResetAsync(ct);
   }
 
@@ -46,7 +46,7 @@ public sealed partial class PowerEventHandlers(
   /// <param name="ct">Cancellation token.</param>
   public Task HandleRebootAsync(CancellationToken ct)
   {
-    device.Update(DeviceState.Rebooting, _ => MaybeSetLastGameEnd(device.State));
+    device.Update(DeviceState.Rebooting, a => Reset(a, device.State));
     return images.ResetAsync(ct);
   }
 
@@ -77,17 +77,18 @@ public sealed partial class PowerEventHandlers(
   };
 
   /// <summary>
-  /// Sets last game end if current state is <see cref="DeviceState.Playing"/>.
+  /// Resets attributes to defaults, keeping static host details and setting last
+  /// game end if current state is <see cref="DeviceState.Playing"/>.
   /// </summary>
+  /// <param name="current">Current attributes.</param>
   /// <param name="state">Current device state.</param>
-  /// <returns>Copy of <paramref name="state"/> with last game possibly set.<returns>
-  private DeviceAttributes MaybeSetLastGameEnd(DeviceState state) =>
-    state == DeviceState.Playing
-      ? _defaultAttributes with
-      {
-        LastGameEnd = DateTime.UtcNow,
-      }
-      : _defaultAttributes;
+  /// <returns>Default attributes, with host details and last game end possibly set.</returns>
+  private DeviceAttributes Reset(DeviceAttributes current, DeviceState state) =>
+    _defaultAttributes with
+    {
+      Host = current.Host,
+      LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : null,
+    };
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Power command received: {Command}")]
   private partial void LogCommandReceived(BatoceraCommand command);

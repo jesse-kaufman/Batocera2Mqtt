@@ -63,7 +63,7 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string ScreensaverPlatformLogoTopic => $"{BaseTopic}/image/screensaver-platform";
 
   /// <summary>
-  /// Topic carrying host stats (temperatures, memory, disk, CPU load) and host info.
+  /// Topic carrying host stats (temperatures, memory, disk, CPU load).
   /// </summary>
   public string StatsTopic => $"{BaseTopic}/stats";
 
@@ -71,7 +71,14 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   /// Returns an instance of DeviceInfo for MQTT discovery payloads.
   /// </summary>
   /// <returns>Device info for MQTT discovery payloads.</returns>
-  public DeviceInfo ToDeviceInfo() => new(DeviceId, Name, options.WebApiPort, hostInfo.Model);
+  public DeviceInfo ToDeviceInfo() =>
+    new(
+      DeviceId,
+      Name,
+      options.WebApiPort,
+      hostInfo.Model ?? hostInfo.OsName ?? "unknown",
+      hostInfo.OsVersion ?? "unknown"
+    );
 
   /// <summary>
   /// Converts device ID into a value safe for MQTT topic and Home Assistant unique ID.

@@ -39,9 +39,8 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
   /// <summary>
   /// Reads current stats. CPU load is null on the first read, since it needs two samples.
   /// </summary>
-  /// <param name="host">Static host info to include in the payload.</param>
   /// <returns>Stats payload.</returns>
-  public SystemStatsPayload Read(IReadOnlyDictionary<string, string> host)
+  public SystemStatsPayload Read()
   {
     var (memTotalKb, memAvailableKb) = ReadMemory();
     var (diskFree, diskTotal) = ReadDisk();
@@ -58,7 +57,6 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
       DiskTotalGib = diskTotal > 0 ? Math.Round(diskTotal / 1073741824.0, 1) : null,
       DiskUsedPercent =
         diskTotal > 0 ? Math.Round(100.0 * (diskTotal - diskFree) / diskTotal, 1) : null,
-      Host = host,
     };
   }
 
