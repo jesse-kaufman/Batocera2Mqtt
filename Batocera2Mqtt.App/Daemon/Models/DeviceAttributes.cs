@@ -39,6 +39,10 @@ public sealed record DeviceAttributes
   /// </summary>
   public int? GamePlayTime { get; init; }
   public bool Screensaver { get; init; }
+
+  // Game shown by the screensaver; kept after it stops.
+  public string? ScreensaverGame { get; init; }
+  public string? ScreensaverSystem { get; init; }
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedDictionary<string, string> ConnectedControllers { get; init; } =

@@ -75,19 +75,23 @@ public sealed partial class CurrentGameEventHandlers(
   /// Handles <c>game-selected</c> event.
   /// Leaves device state as-is and updates game-related attributes.
   /// <para>
-  /// Ignored while the screensaver runs: ES sends one for each screensaver video.
+  /// While the screensaver runs, ES sends one for each screensaver video; those
+  /// update the screensaver game instead of the selected game.
   /// </para>
   /// </summary>
   /// <param name="args">Event data: system ID, ROM path, game title.</param>
   /// <param name="ct">Cancellation token.</param>
   public async Task HandleGameSelectedAsync(string[] args, CancellationToken ct)
   {
-    // Skip updating selected game if screensaver is active
-    if (device.Attributes.Screensaver)
-      return;
-
     var systemId = args[0];
     var romPath = args[1];
+
+    if (device.Attributes.Screensaver)
+    {
+      await UpdateScreensaverGameAsync(systemId, romPath, args[2], ct);
+      return;
+    }
+
     var game = await api.GetGameAsync(systemId, GameId.FromPath(romPath), ct);
 
     await UpdateGameAsync(DeviceState.Idle, romPath, game, systemId, args[2], ct);
@@ -201,6 +205,42 @@ public sealed partial class CurrentGameEventHandlers(
       images.PublishSelectedGameCoverAsync(cover, ct),
       isPlaying ? images.PublishCurrentGameCoverAsync(cover, ct) : Task.CompletedTask,
       images.PublishSystemLogoAsync(logo, ct)
+    );
+  }
+
+  /// <summary>
+  /// Updates the game shown by the screensaver and publishes its cover art and
+  /// system logo. Leaves the selected game and device state as-is.
+  /// </summary>
+  /// <param name="systemId">Game system ID.</param>
+  /// <param name="romPath">Path to the game's ROM.</param>
+  /// <param name="name">Game title from event args.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private async Task UpdateScreensaverGameAsync(
+    string systemId,
+    string romPath,
+    string name,
+    CancellationToken ct
+  )
+  {
+    var system = await GetGameSystemAsync(systemId, ct);
+
+    device.Update(
+      null,
+      a =>
+        a with
+        {
+          ScreensaverGame = NullIfEmpty(name),
+          ScreensaverSystem = NullIfEmpty(system?.Name) ?? systemId,
+        }
+    );
+
+    var cover = await imageHelper.GetGameCoverAsync(systemId, GameId.FromPath(romPath), ct);
+    var logo = await imageHelper.FindSystemLogoAsync(systemId, ct);
+
+    await Task.WhenAll(
+      images.PublishScreensaverGameCoverAsync(cover, ct),
+      images.PublishScreensaverSystemLogoAsync(logo, ct)
     );
   }
 

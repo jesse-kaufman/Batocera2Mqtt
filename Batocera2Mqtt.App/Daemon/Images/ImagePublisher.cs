@@ -53,12 +53,45 @@ public sealed partial class ImagePublisher(
     );
 
   /// <summary>
-  /// Publishes the logo for the given system, falling back to the default image
+  /// Publishes cover art for the game shown by the screensaver, falling back to
+  /// the default image when none is found.
+  /// </summary>
+  /// <param name="cover">Cover image from the API, or null if not found.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task PublishScreensaverGameCoverAsync(MediaFile? cover, CancellationToken ct) =>
+    PublishAsync(
+      deviceIdentity.ScreensaverGameImageTopic,
+      cover?.Data.ToArray(),
+      "screensaver game cover",
+      ct
+    );
+
+  /// <summary>
+  /// Publishes the logo for the selected system, falling back to the default image
   /// when the theme has no matching logo.
   /// </summary>
   /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public async Task PublishSystemLogoAsync(string? systemLogoPath, CancellationToken ct)
+  public Task PublishSystemLogoAsync(string? systemLogoPath, CancellationToken ct) =>
+    PublishLogoAsync(deviceIdentity.SelectedSystemLogoTopic, systemLogoPath, ct);
+
+  /// <summary>
+  /// Publishes the logo for the system of the game shown by the screensaver,
+  /// falling back to the default image when the theme has no matching logo.
+  /// </summary>
+  /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task PublishScreensaverSystemLogoAsync(string? systemLogoPath, CancellationToken ct) =>
+    PublishLogoAsync(deviceIdentity.ScreensaverSystemLogoTopic, systemLogoPath, ct);
+
+  /// <summary>
+  /// Reads a system logo from disk and publishes it to a topic, falling back to
+  /// the default image when it is missing or unreadable.
+  /// </summary>
+  /// <param name="topic">Topic to publish on.</param>
+  /// <param name="systemLogoPath">Gaming system logo path or null if not found.</param>
+  /// <param name="ct">Cancellation token.</param>
+  private async Task PublishLogoAsync(string topic, string? systemLogoPath, CancellationToken ct)
   {
     byte[]? logo = null;
     if (systemLogoPath is not null)
@@ -73,12 +106,7 @@ public sealed partial class ImagePublisher(
       }
     }
 
-    await PublishAsync(
-      deviceIdentity.SelectedSystemLogoTopic,
-      logo,
-      systemLogoPath ?? "system logo",
-      ct
-    );
+    await PublishAsync(topic, logo, systemLogoPath ?? "system logo", ct);
   }
 
   /// <summary>
@@ -90,6 +118,18 @@ public sealed partial class ImagePublisher(
     await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "current game cover", ct);
     await PublishAsync(deviceIdentity.SelectedGameImageTopic, null, "selected game cover", ct);
     await PublishAsync(deviceIdentity.SelectedSystemLogoTopic, null, "system logo", ct);
+    await PublishAsync(
+      deviceIdentity.ScreensaverGameImageTopic,
+      null,
+      "screensaver game cover",
+      ct
+    );
+    await PublishAsync(
+      deviceIdentity.ScreensaverSystemLogoTopic,
+      null,
+      "screensaver system logo",
+      ct
+    );
   }
 
   /// <summary>

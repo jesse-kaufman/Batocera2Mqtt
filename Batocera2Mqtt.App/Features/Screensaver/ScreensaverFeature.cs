@@ -33,6 +33,24 @@ public sealed class ScreensaverFeature(
         ValueTemplate = "{{ value_json.attributes.screensaver | default('none') }}",
       }
     ),
+    Entity.Create(
+      "screensaver_game_cover",
+      new DiscoveryImage
+      {
+        Name = "Screensaver game cover",
+        Icon = "mdi:image",
+        ImageTopic = deviceIdentity.ScreensaverGameImageTopic,
+      }
+    ),
+    Entity.Create(
+      "screensaver_system_logo",
+      new DiscoveryImage
+      {
+        Name = "Screensaver system logo",
+        Icon = "mdi:image",
+        ImageTopic = deviceIdentity.ScreensaverSystemLogoTopic,
+      }
+    ),
   ];
 
   /// <inheritdoc />

@@ -53,6 +53,16 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string SelectedSystemLogoTopic => $"{BaseTopic}/image/selected-system";
 
   /// <summary>
+  /// Topic carrying cover art for the game shown by the screensaver.
+  /// </summary>
+  public string ScreensaverGameImageTopic => $"{BaseTopic}/image/screensaver-game";
+
+  /// <summary>
+  /// Topic carrying logo for the system of the game shown by the screensaver.
+  /// </summary>
+  public string ScreensaverSystemLogoTopic => $"{BaseTopic}/image/screensaver-system";
+
+  /// <summary>
   /// Topic carrying system stats (temperatures, memory, disk, CPU load) and host info.
   /// </summary>
   public string StatsTopic => $"{BaseTopic}/stats";
