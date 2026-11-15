@@ -40,7 +40,8 @@ public sealed partial class ColorConsoleFormatter : ConsoleFormatter, IDisposabl
 
     var (prefix, prefixColor, messageColor) = ColorConsoleConfig.GetConfig(logEntry.LogLevel);
     var timestamp = FormatTimestamp();
-    var category = ShortenCategory(logEntry.Category);
+    //var category = ShortenCategory(logEntry.Category);
+    var category = logEntry.Category;
 
     // Metadata
     textWriter.Write($"{_timestampColor}{timestamp}{_reset} ");
@@ -63,7 +64,6 @@ public sealed partial class ColorConsoleFormatter : ConsoleFormatter, IDisposabl
 
   /// <summary>
   /// Shortens category so all parents only the capital letters.
-  /// E.g.: <c>PeoplesIntranet.Common.Services.CacheService</c> becomes <c>PI.C.S.CacheService</c>.
   /// </summary>
   /// <param name="category">Category of error message.</param>
   private static string ShortenCategory(string category)
