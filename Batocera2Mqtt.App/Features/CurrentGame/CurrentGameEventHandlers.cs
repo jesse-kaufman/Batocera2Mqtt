@@ -308,11 +308,25 @@ public sealed partial class CurrentGameEventHandlers(
     a with
     {
       PlatformId = platformId,
-      PlatformName = NullIfEmpty(platform?.Name) ?? platformId,
+      PlatformName = GetPlatformName(platformId, platform),
       PlatformManufacturer = NullIfEmpty(platform?.Manufacturer),
       PlatformHardwareType = NullIfEmpty(platform?.HardwareType),
       PlatformReleaseYear = platform?.ReleaseYear,
     };
+
+  /// <summary>
+  /// Gets a platform's display name: its full name from the API, or the platform ID
+  /// when the lookup failed. Collections' names are all lowercase in the API (e.g.
+  /// <c>last played</c>), so their first letter is capitalized (<c>Last played</c>).
+  /// </summary>
+  /// <param name="platformId">Platform ID.</param>
+  /// <param name="platform">Platform from the API, or null if the lookup failed.</param>
+  /// <returns>Display name.</returns>
+  internal static string GetPlatformName(string platformId, GameSystem? platform)
+  {
+    var name = NullIfEmpty(platform?.Name) ?? platformId;
+    return platform?.IsCollection == true ? char.ToUpperInvariant(name[0]) + name[1..] : name;
+  }
 
   /// <summary>
   /// Returns null for null or blank strings, so unset values are left out of the payload.
