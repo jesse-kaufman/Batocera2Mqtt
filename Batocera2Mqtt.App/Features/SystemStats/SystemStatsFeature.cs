@@ -30,6 +30,7 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
         new DiscoverySensor
         {
           Name = t.Name,
+          EntityCategory = "diagnostic",
           StateTopic = deviceIdentity.StatsTopic,
           ValueTemplate = $"{{{{ value_json.temperatures.{t.Key} }}}}",
           DeviceClass = "temperature",
@@ -47,6 +48,7 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
       new DiscoverySensor
       {
         Name = "CPU load",
+        EntityCategory = "diagnostic",
         Icon = "mdi:cpu-64-bit",
         StateTopic = deviceIdentity.StatsTopic,
         ValueTemplate = "{{ value_json.cpu_load }}",
@@ -63,6 +65,7 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
       new DiscoverySensor
       {
         Name = "Memory used",
+        EntityCategory = "diagnostic",
         Icon = "mdi:memory",
         StateTopic = deviceIdentity.StatsTopic,
         ValueTemplate = "{{ value_json.memory_used_percent }}",
@@ -82,6 +85,7 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
       new DiscoverySensor
       {
         Name = "Data partition free space",
+        EntityCategory = "diagnostic",
         Icon = "mdi:harddisk",
         StateTopic = deviceIdentity.StatsTopic,
         ValueTemplate = "{{ value_json.disk_free_gib }}",

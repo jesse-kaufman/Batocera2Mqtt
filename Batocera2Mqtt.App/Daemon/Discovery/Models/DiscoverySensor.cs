@@ -31,11 +31,6 @@ public record class DiscoverySensor : DiscoveryBase, IDiscovery
   public string? StateClass { get; init; }
 
   /// <summary>
-  /// Home Assistant entity category (e.g. <c>diagnostic</c>).
-  /// </summary>
-  public string? EntityCategory { get; init; }
-
-  /// <summary>
   /// Number of decimals Home Assistant shows by default.
   /// </summary>
   public int? SuggestedDisplayPrecision { get; init; }

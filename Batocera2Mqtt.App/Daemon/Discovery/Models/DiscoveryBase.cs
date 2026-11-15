@@ -14,6 +14,12 @@ public record class DiscoveryBase
   public bool EnabledByDefault { get; init; } = true;
 
   /// <summary>
+  /// Home Assistant entity category: <c>diagnostic</c>, <c>config</c>, or <c>null</c> for primary.
+  /// Sensors cannot use <c>config</c>.
+  /// </summary>
+  public string? EntityCategory { get; init; }
+
+  /// <summary>
   /// Adds device identity to partial discovery payload.
   /// </summary>
   /// <param name="deviceIdentity">Device identity information for merging.</param>
