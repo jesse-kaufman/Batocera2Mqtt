@@ -122,19 +122,31 @@ public sealed partial class CurrentGameEventHandlers(
   internal static bool IsCustomCollection(string romPath) => !romPath.StartsWith('/');
 
   /// <summary>
+  /// Platform ID of the group ES lists custom collections in.
+  /// </summary>
+  private const string CustomCollectionsGroupId = "collections";
+
+  /// <summary>
   /// Handles a custom collection being selected while browsing the <c>collections</c>
-  /// group: the platform stays the group, no game is selected, and the collection's
-  /// name is set as the selected collection.
+  /// group: the platform is set to the group, no game is selected, and the
+  /// collection's name is set as the selected collection.
+  /// <para>
+  /// The platform is set explicitly because backing out of a custom collection's
+  /// game list sends only this event, not <c>system-selected</c>, so the platform
+  /// would otherwise stay that of the last game selected inside the collection.
+  /// </para>
   /// </summary>
   /// <param name="name">Custom collection name.</param>
   /// <param name="ct">Cancellation token.</param>
-  private Task HandleCustomCollectionSelectedAsync(string name, CancellationToken ct)
+  private async Task HandleCustomCollectionSelectedAsync(string name, CancellationToken ct)
   {
+    var platform = await GetPlatformAsync(CustomCollectionsGroupId, ct);
+
     device.Update(
       DeviceState.Idle,
       a =>
         (
-          a with
+          WithPlatform(a, CustomCollectionsGroupId, platform) with
           {
             RomPath = null,
             RomFilename = null,
@@ -145,8 +157,13 @@ public sealed partial class CurrentGameEventHandlers(
         ).WithGame(null)
     );
 
+    // Unchanged while scrolling the collections list, so only published on backing out.
+    await images.PublishPlatformLogoAsync(
+      await imageHelper.FindPlatformLogoAsync(CustomCollectionsGroupId, ct),
+      ct
+    );
     // Custom collections have no cover; also cancels a cover still pending from a game.
-    return images.PublishSelectedGameCoverAsync(null, ct);
+    await images.PublishSelectedGameCoverAsync(null, ct);
   }
 
   /// <summary>
