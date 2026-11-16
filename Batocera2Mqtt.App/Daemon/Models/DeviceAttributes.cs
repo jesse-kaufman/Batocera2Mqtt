@@ -51,6 +51,12 @@ public sealed record DeviceAttributes
   public string? ScreensaverPlatform { get; init; }
 
   /// <summary>
+  /// Details of the game shown by the screensaver; kept after it stops, like
+  /// <see cref="ScreensaverGame"/>. Null when its lookup failed.
+  /// </summary>
+  public ScreensaverDetails? ScreensaverDetails { get; init; }
+
+  /// <summary>
   /// Media the game backdrop was taken from (<c>fanart</c>, <c>screenshot</c>,
   /// <c>titleshot</c>, etc.), or null while it holds the default image.
   /// </summary>

@@ -311,18 +311,20 @@ public sealed partial class CurrentGameEventHandlers(
   )
   {
     var platform = await GetPlatformAsync(platformId, ct);
+    var gameId = GameId.FromPath(romPath);
+    var game = await api.GetGameAsync(platformId, gameId, ct);
 
     device.Update(
       null,
       a =>
         a with
         {
-          ScreensaverGame = NullIfEmpty(name),
+          ScreensaverGame = NullIfEmpty(game?.Name) ?? NullIfEmpty(name),
           ScreensaverPlatform = GetPlatformName(platformId, platform),
+          ScreensaverDetails = GetScreensaverDetails(game, platform),
         }
     );
 
-    var gameId = GameId.FromPath(romPath);
     var coverTask = imageHelper.GetGameCoverAsync(platformId, gameId, ct);
     var backdropTask = imageHelper.GetGameBackdropAsync(platformId, gameId, ct);
     var logo = await imageHelper.FindPlatformLogoAsync(platformId, ct);
@@ -335,6 +337,35 @@ public sealed partial class CurrentGameEventHandlers(
       images.PublishScreensaverPlatformLogoAsync(logo, ct)
     );
   }
+
+  /// <summary>
+  /// Gets details of the screensaver's game and its platform for the
+  /// <c>screensaver_details</c> attribute.
+  /// </summary>
+  /// <param name="game">Game from the API, or null if the lookup failed.</param>
+  /// <param name="platform">Platform from the API, or null if the lookup failed.</param>
+  /// <returns>Details, or null when neither lookup succeeded.</returns>
+  internal static ScreensaverDetails? GetScreensaverDetails(Game? game, GameSystem? platform) =>
+    game is null && platform is null
+      ? null
+      : new ScreensaverDetails
+      {
+        Description = NullIfEmpty(game?.Description),
+        Genre = NullIfEmpty(game?.Genre),
+        Developer = NullIfEmpty(game?.Developer),
+        Publisher = NullIfEmpty(game?.Publisher),
+        Family = NullIfEmpty(game?.Family),
+        Players = NullIfEmpty(game?.Players),
+        ReleaseDate = game?.ReleaseDate is { } released ? DateOnly.FromDateTime(released) : null,
+        Rating = game?.Rating > 0 ? game.Rating : null,
+        Favorite = game?.Favorite,
+        PlayCount = game?.PlayCount,
+        LastPlayed = game?.LastPlayed,
+        PlayTime = game?.TotalPlayTime,
+        PlatformManufacturer = NullIfEmpty(platform?.Manufacturer),
+        PlatformHardwareType = NullIfEmpty(platform?.HardwareType),
+        PlatformReleaseYear = platform?.ReleaseYear,
+      };
 
   /// <summary>
   /// Gets a platform from the API, using the cache when it has been fetched before.
