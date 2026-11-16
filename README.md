@@ -19,6 +19,8 @@ hardware it runs on. The EmulationStation events and API keep their own names.
   favorite, play count, play time, last played
 - Selected platform name
 - Selected platform logo
+- Game backdrop: fan art, screenshot or title screen of the game being shown (running, selected,
+  or the screensaver's), plus a `backdrop_source` attribute naming which one it is
 - Selected platform details: manufacturer, hardware type, release year
 - Connected controller count
 - Connected controller name list
@@ -106,8 +108,13 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - Defaults to the Carbon theme
   - Point this at a different theme's `art/logos` folder to use different artwork.
 - `App.CoverCacheDirectory`
-  - Where game covers are cached after being shrunk to 512px JPEG with `ffmpeg`
+  - Where game covers are cached after being shrunk to 512px JPEG with `ffmpeg` (backdrops to
+    1280px)
   - Safe to delete; covers are converted again on demand
+- `App.BackdropMediaTypes`
+  - Media to use for the game backdrop, in order of preference, as a comma-separated list
+  - Default `FanArt,Image,TitleShot` (`Image` is the screenshot); e.g. `TitleShot,FanArt` to
+    prefer title screens
 - `Commands`:
   - Shell command run for each Home Assistant power button (`Shutdown`, `Reboot`)
   - Set one to an empty string to disable that button's effect without removing it from Home

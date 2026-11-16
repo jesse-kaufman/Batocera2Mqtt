@@ -63,6 +63,12 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string ScreensaverPlatformLogoTopic => $"{BaseTopic}/image/screensaver-platform";
 
   /// <summary>
+  /// Topic carrying the backdrop (fan art, screenshot or title screen) for the game
+  /// being shown: the running game, the selected game, or the screensaver's game.
+  /// </summary>
+  public string GameBackdropTopic => $"{BaseTopic}/image/game-backdrop";
+
+  /// <summary>
   /// Topic carrying host stats (temperatures, memory, disk, CPU load).
   /// </summary>
   public string StatsTopic => $"{BaseTopic}/stats";

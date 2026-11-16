@@ -1,4 +1,5 @@
 using Batocera2Mqtt.Daemon;
+using Batocera2Mqtt.Daemon.Images;
 using Batocera2Mqtt.Daemon.Models;
 using Batocera2Mqtt.Daemon.State;
 
@@ -8,7 +9,8 @@ namespace Batocera2Mqtt.Features.Screensaver;
 /// Event handlers for screensaver-related events.
 /// </summary>
 /// <param name="device">Current device state.</param>
-public sealed class ScreensaverEventHandlers(Device device)
+/// <param name="images">Publisher for the game backdrop, put back when the screensaver stops.</param>
+public sealed class ScreensaverEventHandlers(Device device, ImagePublisher images)
 {
   /// <summary>
   /// Handles <c>screensaver-start</c> event. Sets device status to "screensaver"
@@ -21,11 +23,14 @@ public sealed class ScreensaverEventHandlers(Device device)
   }
 
   /// <summary>
-  /// Handles <c>screensaver-stop</c> event. Sets device state to "idle" and updates device attribute.
+  /// Handles <c>screensaver-stop</c> event. Sets device state to "idle", updates
+  /// device attribute, and puts the selected game's backdrop back in place of the
+  /// screensaver game's.
   /// </summary>
-  public Task HandleScreensaverStopAsync()
+  /// <param name="ct">Cancellation token.</param>
+  public Task HandleScreensaverStopAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Idle, a => a with { Screensaver = false });
-    return Task.CompletedTask;
+    return images.RestoreGameBackdropAsync(ct);
   }
 }

@@ -13,7 +13,7 @@ namespace Batocera2Mqtt.Features.CurrentGame;
 /// API is unavailable.
 /// </summary>
 /// <param name="device">Current device state.</param>
-/// <param name="images">Publisher for cover art and platform logos.</param>
+/// <param name="images">Publisher for cover art, backdrops and platform logos.</param>
 /// <param name="api">EmulationStation API client.</param>
 /// <param name="imageHelper">Image utility class.</param>
 /// <param name="logger">Logger instance.</param>
@@ -76,7 +76,7 @@ public sealed partial class CurrentGameEventHandlers(
       await imageHelper.FindPlatformLogoAsync(platformId, ct),
       ct
     );
-    await images.PublishSelectedGameCoverAsync(null, ct);
+    await images.PublishSelectedGameAsync(null, null, ct);
   }
 
   /// <summary>
@@ -162,8 +162,9 @@ public sealed partial class CurrentGameEventHandlers(
       await imageHelper.FindPlatformLogoAsync(CustomCollectionsGroupId, ct),
       ct
     );
-    // Custom collections have no cover; also cancels a cover still pending from a game.
-    await images.PublishSelectedGameCoverAsync(null, ct);
+    // Custom collections have no cover or backdrop; also cancels images still pending
+    // from a game.
+    await images.PublishSelectedGameAsync(null, null, ct);
   }
 
   /// <summary>
@@ -221,9 +222,9 @@ public sealed partial class CurrentGameEventHandlers(
 
   /// <summary>
   /// Updates game and platform attributes for a selected or started game, then
-  /// publishes its cover (selected game, plus current game when playing) and
-  /// platform logo. A selected game's cover is published after a short delay; see
-  /// <see cref="ImagePublisher.ScheduleSelectedGameCover"/>.
+  /// publishes its cover (selected game, plus current game when playing), backdrop
+  /// and platform logo. A selected game's cover and backdrop are published after a
+  /// short delay; see <see cref="ImagePublisher.ScheduleSelectedGame"/>.
   /// </summary>
   /// <param name="state">New device state; <see cref="DeviceState.Playing"/> also sets the current game.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
@@ -271,27 +272,32 @@ public sealed partial class CurrentGameEventHandlers(
     if (!isPlaying)
     {
       // ES sends game-selected for every game the cursor passes while
-      // scrolling, so only fetch and publish the cover once it stops.
-      images.ScheduleSelectedGameCover(
+      // scrolling, so only fetch and publish the cover and backdrop once it stops.
+      images.ScheduleSelectedGame(
         token => imageHelper.GetGameCoverAsync(platformId, gameId, token),
+        token => imageHelper.GetGameBackdropAsync(platformId, gameId, token),
         ct
       );
       await images.PublishPlatformLogoAsync(logo, ct);
       return;
     }
 
-    var cover = await imageHelper.GetGameCoverAsync(platformId, gameId, ct);
+    // Both fetches start before either is awaited, so they run together.
+    var coverTask = imageHelper.GetGameCoverAsync(platformId, gameId, ct);
+    var backdropTask = imageHelper.GetGameBackdropAsync(platformId, gameId, ct);
+    var cover = await coverTask;
+    var backdrop = await backdropTask;
 
     await Task.WhenAll(
-      images.PublishSelectedGameCoverAsync(cover, ct),
+      images.PublishSelectedGameAsync(cover, backdrop, ct),
       images.PublishCurrentGameCoverAsync(cover, ct),
       images.PublishPlatformLogoAsync(logo, ct)
     );
   }
 
   /// <summary>
-  /// Updates the game shown by the screensaver and publishes its cover art and
-  /// platform logo. Leaves the selected game and device state as-is.
+  /// Updates the game shown by the screensaver and publishes its cover art,
+  /// backdrop and platform logo. Leaves the selected game and device state as-is.
   /// </summary>
   /// <param name="platformId">Platform ID.</param>
   /// <param name="romPath">Path to the game's ROM.</param>
@@ -316,11 +322,16 @@ public sealed partial class CurrentGameEventHandlers(
         }
     );
 
-    var cover = await imageHelper.GetGameCoverAsync(platformId, GameId.FromPath(romPath), ct);
+    var gameId = GameId.FromPath(romPath);
+    var coverTask = imageHelper.GetGameCoverAsync(platformId, gameId, ct);
+    var backdropTask = imageHelper.GetGameBackdropAsync(platformId, gameId, ct);
     var logo = await imageHelper.FindPlatformLogoAsync(platformId, ct);
+    var cover = await coverTask;
+    var backdrop = await backdropTask;
 
     await Task.WhenAll(
       images.PublishScreensaverGameCoverAsync(cover, ct),
+      images.PublishScreensaverBackdropAsync(backdrop, ct),
       images.PublishScreensaverPlatformLogoAsync(logo, ct)
     );
   }

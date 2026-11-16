@@ -37,6 +37,15 @@ public sealed class AppOptions
   public string LogoCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/logos";
 
   /// <summary>
+  /// Media to use for the game backdrop, in order of preference: a comma-separated
+  /// list of EmulationStation media types, e.g. <c>FanArt,Image,TitleShot</c>
+  /// (<c>Image</c> is the screenshot). A single string rather than a list, so an
+  /// override replaces the whole order instead of merging with it entry by entry.
+  /// </summary>
+  [Required(AllowEmptyStrings = false)]
+  public string BackdropMediaTypes { get; set; } = "FanArt,Image,TitleShot";
+
+  /// <summary>
   /// Directory holding resized game covers, named by the source image's hash.
   /// Safe to delete; it is rebuilt on demand.
   /// </summary>

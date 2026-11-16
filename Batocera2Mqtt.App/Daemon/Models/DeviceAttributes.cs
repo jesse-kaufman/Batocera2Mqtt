@@ -49,6 +49,13 @@ public sealed record DeviceAttributes
   // Game shown by the screensaver; kept after it stops.
   public string? ScreensaverGame { get; init; }
   public string? ScreensaverPlatform { get; init; }
+
+  /// <summary>
+  /// Media the game backdrop was taken from (<c>fanart</c>, <c>screenshot</c>,
+  /// <c>titleshot</c>, etc.), or null while it holds the default image.
+  /// </summary>
+  public string? BackdropSource { get; init; }
+
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedDictionary<string, string> ConnectedControllers { get; init; } =

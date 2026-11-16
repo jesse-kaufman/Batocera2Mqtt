@@ -66,6 +66,18 @@ public sealed partial class CurrentGameFeature
       }
     ),
     //
+    // Game backdrop (image): fan art, screenshot or title screen of the game being shown
+    //
+    Entity.Create(
+      "game_backdrop",
+      new DiscoveryImage
+      {
+        Name = "Game backdrop",
+        Icon = "mdi:image-area",
+        ImageTopic = deviceIdentity.GameBackdropTopic,
+      }
+    ),
+    //
     // Selected platform name (sensor)
     //
     Entity.Create(

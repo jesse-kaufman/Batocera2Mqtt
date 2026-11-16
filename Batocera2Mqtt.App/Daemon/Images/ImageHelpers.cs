@@ -52,6 +52,88 @@ public partial class ImageHelpers(
   }
 
   /// <summary>
+  /// Maximum width and height of resized backdrops, in pixels: larger than covers,
+  /// as they fill the width of a dialog.
+  /// </summary>
+  private const int BackdropMaxSize = 1280;
+
+  /// <summary>
+  /// Media types to try for a game backdrop, in order of preference, parsed from
+  /// <see cref="AppOptions.BackdropMediaTypes"/> on first use.
+  /// </summary>
+  private GameMediaType[]? _backdropMediaTypes;
+
+  /// <summary>
+  /// Gets a backdrop for a game from the EmulationStation API, trying each type in
+  /// <see cref="AppOptions.BackdropMediaTypes"/> and returning the first one found,
+  /// resized by <see cref="CoverResizer"/>.
+  /// </summary>
+  /// <param name="platformId">Platform ID of the game.</param>
+  /// <param name="gameId">API game ID (see <see cref="GameId.FromPath"/>).</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>Backdrop, or null when the game has none of the media types.</returns>
+  public async Task<Backdrop?> GetGameBackdropAsync(
+    string platformId,
+    string gameId,
+    CancellationToken ct
+  )
+  {
+    _backdropMediaTypes ??= ParseMediaTypes(options.BackdropMediaTypes);
+
+    foreach (var mediaType in _backdropMediaTypes)
+    {
+      var media = await api.GetGameMediaAsync(platformId, gameId, mediaType, ct);
+      if (media is not null)
+      {
+        LogBackdropFound(platformId, gameId, mediaType);
+        var image = await coverResizer.ResizeAsync(media, BackdropMaxSize, ct);
+        return new Backdrop(image, GetBackdropSource(mediaType));
+      }
+    }
+
+    LogNoBackdrop(platformId, gameId);
+    return null;
+  }
+
+  /// <summary>
+  /// Parses a comma-separated list of media type names, skipping (and logging) any
+  /// that aren't media types.
+  /// </summary>
+  /// <param name="value">Names, e.g. <c>FanArt,Image,TitleShot</c>; case doesn't matter.</param>
+  /// <returns>Media types, in the order given.</returns>
+  internal GameMediaType[] ParseMediaTypes(string value)
+  {
+    var types = new List<GameMediaType>();
+    foreach (
+      var name in value.Split(
+        ',',
+        StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries
+      )
+    )
+    {
+      if (Enum.TryParse<GameMediaType>(name, ignoreCase: true, out var type))
+        types.Add(type);
+      else
+        LogUnknownMediaType(name);
+    }
+
+    return [.. types];
+  }
+
+  /// <summary>
+  /// Gets the name a backdrop's media type is published as in the
+  /// <c>backdrop_source</c> attribute.
+  /// </summary>
+  /// <param name="mediaType">Media type the backdrop was taken from.</param>
+  /// <returns>Source name, e.g. <c>screenshot</c> for <see cref="GameMediaType.Image"/>.</returns>
+  internal static string GetBackdropSource(GameMediaType mediaType) =>
+    mediaType switch
+    {
+      GameMediaType.Image => "screenshot",
+      _ => mediaType.ToString().ToLowerInvariant(),
+    };
+
+  /// <summary>
   /// Looks for a platform logo in the configured theme's logo directory. Themes
   /// ship mostly SVG, which Home Assistant renders less reliably than PNG, so an
   /// SVG is converted once and cached.
@@ -147,6 +229,21 @@ public partial class ImageHelpers(
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "No cover found for {PlatformId}/{GameId}")]
   private partial void LogNoCover(string platformId, string gameId);
+
+  [LoggerMessage(
+    Level = LogLevel.Debug,
+    Message = "Backdrop found for {PlatformId}/{GameId}: {MediaType}"
+  )]
+  private partial void LogBackdropFound(string platformId, string gameId, GameMediaType mediaType);
+
+  [LoggerMessage(Level = LogLevel.Debug, Message = "No backdrop found for {PlatformId}/{GameId}")]
+  private partial void LogNoBackdrop(string platformId, string gameId);
+
+  [LoggerMessage(
+    Level = LogLevel.Warning,
+    Message = "Ignoring unknown media type in BackdropMediaTypes: {Name}"
+  )]
+  private partial void LogUnknownMediaType(string name);
 
   [LoggerMessage(Level = LogLevel.Debug, Message = "Serving cached file: {FilePath}")]
   private partial void LogCacheHit(string filePath);

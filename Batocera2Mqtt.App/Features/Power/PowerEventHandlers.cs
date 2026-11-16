@@ -88,6 +88,7 @@ public sealed partial class PowerEventHandlers(
       PlatformReleaseYear = null,
       ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
       Screensaver = false,
+      BackdropSource = null,
       LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : current.LastGameEnd,
     };
 

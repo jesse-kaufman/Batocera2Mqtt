@@ -35,14 +35,27 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
   /// <param name="cover">Cover from the EmulationStation API.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns>Resized cover, or <paramref name="cover"/> unchanged if conversion failed.</returns>
-  public async Task<MediaFile> ResizeAsync(MediaFile cover, CancellationToken ct)
+  public Task<MediaFile> ResizeAsync(MediaFile cover, CancellationToken ct) =>
+    ResizeAsync(cover, MaxSize, ct);
+
+  /// <summary>
+  /// Returns a resized JPEG copy of an image, shrunk to fit <paramref name="maxSize"/>,
+  /// converting and caching it on first use.
+  /// </summary>
+  /// <param name="cover">Image from the EmulationStation API.</param>
+  /// <param name="maxSize">Maximum width and height, in pixels.</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>Resized image, or <paramref name="cover"/> unchanged if conversion failed.</returns>
+  public async Task<MediaFile> ResizeAsync(MediaFile cover, int maxSize, CancellationToken ct)
   {
     var hash = Convert.ToHexStringLower(SHA256.HashData(cover.Data.Span));
-    var cachePath = Path.Combine(options.CoverCacheDirectory, $"{hash}.jpg");
+    // Covers keep their original cache names; other sizes are cached alongside them.
+    var name = maxSize == MaxSize ? hash : $"{hash}-{maxSize}";
+    var cachePath = Path.Combine(options.CoverCacheDirectory, $"{name}.jpg");
 
     try
     {
-      if (!File.Exists(cachePath) && !await ConvertAsync(cover, cachePath, ct))
+      if (!File.Exists(cachePath) && !await ConvertAsync(cover, maxSize, cachePath, ct))
         return cover;
 
       var resized = await File.ReadAllBytesAsync(cachePath, ct);
@@ -65,10 +78,16 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
   /// failed or cancelled conversion never leaves a partial file in the cache.
   /// </summary>
   /// <param name="cover">Cover to convert.</param>
+  /// <param name="maxSize">Maximum width and height, in pixels.</param>
   /// <param name="cachePath">Destination in the cover cache.</param>
   /// <param name="ct">Cancellation token.</param>
   /// <returns>True if the converted cover was written to <paramref name="cachePath"/>.</returns>
-  private async Task<bool> ConvertAsync(MediaFile cover, string cachePath, CancellationToken ct)
+  private async Task<bool> ConvertAsync(
+    MediaFile cover,
+    int maxSize,
+    string cachePath,
+    CancellationToken ct
+  )
   {
     Directory.CreateDirectory(options.CoverCacheDirectory);
     var tempPath = $"{cachePath}.{Path.GetRandomFileName()}.tmp";
@@ -77,7 +96,7 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
     {
       using var process =
         Process.Start(
-          new ProcessStartInfo("ffmpeg", GetFfmpegArgs(tempPath))
+          new ProcessStartInfo("ffmpeg", GetFfmpegArgs(tempPath, maxSize))
           {
             RedirectStandardInput = true,
             RedirectStandardError = true,
@@ -109,12 +128,13 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
 
   /// <summary>
   /// Sets up arguments for <c>ffmpeg</c>: read the image from stdin, shrink it to
-  /// fit <see cref="MaxSize"/> without upscaling, and write one JPEG frame.
+  /// fit <paramref name="maxSize"/> without upscaling, and write one JPEG frame.
   /// Transparency is dropped, as JPEG has none.
   /// </summary>
   /// <param name="outputPath">Path to write the JPEG to.</param>
+  /// <param name="maxSize">Maximum width and height, in pixels.</param>
   /// <returns>List of arguments for <c>ffmpeg</c>.</returns>
-  private static List<string> GetFfmpegArgs(string outputPath) =>
+  private static List<string> GetFfmpegArgs(string outputPath, int maxSize) =>
     [
       "-hide_banner",
       "-loglevel",
@@ -122,7 +142,7 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
       "-i",
       "pipe:0",
       "-vf",
-      $"scale='min({MaxSize},iw)':'min({MaxSize},ih)':force_original_aspect_ratio=decrease",
+      $"scale='min({maxSize},iw)':'min({maxSize},ih)':force_original_aspect_ratio=decrease",
       "-frames:v",
       "1",
       "-c:v",

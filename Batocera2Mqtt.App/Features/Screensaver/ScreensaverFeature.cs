@@ -63,7 +63,7 @@ public sealed class ScreensaverFeature(
     type switch
     {
       BatoceraEvent.ScreensaverStart => eventHandlers.HandleScreensaverStartAsync(),
-      BatoceraEvent.ScreensaverStop => eventHandlers.HandleScreensaverStopAsync(),
+      BatoceraEvent.ScreensaverStop => eventHandlers.HandleScreensaverStopAsync(stoppingToken),
       _ => Task.CompletedTask,
     };
 }
