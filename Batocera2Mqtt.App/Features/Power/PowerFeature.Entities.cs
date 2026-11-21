@@ -16,7 +16,6 @@ public sealed partial class PowerFeature
       new DiscoveryButton
       {
         Name = "Shutdown",
-        EntityCategory = "config",
         Icon = "mdi:power",
         CommandTopic = deviceIdentity.CommandTopic,
         PayloadPress = "shutdown",
@@ -30,7 +29,6 @@ public sealed partial class PowerFeature
       new DiscoveryButton
       {
         Name = "Reboot",
-        EntityCategory = "config",
         Icon = "mdi:restart",
         CommandTopic = deviceIdentity.CommandTopic,
         PayloadPress = "reboot",
