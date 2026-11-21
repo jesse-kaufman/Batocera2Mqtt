@@ -21,6 +21,8 @@ hardware it runs on. The EmulationStation events and API keep their own names.
 - Selected platform logo
 - Game backdrop: fan art, screenshot or title screen of the game being shown (running, selected,
   or the screensaver's), plus a `backdrop_source` attribute naming which one it is
+- Screenshot of the running game (first ~30 seconds after it starts, then every
+  `App.ScreenshotInterval` seconds)
 - Selected platform details: manufacturer, hardware type, release year
 - Connected controller count
 - Connected controller name list
@@ -115,6 +117,9 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
   - Media to use for the game backdrop, in order of preference, as a comma-separated list
   - Default `FanArt,Image,TitleShot` (`Image` is the screenshot); e.g. `TitleShot,FanArt` to
     prefer title screens
+- `App.ScreenshotInterval`
+  - Seconds between screenshots of the running game (default `60`); `0` turns them off
+  - Captured with Batocera's `/usr/bin/ffmpeg` (X11), shrunk to 960px JPEG
 - `Commands`:
   - Shell command run for each Home Assistant power button (`Shutdown`, `Reboot`)
   - Set one to an empty string to disable that button's effect without removing it from Home

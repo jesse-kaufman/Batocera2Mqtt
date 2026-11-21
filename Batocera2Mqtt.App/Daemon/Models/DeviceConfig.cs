@@ -69,6 +69,11 @@ public sealed partial class DeviceConfig(DiscoveryOptions options, HostInfo host
   public string GameBackdropTopic => $"{BaseTopic}/image/game-backdrop";
 
   /// <summary>
+  /// Topic carrying the latest screenshot of the running game.
+  /// </summary>
+  public string ScreenshotImageTopic => $"{BaseTopic}/image/screenshot";
+
+  /// <summary>
   /// Topic carrying host stats (temperatures, memory, disk, CPU load).
   /// </summary>
   public string StatsTopic => $"{BaseTopic}/stats";

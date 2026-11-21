@@ -78,6 +78,18 @@ public sealed partial class CurrentGameFeature
       }
     ),
     //
+    // Screenshot of the running game (image)
+    //
+    Entity.Create(
+      "screenshot",
+      new DiscoveryImage
+      {
+        Name = "Screenshot",
+        Icon = "mdi:monitor-screenshot",
+        ImageTopic = deviceIdentity.ScreenshotImageTopic,
+      }
+    ),
+    //
     // Selected platform name (sensor)
     //
     Entity.Create(

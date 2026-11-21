@@ -44,6 +44,7 @@ public static class DaemonSetup
       .AddSingleton<ImageHelpers>()
       .AddSingleton<SvgConverter>()
       .AddSingleton<CoverResizer>()
+      .AddSingleton<ScreenCapture>()
       .AddHttpClient<EmulationStationApiClient>(
         (sp, c) =>
         {

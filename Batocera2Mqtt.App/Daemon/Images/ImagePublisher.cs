@@ -304,6 +304,14 @@ public sealed partial class ImagePublisher(
     );
 
   /// <summary>
+  /// Publishes a screenshot of the running game, or the default image when no game is running.
+  /// </summary>
+  /// <param name="screenshot">Screenshot JPEG bytes, or null for the default image.</param>
+  /// <param name="ct">Cancellation token.</param>
+  public Task PublishScreenshotAsync(byte[]? screenshot, CancellationToken ct) =>
+    PublishAsync(deviceIdentity.ScreenshotImageTopic, screenshot, "screenshot", ct);
+
+  /// <summary>
   /// Publishes the logo for the selected platform, falling back to the default image
   /// when the theme has no matching logo.
   /// </summary>
@@ -367,6 +375,7 @@ public sealed partial class ImagePublisher(
       "screensaver platform logo",
       ct
     );
+    await PublishScreenshotAsync(null, ct);
   }
 
   /// <summary>

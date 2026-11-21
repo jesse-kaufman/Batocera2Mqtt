@@ -29,6 +29,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, SystemStatsFeature>()
       .AddSingleton(_ => new SystemStatsReader("/sys", "/proc", "/userdata"))
       .AddHostedService<SystemStatsWorker>()
+      .AddHostedService<ScreenshotWorker>()
       .AddSingleton<GameControllerNameResolver>()
       .AddSingleton<AchievementsEventHandlers>()
       .AddSingleton<CurrentGameEventHandlers>()

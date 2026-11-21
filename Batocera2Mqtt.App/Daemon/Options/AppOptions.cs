@@ -51,4 +51,10 @@ public sealed class AppOptions
   /// </summary>
   [Required(AllowEmptyStrings = false)]
   public string CoverCacheDirectory { get; set; } = "/userdata/system/batocera2mqtt/cache/covers";
+
+  /// <summary>
+  /// Seconds between screenshots of the running game; 0 turns screenshots off.
+  /// </summary>
+  [Range(0, 86400)]
+  public int ScreenshotInterval { get; set; } = 60;
 }
