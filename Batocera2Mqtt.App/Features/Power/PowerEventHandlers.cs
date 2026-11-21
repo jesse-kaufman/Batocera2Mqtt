@@ -20,13 +20,24 @@ public sealed partial class PowerEventHandlers(
 )
 {
   /// <summary>
-  /// Handles <c>quit</c>/<c>shutdown</c> events.
+  /// Handles <c>shutdown</c> event.
   /// Sets device status to "off" and resets attributes.
   /// </summary>
   /// <param name="ct">Cancellation token.</param>
   public Task HandleShutdownAsync(CancellationToken ct)
   {
     device.Update(DeviceState.Off, a => Reset(a, device.State));
+    return images.ResetAsync(ct);
+  }
+
+  /// <summary>
+  /// Handles <c>quit</c> event (EmulationStation exited). Sets device status to "idle"
+  /// and clears session attributes, but keeps connected controllers.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  public Task HandleQuitAsync(CancellationToken ct)
+  {
+    device.Update(DeviceState.Idle, a => ResetSession(a, device.State));
     return images.ResetAsync(ct);
   }
 
@@ -65,15 +76,15 @@ public sealed partial class PowerEventHandlers(
   //
 
   /// <summary>
-  /// Clears session attributes (game, selection, platform, controllers, screensaver)
-  /// for shutdown/sleep/reboot. History (last game start/end, achievements, settings
-  /// changes, last screensaver game) and host details are kept. Sets last game end
-  /// if current state is <see cref="DeviceState.Playing"/>.
+  /// Clears EmulationStation session attributes (game, selection, platform, screensaver).
+  /// History (last game start/end, achievements, settings changes, last screensaver game),
+  /// connected controllers and host details are kept. Sets last game end if current state
+  /// is <see cref="DeviceState.Playing"/>.
   /// </summary>
   /// <param name="current">Current attributes.</param>
   /// <param name="state">Current device state.</param>
   /// <returns>Attributes with session values cleared.</returns>
-  internal static DeviceAttributes Reset(DeviceAttributes current, DeviceState state) =>
+  internal static DeviceAttributes ResetSession(DeviceAttributes current, DeviceState state) =>
     current.WithGame(null) with
     {
       RomPath = null,
@@ -86,10 +97,21 @@ public sealed partial class PowerEventHandlers(
       PlatformManufacturer = null,
       PlatformHardwareType = null,
       PlatformReleaseYear = null,
-      ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
       Screensaver = false,
       BackdropSource = null,
       LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : current.LastGameEnd,
+    };
+
+  /// <summary>
+  /// Clears session attributes and connected controllers, for shutdown/sleep/reboot.
+  /// </summary>
+  /// <param name="current">Current attributes.</param>
+  /// <param name="state">Current device state.</param>
+  /// <returns>Attributes with session values and controllers cleared.</returns>
+  internal static DeviceAttributes Reset(DeviceAttributes current, DeviceState state) =>
+    ResetSession(current, state) with
+    {
+      ConnectedControllers = ImmutableSortedDictionary<string, string>.Empty,
     };
 
   [LoggerMessage(Level = LogLevel.Information, Message = "Power command received: {Command}")]

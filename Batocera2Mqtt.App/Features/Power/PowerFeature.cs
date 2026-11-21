@@ -44,7 +44,7 @@ public sealed partial class PowerFeature(
   ) =>
     type switch
     {
-      BatoceraEvent.Quit => eventHandlers.HandleShutdownAsync(stoppingToken),
+      BatoceraEvent.Quit => eventHandlers.HandleQuitAsync(stoppingToken),
       BatoceraEvent.Reboot => eventHandlers.HandleRebootAsync(stoppingToken),
       BatoceraEvent.Resume => eventHandlers.HandleWakeAsync(),
       BatoceraEvent.Shutdown => eventHandlers.HandleShutdownAsync(stoppingToken),
