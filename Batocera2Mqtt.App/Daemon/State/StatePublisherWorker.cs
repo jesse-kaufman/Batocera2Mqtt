@@ -34,7 +34,6 @@ public sealed partial class StatePublisherWorker(
       catch (Exception ex)
       {
         LogPublishFailed(ex);
-        throw;
       }
     }
   }
