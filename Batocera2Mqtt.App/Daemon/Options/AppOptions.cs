@@ -19,7 +19,8 @@ public sealed class AppOptions
   /// Image published when no game is running, or when a game has no cover art.
   /// </summary>
   [Required(AllowEmptyStrings = false)]
-  public string DefaultImage { get; set; } = "/usr/share/batocera/splash/boot-logo.png";
+  public string DefaultImage { get; set; } =
+    "/usr/share/emulationstation/resources/services/logo-tri.png";
 
   /// <summary>
   /// Directory holding per-platform logos, named by platform ID.
@@ -56,5 +57,5 @@ public sealed class AppOptions
   /// Seconds between screenshots of the running game; 0 turns screenshots off.
   /// </summary>
   [Range(0, 86400)]
-  public int ScreenshotInterval { get; set; } = 60;
+  public int ScreenshotInterval { get; set; } = 30;
 }

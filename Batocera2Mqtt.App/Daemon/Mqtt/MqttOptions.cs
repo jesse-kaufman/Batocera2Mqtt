@@ -12,8 +12,8 @@ public sealed class MqttOptions
   [Required(AllowEmptyStrings = false)]
   public string Host { get; set; } = "";
 
-  [Required]
-  public int Port { get; set; }
+  [Range(1, 65535)]
+  public int Port { get; set; } = 1883;
 
   [Required(AllowEmptyStrings = false)]
   public string Username { get; set; } = "";

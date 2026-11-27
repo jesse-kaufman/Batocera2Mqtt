@@ -10,13 +10,13 @@ public sealed class DiscoveryOptions
   public const string SectionName = "Discovery";
 
   [Required(AllowEmptyStrings = false)]
-  public string Prefix { get; set; } = "";
+  public string Prefix { get; set; } = "homeassistant";
 
   [Required(AllowEmptyStrings = false)]
   public string DeviceId { get; set; } = "";
 
   [Required(AllowEmptyStrings = false)]
-  public string DeviceName { get; set; } = "";
+  public string DeviceName { get; set; } = "Batocera";
 
   /// <summary>
   /// Port the Batocera web API/UI listens on. Used to call the EmulationStation

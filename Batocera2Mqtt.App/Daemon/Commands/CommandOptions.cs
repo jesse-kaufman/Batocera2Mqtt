@@ -9,7 +9,7 @@ public sealed class CommandOptions
 {
   public const string SectionName = "Commands";
 
-  public string Shutdown { get; set; } = "";
+  public string Shutdown { get; set; } = "shutdown -h now";
 
-  public string Reboot { get; set; } = "";
+  public string Reboot { get; set; } = "reboot";
 }
