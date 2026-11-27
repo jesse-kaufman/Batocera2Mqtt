@@ -35,7 +35,7 @@ public static class StartupConfig
   /// <param name="failures">Validation failures across all options sections.</param>
   public static void ReportInvalidConfiguration(IReadOnlyCollection<string> failures)
   {
-    var configFile = Path.Combine(AppContext.BaseDirectory, "appsettings.local.json");
+    var configFile = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
 
     Console.Error.WriteLine();
     Console.Error.WriteLine("batocera2mqtt is not configured yet.");
@@ -68,12 +68,11 @@ public static class StartupConfig
     Console.Error.WriteLine("generates both from the hostname.");
     Console.Error.WriteLine();
     Console.Error.WriteLine(
-      "Any setting from appsettings.json can be overridden there, or set as an"
+      "Every available setting is listed in appsettings.example.json. Set them"
     );
     Console.Error.WriteLine(
-      "environment variable (Mqtt__Password=...). Do not edit appsettings.json"
+      "in appsettings.json, or as environment variables (Mqtt__Password=...)."
     );
-    Console.Error.WriteLine("directly — it is replaced on upgrade.");
     Console.Error.WriteLine();
   }
 }

@@ -78,7 +78,7 @@ directory:
 
 This copies the binary and scripts to `/userdata/system/batocera2mqtt`, symlinks the event forwarder
 into every EmulationStation event directory, and installs a Batocera service. On first install it
-also generates `appsettings.local.json` with a device ID and MQTT client ID derived from the
+also generates `appsettings.json` with a device ID and MQTT client ID derived from the
 hostname (with a random suffix, so nothing collides if you run more than one box). Fill in your
 broker details there, then:
 
@@ -88,12 +88,14 @@ batocera-services start  batocera2mqtt
 ```
 
 Re-running `install.sh` upgrades the binary and scripts in place without touching your config.
+Upgrading from a release that used `appsettings.local.json` moves it to `appsettings.json`.
 
 ## Configuration
 
-`appsettings.json` ships with the release and gets overwritten on every upgrade — don't edit it.
-Anything in it can be overridden in `appsettings.local.json` or via environment variables
-(`Mqtt__Password=...`, etc), and those are the only places you should make changes.
+Settings live in `appsettings.json`, which is yours and is never overwritten by an upgrade.
+Anything left out falls back to a built-in default. `appsettings.example.json` lists every
+setting with its default, and is refreshed on each upgrade. Any setting can also be set as an
+environment variable (`Mqtt__Password=...`, etc), which takes precedence over the file.
 
 **Key settings:**
 
@@ -159,7 +161,8 @@ Anything in it can be overridden in `appsettings.local.json` or via environment 
 The daemon targets .NET 10 and is normally cross-compiled and pushed to a real device rather than
 run locally, since it talks to `mkfifo`, `rsvg-convert`, the EmulationStation API, and
 Batocera-specific paths that don't exist on a dev machine. For local testing,
-`appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
+copy `appsettings.example.json` to `appsettings.json` (git-ignored) and fill in your broker
+details; `appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
 has example event lines in the same `name|arg|arg` format the real event scripts write, which you
 can pipe in by hand to exercise event handling without EmulationStation (with no ES API available,
 game and platform details fall back to the event arguments):
@@ -183,5 +186,5 @@ dotnet run
 scripts/package.sh
 ```
 
-Builds the AOT binary and assembles a release directory with the binary, `appsettings.json`,
+Builds the AOT binary and assembles a release directory with the binary, `appsettings.example.json`,
 and scripts for use with `scripts/install.sh`.

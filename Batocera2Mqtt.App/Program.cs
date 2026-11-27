@@ -8,13 +8,11 @@ using Batocera2Mqtt.Logging;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-// User-owned overrides, layered on top of the release-owned appsettings.json.
-builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
-
-// The host registers these before the file above, so re-apply them to keep the
-// documented precedence: command line > environment > appsettings.local.json.
-builder.Configuration.AddEnvironmentVariables();
-builder.Configuration.AddCommandLine(args);
+// Per-request HttpClient logging is noise at Information.
+builder.Logging.AddFilter(
+  "System.Net.Http.HttpClient.EmulationStationApiClient.LogicalHandler",
+  LogLevel.Warning
+);
 
 builder.Services.AddDaemon().AddColorConsoleFormatter().AddFeatures();
 

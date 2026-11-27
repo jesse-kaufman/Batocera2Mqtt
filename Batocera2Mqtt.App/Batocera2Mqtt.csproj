@@ -30,7 +30,7 @@
     <Content Include="scripts/batocera2mqtt-event" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="scripts/batocera2mqtt.service" CopyToPublishDirectory="PreserveNewest" />
     <!-- Local overrides are developer-owned and must never ship in a release. -->
-    <Content Update="appsettings.local.json" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
     <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.13" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.13" />

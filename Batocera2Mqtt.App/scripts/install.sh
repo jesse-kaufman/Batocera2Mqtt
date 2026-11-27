@@ -5,21 +5,22 @@
 # Run from the extracted release directory:
 #   ./install.sh
 #
-# Safe to re-run to upgrade: the binary, appsettings.json and scripts are
-# replaced, while appsettings.local.json is left alone.
+# Safe to re-run to upgrade: the binary, appsettings.example.json and scripts are
+# replaced, while appsettings.json is left alone.
 
 set -e
 
 TARGET="/userdata/system/batocera2mqtt"
 SERVICES="/userdata/system/services"
 SRC="$(cd "$(dirname "$0")" && pwd)"
-LOCAL_CONFIG="$TARGET/appsettings.local.json"
+CONFIG="$TARGET/appsettings.json"
+LEGACY_CONFIG="$TARGET/appsettings.local.json"
 
 echo "==> Installing to $TARGET"
 mkdir -p "$TARGET/scripts" "$SERVICES"
 
 cp "$SRC/batocera2mqtt" "$TARGET/batocera2mqtt"
-cp "$SRC/appsettings.json" "$TARGET/appsettings.json"
+cp "$SRC/appsettings.example.json" "$TARGET/appsettings.example.json"
 cp "$SRC/install.sh" "$TARGET/install.sh"
 rm -f "$TARGET/game-systems.json" # no longer used
 cp "$SRC/scripts/install-events.sh" "$TARGET/scripts/install-events.sh"
@@ -33,11 +34,19 @@ chmod +x "$TARGET/batocera2mqtt" "$TARGET/install.sh" \
 echo "==> Linking event scripts"
 "$TARGET/scripts/install-events.sh" > /dev/null
 
-if [ -f "$LOCAL_CONFIG" ]; then
-  echo "==> Keeping existing $LOCAL_CONFIG"
+# Before 2026.11.26 user settings lived in appsettings.local.json, layered over
+# a release-owned appsettings.json. Defaults now live in the binary, so the
+# user's file is all that is needed.
+if [ -f "$LEGACY_CONFIG" ]; then
+  echo "==> Moving $LEGACY_CONFIG to $CONFIG"
+  mv "$LEGACY_CONFIG" "$CONFIG"
+fi
+
+if [ -f "$CONFIG" ]; then
+  echo "==> Keeping existing $CONFIG"
   CONFIGURED=1
 else
-  echo "==> Creating $LOCAL_CONFIG"
+  echo "==> Creating $CONFIG"
 
   # Identify this device by hostname so several Batocera boxes can share a
   # broker. DeviceId is user-visible in Home Assistant entity ids, so it stays
@@ -50,21 +59,12 @@ else
   SUFFIX=$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')
   [ -n "$SUFFIX" ] || SUFFIX=$$
 
-  cat > "$LOCAL_CONFIG" <<EOF
-{
-  "Mqtt": {
-    "Host": "",
-    "Port": 1883,
-    "Username": "batocera",
-    "Password": "",
-    "ClientId": "batocera2mqtt-$HOSTNAME_SLUG-$SUFFIX"
-  },
-  "Discovery": {
-    "DeviceId": "$HOSTNAME_SLUG-$SUFFIX",
-    "DeviceName": "Batocera"
-  }
-}
-EOF
+  # The example has one key per line, so each sed only touches its own key.
+  sed -e '/^\/\//d' \
+    -e "/\"ClientId\"/s/\"\"/\"batocera2mqtt-$HOSTNAME_SLUG-$SUFFIX\"/" \
+    -e "/\"DeviceId\"/s/\"\"/\"$HOSTNAME_SLUG-$SUFFIX\"/" \
+    -e "/\"Username\"/s/\"\"/\"batocera\"/" \
+    "$SRC/appsettings.example.json" > "$CONFIG"
   CONFIGURED=0
 fi
 
@@ -75,7 +75,7 @@ echo
 if [ "$CONFIGURED" -eq 0 ]; then
   cat <<EOF
 Before starting, set your MQTT broker details in:
-  $LOCAL_CONFIG
+  $CONFIG
 
 Then enable and start the service:
   batocera-services enable batocera2mqtt
