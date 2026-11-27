@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Net.Sockets;
 
 namespace Batocera2Mqtt.Daemon.Models;
@@ -25,7 +26,12 @@ public sealed record DeviceInfo
 
   public string Model { get; }
 
-  public string SwVersion { get; } = "2026.9.0";
+  /// <summary>
+  /// Batocera2MQTT version, stamped into the assembly from package.json at build time.
+  /// </summary>
+  public string SwVersion { get; } =
+    typeof(DeviceInfo).Assembly
+      .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
 
   public string HwVersion { get; }
 

@@ -30,7 +30,7 @@ jobs:
       - run: npm ci
 
       - name: Build release tarball
-        run: ./scripts/package.sh "${GITHUB_REF_NAME#v}"
+        run: ./scripts/package.sh
 
       - name: Generate release notes
         run: >

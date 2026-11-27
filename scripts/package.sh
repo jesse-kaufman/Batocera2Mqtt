@@ -3,12 +3,12 @@
 # Builds a release tarball for distribution.
 #
 # Usage: ./package.sh [version]
-#   Version defaults to the current date (YYYY.M.D).
+#   Version defaults to the version in package.json.
 
 set -e
 
 APP_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-$(date +%Y.%-m.%-d)}"
+VERSION="${1:-$(node -p "require('$APP_ROOT/package.json').version")}"
 NAME="batocera2mqtt-$VERSION-linux-x64"
 STAGE="$APP_ROOT/package/$NAME"
 OUT="$APP_ROOT/package/$NAME.tar.gz"
@@ -17,7 +17,6 @@ echo "==> Publishing native x86_64 binary"
 rm -rf "$APP_ROOT/package"
 mkdir -p "$STAGE"
 dotnet publish "$APP_ROOT" -c Release -r linux-x64 --self-contained -o "$STAGE" \
-  -p:Version="$VERSION" \
   -p:DebugType=none > /dev/null
 
 rm -f "$STAGE"/*.dbg
