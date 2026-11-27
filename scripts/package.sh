@@ -17,6 +17,7 @@ echo "==> Publishing native x86_64 binary"
 rm -rf "$APP_ROOT/package"
 mkdir -p "$STAGE"
 dotnet publish "$APP_ROOT" -c Release -r linux-x64 --self-contained -o "$STAGE" \
+  -p:Version="$VERSION" \
   -p:DebugType=none > /dev/null
 
 rm -f "$STAGE"/*.dbg
