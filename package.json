@@ -1,6 +1,6 @@
 {
   "name": "Batocera2Mqtt-scripts",
-  "version": "2026.11.0",
+  "version": "2026.11.1",
   "private": true,
   "description": "Scripts for Batocera2MQTT",
   "type": "module",
