@@ -44,11 +44,15 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
   {
     var (memTotalKb, memAvailableKb) = ReadMemory();
     var (diskFree, diskTotal) = ReadDisk();
+    var load = ReadLoadAvg();
 
     return new SystemStatsPayload
     {
       Temperatures = ReadTemperatures(),
       CpuLoad = ReadCpuLoad(),
+      Load1 = load?.Load1,
+      Load5 = load?.Load5,
+      Load15 = load?.Load15,
       MemoryUsedPercent =
         memTotalKb > 0 ? Math.Round(100.0 * (memTotalKb - memAvailableKb) / memTotalKb, 1) : null,
       MemoryAvailableMb = memTotalKb > 0 ? memAvailableKb / 1024 : null,
@@ -119,6 +123,13 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
   }
 
   /// <summary>
+  /// Reads load averages from <c>/proc/loadavg</c>.
+  /// </summary>
+  /// <returns>1, 5 and 15 minute load averages, or null if unreadable.</returns>
+  private (double Load1, double Load5, double Load15)? ReadLoadAvg() =>
+    ParseLoadAvg(ReadTrimmed(Path.Combine(procRoot, "loadavg")));
+
+  /// <summary>
   /// Reads free and total space on the data partition.
   /// </summary>
   /// <returns>Free and total bytes, or zeroes if unreadable.</returns>
@@ -179,6 +190,25 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
     var total = current.Total - previous.Total;
     var idle = current.Idle - previous.Idle;
     return total <= 0 ? null : Math.Round(100.0 * (total - idle) / total, 1);
+  }
+
+  /// <summary>
+  /// Parses the first three fields of <c>/proc/loadavg</c>.
+  /// </summary>
+  /// <param name="loadavg">File contents (e.g. <c>0.52 0.58 0.59 1/345 12345</c>).</param>
+  /// <returns>1, 5 and 15 minute load averages, or null if invalid.</returns>
+  internal static (double Load1, double Load5, double Load15)? ParseLoadAvg(string? loadavg)
+  {
+    var fields = loadavg?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    if (fields is null || fields.Length < 3)
+      return null;
+
+    return
+      double.TryParse(fields[0], CultureInfo.InvariantCulture, out var load1)
+      && double.TryParse(fields[1], CultureInfo.InvariantCulture, out var load5)
+      && double.TryParse(fields[2], CultureInfo.InvariantCulture, out var load15)
+      ? (load1, load5, load15)
+      : null;
   }
 
   /// <summary>

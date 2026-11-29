@@ -126,6 +126,17 @@ public sealed class SystemStatsTests : IDisposable
     Assert.Null(SystemStatsReader.ParseCpuLine(line));
 
   [Fact]
+  public void ParseLoadAvg_reads_three_averages() =>
+    Assert.Equal((0.52, 1.5, 12.04), SystemStatsReader.ParseLoadAvg("0.52 1.50 12.04 1/345 12345"));
+
+  [Theory]
+  [InlineData(null)]
+  [InlineData("0.52 0.58")]
+  [InlineData("0.52 abc 0.59 1/345 12345")]
+  public void ParseLoadAvg_rejects_invalid_input(string? loadavg) =>
+    Assert.Null(SystemStatsReader.ParseLoadAvg(loadavg));
+
+  [Fact]
   public void CpuLoadBetween_returns_null_when_no_time_passed() =>
     Assert.Null(SystemStatsReader.CpuLoadBetween((10, 100), (10, 100)));
 

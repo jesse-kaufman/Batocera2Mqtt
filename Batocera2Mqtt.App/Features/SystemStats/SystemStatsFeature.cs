@@ -59,6 +59,25 @@ public sealed class SystemStatsFeature(DeviceConfig deviceIdentity, SystemStatsR
       }
     ),
     //
+    // Load average (sensor; 5 and 15 minute values as attributes)
+    //
+    Entity.Create(
+      "load_average",
+      new DiscoverySensor
+      {
+        Name = "Load average",
+        EntityCategory = "diagnostic",
+        Icon = "mdi:gauge",
+        StateTopic = deviceIdentity.StatsTopic,
+        ValueTemplate = "{{ value_json.load_1 }}",
+        StateClass = "measurement",
+        SuggestedDisplayPrecision = 2,
+        JsonAttributesTopic = deviceIdentity.StatsTopic,
+        JsonAttributesTemplate =
+          "{{ {'load_5': value_json.load_5, 'load_15': value_json.load_15} | tojson }}",
+      }
+    ),
+    //
     // Memory used (sensor)
     //
     Entity.Create(

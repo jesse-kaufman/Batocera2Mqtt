@@ -18,6 +18,18 @@ public sealed record SystemStatsPayload
   /// </summary>
   public double? CpuLoad { get; init; }
 
+  /// <summary>
+  /// Load averages over 1, 5 and 15 minutes from <c>/proc/loadavg</c>.
+  /// </summary>
+  [JsonPropertyName("load_1")]
+  public double? Load1 { get; init; }
+
+  [JsonPropertyName("load_5")]
+  public double? Load5 { get; init; }
+
+  [JsonPropertyName("load_15")]
+  public double? Load15 { get; init; }
+
   public double? MemoryUsedPercent { get; init; }
   public long? MemoryAvailableMb { get; init; }
   public long? MemoryTotalMb { get; init; }
