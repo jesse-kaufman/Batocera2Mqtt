@@ -97,6 +97,7 @@ public sealed partial class PowerEventHandlers(
       PlatformManufacturer = null,
       PlatformHardwareType = null,
       PlatformReleaseYear = null,
+      PlatformGameCount = null,
       Screensaver = false,
       BackdropSource = null,
       LastGameEnd = state == DeviceState.Playing ? DateTime.UtcNow : current.LastGameEnd,

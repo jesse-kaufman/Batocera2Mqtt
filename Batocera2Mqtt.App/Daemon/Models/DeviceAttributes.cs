@@ -23,6 +23,11 @@ public sealed record DeviceAttributes
   public string? PlatformHardwareType { get; init; }
   public int? PlatformReleaseYear { get; init; }
 
+  /// <summary>
+  /// Number of games shown in the platform's game list (hidden games left out).
+  /// </summary>
+  public int? PlatformGameCount { get; init; }
+
   // Details of the selected game (also the running game while playing).
   public string? GameDescription { get; init; }
   public string? GameGenre { get; init; }

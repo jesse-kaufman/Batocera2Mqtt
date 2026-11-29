@@ -26,8 +26,9 @@ public sealed partial class CurrentGameEventHandlers(
 )
 {
   /// <summary>
-  /// Platforms fetched from the API, by platform ID. Only the descriptive
-  /// fields are used, which don't change while ES is running.
+  /// Platforms fetched from the API, by platform ID. Descriptive fields don't
+  /// change while ES is running; game counts can (favorites, last played), so
+  /// <c>system-selected</c> refreshes the entry.
   /// </summary>
   private readonly ConcurrentDictionary<string, GameSystem> _platformCache = new(
     StringComparer.Ordinal
@@ -57,7 +58,7 @@ public sealed partial class CurrentGameEventHandlers(
   public async Task HandlePlatformSelectedAsync(string[] args, CancellationToken ct)
   {
     var platformId = args[0];
-    var platform = await GetPlatformAsync(platformId, ct);
+    var platform = await GetPlatformAsync(platformId, ct, refresh: true);
 
     device.Update(
       DeviceState.Idle,
@@ -372,16 +373,23 @@ public sealed partial class CurrentGameEventHandlers(
   /// </summary>
   /// <param name="platformId">Platform ID.</param>
   /// <param name="ct">Cancellation token.</param>
-  /// <returns>Platform, or null if the API lookup failed.</returns>
-  private async Task<GameSystem?> GetPlatformAsync(string platformId, CancellationToken ct)
+  /// <param name="refresh">Fetch from the API even when cached, for a current game count.</param>
+  /// <returns>Platform (the cached one if a refresh failed), or null if the API lookup failed.</returns>
+  private async Task<GameSystem?> GetPlatformAsync(
+    string platformId,
+    CancellationToken ct,
+    bool refresh = false
+  )
   {
-    if (_platformCache.TryGetValue(platformId, out var cached))
+    var hasCached = _platformCache.TryGetValue(platformId, out var cached);
+    if (hasCached && !refresh)
       return cached;
 
     var platform = await api.GetGameSystemAsync(platformId, ct);
-    if (platform is not null)
-      _platformCache[platformId] = platform;
+    if (platform is null)
+      return cached;
 
+    _platformCache[platformId] = platform;
     return platform;
   }
 
@@ -417,6 +425,7 @@ public sealed partial class CurrentGameEventHandlers(
       PlatformManufacturer = NullIfEmpty(platform?.Manufacturer),
       PlatformHardwareType = NullIfEmpty(platform?.HardwareType),
       PlatformReleaseYear = platform?.ReleaseYear,
+      PlatformGameCount = platform?.VisibleGameCount,
     };
 
   /// <summary>
