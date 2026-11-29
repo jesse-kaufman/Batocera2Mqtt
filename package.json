@@ -10,6 +10,7 @@
     "lint": "npm run type && oxlint . && oxfmt --check .",
     "lint:fix": "npm run lint && oxlint . --fix && oxfmt .",
     "build": "dotnet build",
+    "test": "dotnet test",
     "package": "./scripts/package.sh",
     "release": "tsx scripts/release.ts"
   },
