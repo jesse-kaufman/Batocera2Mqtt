@@ -18,6 +18,8 @@ public sealed partial class RemoteFeature
     ("right", "D-pad Right", "mdi:arrow-right-bold"),
     ("a", "A", "mdi:alpha-a-circle"),
     ("b", "B", "mdi:alpha-b-circle"),
+    ("x", "X", "mdi:alpha-x-circle"),
+    ("y", "Y", "mdi:alpha-y-circle"),
     ("start", "Start", "mdi:menu"),
     ("select", "Select", "mdi:dots-horizontal"),
     ("pageup", "Page up (L1)", "mdi:chevron-double-up"),
