@@ -74,6 +74,7 @@ public sealed partial class CurrentGameEventHandlers(
     );
 
     await images.PublishPlatformLogoAsync(
+      platformId,
       await imageHelper.FindPlatformLogoAsync(platformId, ct),
       ct
     );
@@ -160,6 +161,7 @@ public sealed partial class CurrentGameEventHandlers(
 
     // Unchanged while scrolling the collections list, so only published on backing out.
     await images.PublishPlatformLogoAsync(
+      CustomCollectionsGroupId,
       await imageHelper.FindPlatformLogoAsync(CustomCollectionsGroupId, ct),
       ct
     );
@@ -279,7 +281,7 @@ public sealed partial class CurrentGameEventHandlers(
         token => imageHelper.GetGameBackdropAsync(platformId, gameId, token),
         ct
       );
-      await images.PublishPlatformLogoAsync(logo, ct);
+      await images.PublishPlatformLogoAsync(platformId, logo, ct);
       return;
     }
 
@@ -292,7 +294,7 @@ public sealed partial class CurrentGameEventHandlers(
     await Task.WhenAll(
       images.PublishSelectedGameAsync(cover, backdrop, ct),
       images.PublishCurrentGameCoverAsync(cover, ct),
-      images.PublishPlatformLogoAsync(logo, ct)
+      images.PublishPlatformLogoAsync(platformId, logo, ct)
     );
   }
 

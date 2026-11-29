@@ -67,6 +67,12 @@ public sealed record DeviceAttributes
   /// </summary>
   public string? BackdropSource { get; init; }
 
+  /// <summary>
+  /// Platform the selected platform logo is for, or null while it holds the
+  /// default image (the theme has no logo for the platform).
+  /// </summary>
+  public string? PlatformLogoSource { get; init; }
+
   public DateTime? LastGameStart { get; init; }
   public DateTime? LastGameEnd { get; init; }
   public ImmutableSortedDictionary<string, string> ConnectedControllers { get; init; } =

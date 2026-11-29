@@ -13,7 +13,7 @@ namespace Batocera2Mqtt.Daemon.Images;
 /// </summary>
 /// <param name="mqtt">MQTT connection for publishing.</param>
 /// <param name="deviceIdentity">Device identity for the image topics.</param>
-/// <param name="device">Device state, for the <c>backdrop_source</c> attribute.</param>
+/// <param name="device">Device state, for the <c>backdrop_source</c> and <c>platform_logo_source</c> attributes.</param>
 /// <param name="options">App options holding the default image path.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class ImagePublisher(
@@ -313,12 +313,28 @@ public sealed partial class ImagePublisher(
 
   /// <summary>
   /// Publishes the logo for the selected platform, falling back to the default image
-  /// when the theme has no matching logo.
+  /// when the theme has no matching logo, and sets the <c>platform_logo_source</c>
+  /// attribute to match: the platform ID, or null for the default image.
   /// </summary>
+  /// <param name="platformId">Platform the logo is for.</param>
   /// <param name="platformLogoPath">Platform logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  public Task PublishPlatformLogoAsync(string? platformLogoPath, CancellationToken ct) =>
-    PublishLogoAsync(deviceIdentity.SelectedPlatformLogoTopic, platformLogoPath, ct);
+  public async Task PublishPlatformLogoAsync(
+    string? platformId,
+    string? platformLogoPath,
+    CancellationToken ct
+  )
+  {
+    var isLogo = await PublishLogoAsync(
+      deviceIdentity.SelectedPlatformLogoTopic,
+      platformLogoPath,
+      ct
+    );
+
+    var source = isLogo ? platformId : null;
+    if (device.Attributes.PlatformLogoSource != source)
+      device.Update(null, a => a with { PlatformLogoSource = source });
+  }
 
   /// <summary>
   /// Publishes the logo for the platform of the game shown by the screensaver,
@@ -336,7 +352,12 @@ public sealed partial class ImagePublisher(
   /// <param name="topic">Topic to publish on.</param>
   /// <param name="platformLogoPath">Platform logo path or null if not found.</param>
   /// <param name="ct">Cancellation token.</param>
-  private async Task PublishLogoAsync(string topic, string? platformLogoPath, CancellationToken ct)
+  /// <returns>True if the logo was published, false if it fell back to the default image.</returns>
+  private async Task<bool> PublishLogoAsync(
+    string topic,
+    string? platformLogoPath,
+    CancellationToken ct
+  )
   {
     byte[]? logo = null;
     if (platformLogoPath is not null)
@@ -352,6 +373,7 @@ public sealed partial class ImagePublisher(
     }
 
     await PublishAsync(topic, logo, platformLogoPath ?? "platform logo", ct);
+    return logo is not null;
   }
 
   /// <summary>
@@ -362,7 +384,7 @@ public sealed partial class ImagePublisher(
   {
     await PublishAsync(deviceIdentity.CurrentGameImageTopic, null, "current game cover", ct);
     await PublishSelectedGameAsync(null, null, ct);
-    await PublishAsync(deviceIdentity.SelectedPlatformLogoTopic, null, "platform logo", ct);
+    await PublishPlatformLogoAsync(null, null, ct);
     await PublishAsync(
       deviceIdentity.ScreensaverGameImageTopic,
       null,
