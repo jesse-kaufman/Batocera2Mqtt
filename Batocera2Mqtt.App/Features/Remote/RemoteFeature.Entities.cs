@@ -20,8 +20,8 @@ public sealed partial class RemoteFeature
     ("b", "B", "mdi:alpha-b-circle"),
     ("start", "Start", "mdi:menu"),
     ("select", "Select", "mdi:dots-horizontal"),
-    ("pageup", "Page up", "mdi:chevron-double-up"),
-    ("pagedown", "Page down", "mdi:chevron-double-down"),
+    ("pageup", "Page up (L1)", "mdi:chevron-double-up"),
+    ("pagedown", "Page down (R1)", "mdi:chevron-double-down"),
   ];
 
   /// <inheritdoc/>
