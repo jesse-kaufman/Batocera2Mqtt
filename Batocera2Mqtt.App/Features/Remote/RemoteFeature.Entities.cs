@@ -7,7 +7,8 @@ public sealed partial class RemoteFeature
 {
   /// <summary>
   /// Inputs that get a button: ID suffix, name and icon. Others can be sent with
-  /// an <c>input:&lt;name&gt;</c> command.
+  /// an <c>input:&lt;name&gt;</c> command. With ES's default button layout, B is
+  /// confirm and A is back.
   /// </summary>
   private static readonly (string Input, string Name, string Icon)[] Buttons =
   [
