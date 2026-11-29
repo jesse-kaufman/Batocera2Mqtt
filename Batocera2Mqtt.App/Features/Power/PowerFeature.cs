@@ -55,7 +55,11 @@ public sealed partial class PowerFeature(
     };
 
   /// <inheritdoc />
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken)
+  public Task HandleCommandAsync(
+    BatoceraCommand command,
+    string? argument,
+    CancellationToken stoppingToken
+  )
   {
     LogCommandReceived(command);
     return commandRunner.RunAsync(command, stoppingToken);

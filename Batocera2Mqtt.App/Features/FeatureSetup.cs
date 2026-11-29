@@ -4,6 +4,7 @@ using Batocera2Mqtt.Features.Achievements;
 using Batocera2Mqtt.Features.CurrentGame;
 using Batocera2Mqtt.Features.GameControllers;
 using Batocera2Mqtt.Features.Power;
+using Batocera2Mqtt.Features.Remote;
 using Batocera2Mqtt.Features.Screensaver;
 using Batocera2Mqtt.Features.Settings;
 using Batocera2Mqtt.Features.SystemState;
@@ -24,6 +25,7 @@ public static class FeatureSetup
       .AddSingleton<IFeature, CurrentGameFeature>()
       .AddSingleton<IFeature, SystemStateFeature>()
       .AddSingleton<IFeature, PowerFeature>()
+      .AddSingleton<IFeature, RemoteFeature>()
       .AddSingleton<IFeature, ScreensaverFeature>()
       .AddSingleton<IFeature, SettingsFeature>()
       .AddSingleton<IFeature, SystemStatsFeature>()

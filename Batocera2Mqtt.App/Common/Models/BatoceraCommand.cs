@@ -8,4 +8,5 @@ public enum BatoceraCommand
   Shutdown,
   Reboot,
   Quit,
+  Input,
 }

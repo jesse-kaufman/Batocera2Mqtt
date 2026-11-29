@@ -40,7 +40,11 @@ public interface IFeature
   /// Handles incoming command for feature.
   /// </summary>
   /// <param name="command">Command type.</param>
+  /// <param name="argument">Text after the first <c>:</c> in the payload (e.g. <c>down</c> in <c>input:down</c>), or null.</param>
   /// <param name="stoppingToken">Cancellation token.</param>
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken) =>
-    Task.CompletedTask;
+  public Task HandleCommandAsync(
+    BatoceraCommand command,
+    string? argument,
+    CancellationToken stoppingToken
+  ) => Task.CompletedTask;
 }

@@ -43,6 +43,9 @@ hardware it runs on. The EmulationStation events and API keep their own names.
 - Quit game
 - Reboot
 - Shutdown
+- Controller inputs: up, down, left, right, A, B, start, select, page up, page down. Any input in
+  EmulationStation's controller mapping can also be sent by publishing `input:<name>` (e.g.
+  `input:l2`) to the command topic
 
 ## How it works
 
@@ -61,8 +64,8 @@ Platform logos come from the theme's logo folder instead.
 `EmulationStation (event script) ─▶ FIFO ─▶ daemon ◀─▶ EmulationStation API`
 
 The reverse path works too: buttons pressed in Home Assistant publish a command over MQTT, which the
-daemon picks up and runs on the device: shutdown and reboot run a shell command, and quit game goes
-through the EmulationStation API.
+daemon picks up and runs on the device: shutdown and reboot run a shell command, and quit game and
+controller inputs go through the EmulationStation API.
 
 `Home Assistant (buttons) ─▶ MQTT ─▶ daemon ─▶ Batocera (shell command or ES API)`
 

@@ -52,7 +52,11 @@ public sealed partial class CurrentGameFeature(
     };
 
   /// <inheritdoc />
-  public Task HandleCommandAsync(BatoceraCommand command, CancellationToken stoppingToken)
+  public Task HandleCommandAsync(
+    BatoceraCommand command,
+    string? argument,
+    CancellationToken stoppingToken
+  )
   {
     LogCommandReceived(command);
     return esClient.QuitGameAsync(stoppingToken);

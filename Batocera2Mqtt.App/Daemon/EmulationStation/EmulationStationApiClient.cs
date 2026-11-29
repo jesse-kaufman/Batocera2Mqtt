@@ -20,6 +20,28 @@ public sealed partial class EmulationStationApiClient(
   /// <param name="ct">Cancellation token.</param>
   public Task QuitGameAsync(CancellationToken ct = default) => DoGetCommandAsync("emukill", ct);
 
+  /// <summary>
+  /// Sends a controller input to EmulationStation, as if the button was pressed.
+  /// </summary>
+  /// <param name="input">Input name from the controller mapping (e.g. <c>down</c>, <c>a</c>).</param>
+  /// <param name="ct">Cancellation token.</param>
+  /// <returns>True if successful, otherwise false.</returns>
+  public Task<bool> SendInputAsync(string input, CancellationToken ct = default)
+  {
+    var uri = new Uri("input", UriKind.Relative);
+    return TryRequestAsync(
+      async () =>
+      {
+        using var content = new StringContent(input, System.Text.Encoding.UTF8, "text/plain");
+        using var response = await http.PostAsync(uri, content, ct);
+        response.EnsureSuccessStatusCode();
+        return true;
+      },
+      "input",
+      ct
+    );
+  }
+
   //
   // --- Game System Methods---
   //
