@@ -43,7 +43,7 @@ hardware it runs on. The EmulationStation events and API keep their own names.
 - Quit game
 - Reboot
 - Shutdown
-- Controller inputs: up, down, left, right, A, B, start, select, page up, page down. Any input in
+- Controller inputs: up, down, left, right, A, B, start, select, page up (L1), page down (R1). Any input in
   EmulationStation's controller mapping can also be sent by publishing `input:<name>` (e.g.
   `input:l2`) to the command topic
 
