@@ -12,10 +12,10 @@ public sealed partial class RemoteFeature
   /// </summary>
   private static readonly (string Input, string Name, string Icon)[] Buttons =
   [
-    ("up", "Up", "mdi:arrow-up-bold"),
-    ("down", "Down", "mdi:arrow-down-bold"),
-    ("left", "Left", "mdi:arrow-left-bold"),
-    ("right", "Right", "mdi:arrow-right-bold"),
+    ("up", "D-pad Up", "mdi:arrow-up-bold"),
+    ("down", "D-pad Down", "mdi:arrow-down-bold"),
+    ("left", "D-pad Left", "mdi:arrow-left-bold"),
+    ("right", "D-pad Right", "mdi:arrow-right-bold"),
     ("a", "A", "mdi:alpha-a-circle"),
     ("b", "B", "mdi:alpha-b-circle"),
     ("start", "Start", "mdi:menu"),
