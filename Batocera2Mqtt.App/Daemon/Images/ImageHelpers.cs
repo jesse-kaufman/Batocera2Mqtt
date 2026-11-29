@@ -208,7 +208,11 @@ public partial class ImageHelpers(
     CancellationToken ct
   )
   {
-    var cached = Path.Combine(options.LogoCacheDirectory, $"{platformId}.png");
+    // canvas size in the name, so logos cached at an older size are converted again
+    var cached = Path.Combine(
+      options.LogoCacheDirectory,
+      $"{platformId}-{SvgConverter.LogoWidth}x{SvgConverter.LogoHeight}.png"
+    );
     if (
       File.Exists(cached)
       && File.GetLastWriteTimeUtc(cached) >= File.GetLastWriteTimeUtc(svgPath)

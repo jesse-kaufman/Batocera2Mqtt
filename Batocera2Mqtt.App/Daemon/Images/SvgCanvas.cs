@@ -4,37 +4,39 @@ using System.Xml.Linq;
 namespace Batocera2Mqtt.Daemon.Images;
 
 /// <summary>
-/// Wraps an SVG in a square canvas with the artwork scaled to fit and centred.
-/// Theme logos are wide, so rendering them straight to a square leaves the image
-/// pinned to a corner; wrapping does the centring before rsvg-convert runs.
+/// Wraps an SVG in a fixed-size canvas with the artwork scaled to fit and centred,
+/// so every logo has the same shape whatever its own proportions. Rendering
+/// straight to the canvas size would pin artwork of a different shape to a
+/// corner; wrapping does the centring before rsvg-convert runs.
 /// </summary>
-public static class SvgSquare
+public static class SvgCanvas
 {
   /// <summary>
-  /// Builds a square SVG containing the source artwork, centred.
+  /// Builds an SVG of the given size containing the source artwork, centred.
   /// </summary>
   /// <param name="svgPath">Path to the source SVG.</param>
-  /// <param name="size">Width and height of the square canvas.</param>
+  /// <param name="width">Canvas width.</param>
+  /// <param name="height">Canvas height.</param>
   /// <returns>SVG markup, or null when the source has no usable dimensions.</returns>
-  public static string? Wrap(string svgPath, int size)
+  public static string? Wrap(string svgPath, int width, int height)
   {
     var svg = XDocument.Load(svgPath).Root;
     if (svg is null)
       return null;
 
-    var (width, height) = ReadDimensions(svg);
-    if (width <= 0 || height <= 0)
+    var (artWidth, artHeight) = ReadDimensions(svg);
+    if (artWidth <= 0 || artHeight <= 0)
       return null;
 
-    // Squaring is done by sizing the canvas and letting preserveAspectRatio fit
+    // Fitting is done by sizing the canvas and letting preserveAspectRatio fit
     // the viewBox into it. An existing viewBox must be left alone: theme logos
     // often use a non-zero origin (snes.svg starts at -236,381), and replacing
     // it with "0 0 w h" moves the artwork off-canvas entirely.
     if (svg.Attribute("viewBox") is null)
-      svg.SetAttributeValue("viewBox", $"0 0 {Format(width)} {Format(height)}");
+      svg.SetAttributeValue("viewBox", $"0 0 {Format(artWidth)} {Format(artHeight)}");
 
-    svg.SetAttributeValue("width", size);
-    svg.SetAttributeValue("height", size);
+    svg.SetAttributeValue("width", width);
+    svg.SetAttributeValue("height", height);
     svg.SetAttributeValue("preserveAspectRatio", "xMidYMid meet");
 
     return svg.ToString(SaveOptions.DisableFormatting);
