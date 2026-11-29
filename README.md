@@ -8,8 +8,8 @@ box shows up as a device in Home Assistant.
 ### Home Assistant sensors
 
 _Platform_ means what a game runs on (a console, arcade board, computer, etc.), which Batocera and
-EmulationStation call a "system". Here, _system_ means Batocera itself and _host_ means the
-hardware it runs on. The EmulationStation events and API keep their own names.
+EmulationStation call a "system". Here, _system_ means Batocera itself and _host_ means the hardware
+it runs on. The EmulationStation events and API keep their own names.
 
 - System state (`off`, `idle`, `playing`, `rebooting`, `screensaver`, or `sleeping`)
 - Current game title
@@ -19,8 +19,8 @@ hardware it runs on. The EmulationStation events and API keep their own names.
   favorite, play count, play time, last played
 - Selected platform name
 - Selected platform logo
-- Game backdrop: fan art, screenshot or title screen of the game being shown (running, selected,
-  or the screensaver's), plus a `backdrop_source` attribute naming which one it is
+- Game backdrop: fan art, screenshot or title screen of the game being shown (running, selected, or
+  the screensaver's), plus a `backdrop_source` attribute naming which one it is
 - Screenshot of the running game (first ~30 seconds after it starts, then every
   `App.ScreenshotInterval` seconds)
 - Selected platform details: manufacturer, hardware type, release year
@@ -43,15 +43,15 @@ hardware it runs on. The EmulationStation events and API keep their own names.
 - Quit game
 - Reboot
 - Shutdown
-- Controller inputs: up, down, left, right, A, B, start, select, page up (L1), page down (R1). Any input in
-  EmulationStation's controller mapping can also be sent by publishing `input:<name>` (e.g.
+- Controller inputs: up, down, left, right, A, B, start, select, page up (L1), page down (R1). Any
+  input in EmulationStation's controller mapping can also be sent by publishing `input:<name>` (e.g.
   `input:l2`) to the command topic
 
 ## How it works
 
-EmulationStation calls a shell script on every event (game start/end, platform selected, screensaver,
-controller connect, etc). That script writes a line to a named pipe, which the daemon reads and
-turns into MQTT state updates, using Home Assistant's MQTT discovery so entities appear
+EmulationStation calls a shell script on every event (game start/end, platform selected,
+screensaver, controller connect, etc). That script writes a line to a named pipe, which the daemon
+reads and turns into MQTT state updates, using Home Assistant's MQTT discovery so entities appear
 automatically without any YAML on the HA side.
 
 `EmulationStation (event script) ─▶ FIFO ─▶ daemon ─▶ MQTT ─▶ Home Assistant`
@@ -81,9 +81,9 @@ directory:
 
 This copies the binary and scripts to `/userdata/system/batocera2mqtt`, symlinks the event forwarder
 into every EmulationStation event directory, and installs a Batocera service. On first install it
-also generates `appsettings.json` with a device ID and MQTT client ID derived from the
-hostname (with a random suffix, so nothing collides if you run more than one box). Fill in your
-broker details there, then:
+also generates `appsettings.json` with a device ID and MQTT client ID derived from the hostname
+(with a random suffix, so nothing collides if you run more than one box). Fill in your broker
+details there, then:
 
 ```sh
 batocera-services enable batocera2mqtt
@@ -95,10 +95,10 @@ Upgrading from a release that used `appsettings.local.json` moves it to `appsett
 
 ## Configuration
 
-Settings live in `appsettings.json`, which is yours and is never overwritten by an upgrade.
-Anything left out falls back to a built-in default. `appsettings.example.json` lists every
-setting with its default, and is refreshed on each upgrade. Any setting can also be set as an
-environment variable (`Mqtt__Password=...`, etc), which takes precedence over the file.
+Settings live in `appsettings.json`, which is yours and is never overwritten by an upgrade. Anything
+left out falls back to a built-in default. `appsettings.example.json` lists every setting with its
+default, and is refreshed on each upgrade. Any setting can also be set as an environment variable
+(`Mqtt__Password=...`, etc), which takes precedence over the file.
 
 **Key settings:**
 
@@ -120,8 +120,8 @@ environment variable (`Mqtt__Password=...`, etc), which takes precedence over th
   - Safe to delete; covers are converted again on demand
 - `App.BackdropMediaTypes`
   - Media to use for the game backdrop, in order of preference, as a comma-separated list
-  - Default `FanArt,Image,TitleShot` (`Image` is the screenshot); e.g. `TitleShot,FanArt` to
-    prefer title screens
+  - Default `FanArt,Image,TitleShot` (`Image` is the screenshot); e.g. `TitleShot,FanArt` to prefer
+    title screens
 - `App.ScreenshotInterval`
   - Seconds between screenshots of the running game (default `60`); `0` turns them off
   - Captured with Batocera's `/usr/bin/ffmpeg` (X11), shrunk to 960px JPEG
@@ -163,9 +163,9 @@ environment variable (`Mqtt__Password=...`, etc), which takes precedence over th
 
 The daemon targets .NET 10 and is normally cross-compiled and pushed to a real device rather than
 run locally, since it talks to `mkfifo`, `rsvg-convert`, the EmulationStation API, and
-Batocera-specific paths that don't exist on a dev machine. For local testing,
-copy `appsettings.example.json` to `appsettings.json` (git-ignored) and fill in your broker
-details; `appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
+Batocera-specific paths that don't exist on a dev machine. For local testing, copy
+`appsettings.example.json` to `appsettings.json` (git-ignored) and fill in your broker details;
+`appsettings.Development.json` points the FIFO at `/tmp/batocera2mqtt.fifo`; `docs/SAMPLE_EVENTS`
 has example event lines in the same `name|arg|arg` format the real event scripts write, which you
 can pipe in by hand to exercise event handling without EmulationStation (with no ES API available,
 game and platform details fall back to the event arguments):
