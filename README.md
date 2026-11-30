@@ -159,6 +159,10 @@ default, and is refreshed on each upgrade. Any setting can also be set as an env
 | ✅  | `controller-connected`    | `0:` Device path of connected controller                    | **Controller connected.**                                                  |
 | ✅  | `controller-disconnected` | `0:` Device path of disconnected controller                 | **Controller disconnected.**                                               |
 
+## Home Assistant
+
+![Batocera Device](docs/images/home-assistant-device.jpg)
+
 ## Development
 
 The daemon targets .NET 10 and is normally cross-compiled and pushed to a real device rather than
