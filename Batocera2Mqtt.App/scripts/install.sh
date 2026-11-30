@@ -14,7 +14,6 @@ TARGET="/userdata/system/batocera2mqtt"
 SERVICES="/userdata/system/services"
 SRC="$(cd "$(dirname "$0")" && pwd)"
 CONFIG="$TARGET/appsettings.json"
-LEGACY_CONFIG="$TARGET/appsettings.local.json"
 
 echo "==> Installing to $TARGET"
 mkdir -p "$TARGET/scripts" "$SERVICES"
@@ -33,14 +32,6 @@ chmod +x "$TARGET/batocera2mqtt" "$TARGET/install.sh" \
 
 echo "==> Linking event scripts"
 "$TARGET/scripts/install-events.sh" > /dev/null
-
-# Before 2026.11.26 user settings lived in appsettings.local.json, layered over
-# a release-owned appsettings.json. Defaults now live in the binary, so the
-# user's file is all that is needed.
-if [ -f "$LEGACY_CONFIG" ]; then
-  echo "==> Moving $LEGACY_CONFIG to $CONFIG"
-  mv "$LEGACY_CONFIG" "$CONFIG"
-fi
 
 if [ -f "$CONFIG" ]; then
   echo "==> Keeping existing $CONFIG"
