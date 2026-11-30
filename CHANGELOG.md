@@ -7,7 +7,26 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## 2026.11.1 - _28 November 2026_
+## [2026.11.2](https://github.com/jesse-kaufman/Batocera2Mqtt/compare/v2026.11.1...2026.11.2) - _30 November 2026_
+
+### New features
+
+- add load average sensor
+- publish game count with platforms/collections
+- indicate if platform logo image is the default fallback
+- add buttons for d-pad, a, b, x, y, select, start, and page up/down input events
+- **remote:** add `x`/`y` button support
+
+### Improvements
+
+- use 2:1 aspect ratio for platform logo instead of square
+- add L1/R1 to page up/down for clarity
+- **remote:** rename d-pad inputs so they get sorted together
+- install event handler script for `settings-changed`, `controls-changed`, and `config-changed`
+
+_[View all changes in 2026.11.2 »](https://github.com/jesse-kaufman/Batocera2Mqtt/compare/v2026.11.1...2026.11.2)_
+
+## v2026.11.1 - _28 November 2026_
 
 ### New features
 
@@ -34,8 +53,7 @@ prefixes.
 - add Batocera service wrapper script
 - add package.sh and install.sh scripts
 - improve readability of console output
-- run actual commands when receiving quit/shutdown/reboot events and allow overriding in
-  appsettings.local.json
+- run actual commands when receiving quit/shutdown/reboot events and allow overriding in appsettings.local.json
 - add support for current game cover image entity
 - add support for selected system logo image entity
 - **controllers:** add "Connected Controllers" sensor
@@ -74,8 +92,7 @@ prefixes.
 - set StateTopic in DiscoveryPublisher instead of per sensor
 - use record class for SensorDiscovery to simplify optional property setting
 - read device ID and name from settings and provide defaults
-- clean up duplicated code and improve separation of concerns in discovery publish and device info
-  process
+- clean up duplicated code and improve separation of concerns in discovery publish and device info process
 - improve consistency of naming with game systems
 - remove Screensaver = false in device attributes when sending game state updates
 - add icon for Current Game sensor
@@ -83,8 +100,7 @@ prefixes.
 - use strongly-typed config for MQTT options
 - use strongly-typed options instead of reading configuration directly with IConfiguration
 - organize and make Program.cs easier to read
-- hoist announce logic to ISensorFeature and store sensor configuration on Sensors property for
-  reduced duplication
+- hoist announce logic to ISensorFeature and store sensor configuration on Sensors property for reduced duplication
 - rename ISensorFeature to IFeature to better represent the interface purpose
 - add async/await to methods with more than a single awaitable call
 - merge files in Common/Events with Daemon directory for better encapsulation
@@ -96,13 +112,11 @@ prefixes.
 - move DeviceIdentity into Models directory
 - move DeviceIdentity and SystemCatalog to Common for better organization
 - move game-systems.json to /Data for quicker access
-- move config defaults to appsettings.json for centralized management and to provide full settings
-  structure example
+- move config defaults to appsettings.json for centralized management and to provide full settings structure example
 - improve organization across project
 - break up Program.cs for better encapsulation
 - add support for button discovery and improve code reuse in discovery publishing
-- rename button/sensor discovery classes and move out of Discovery directory for flatter but
-  organized models directory
+- rename button/sensor discovery classes and move out of Discovery directory for flatter but organized models directory
 - organize discovery-related classes into Daemon/Discovery
 - move SystemInfo to Common/Models
 - flatten Features directory
@@ -211,8 +225,7 @@ prefixes.
 - replace copied sensor config with actual controller count sensor config
 - use ImmutableSortedSet instead of ImmutableHashSet for consistent ordering of controller list
 - use -v3 for base topic
-- move StateTopic to DiscoverySensor and initialize in DiscoverySensor() to prevent adding to button
-  entities
+- move StateTopic to DiscoverySensor and initialize in DiscoverySensor() to prevent adding to button entities
 - register PowerFeature
 - add async/await to UpdateAsync()
 - update registration of SystemCatalog to use new constructor arguments
@@ -220,8 +233,7 @@ prefixes.
 - use updated path to service script
 - improve error handling when unable to connect to MQTT
 - remove rename of binary in package.sh since it is lowercase now by default
-- re-apply env vars and CLI arguments after reading appsettings.local.json to preserve proper
-  precedence
+- re-apply env vars and CLI arguments after reading appsettings.local.json to preserve proper precedence
 - register DiscoveryImage in AppJsonContext
 - correct shape of discovery payload so entities appear in HA
 - **screensaver:** set screensaver attribute to false in HandleScreensaverStopAsync()
@@ -249,8 +261,7 @@ prefixes.
 - allow sending null for main sensor to avoid doubled name
 - ensure predictable entity IDs
 - ensure collections are in sentence case
-- set platform to collections group and publish group logo when backing out from game list in custom
-  collection
+- set platform to collections group and publish group logo when backing out from game list in custom collection
 - handle 'quit' events separately from 'shutdown' to prevent clearing of controller count
 - prevent service crash when publish to MQTT fails
 
