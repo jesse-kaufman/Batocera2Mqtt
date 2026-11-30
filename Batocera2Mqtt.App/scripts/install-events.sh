@@ -15,6 +15,9 @@ game-start
 game-end
 game-selected
 system-selected
+settings-changed
+config-changed
+controls-changed
 screensaver-start
 screensaver-stop
 controller-connected
