@@ -9,6 +9,8 @@
     "bump": "node ./scripts/bump.ts",
     "lint": "npm run type && oxlint . && oxfmt --check .",
     "lint:fix": "npm run lint && oxlint . --fix && oxfmt .",
+    "format": "csharpier check .",
+    "format:fix": "csharpier format .",
     "build": "dotnet build",
     "test": "dotnet test",
     "package": "./scripts/package.sh",
