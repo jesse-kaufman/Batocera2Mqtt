@@ -102,7 +102,11 @@ public class ApiJsonTests
   [Fact]
   public void Game_accepts_real_json_booleans()
   {
-    var json = GameJson.Replace("\"favorite\": \"true\"", "\"favorite\": true", StringComparison.Ordinal);
+    var json = GameJson.Replace(
+      "\"favorite\": \"true\"",
+      "\"favorite\": true",
+      StringComparison.Ordinal
+    );
 
     Assert.True(DeserializeGame(json).Favorite);
   }
@@ -110,7 +114,11 @@ public class ApiJsonTests
   [Fact]
   public void Game_invalid_boolean_throws()
   {
-    var json = GameJson.Replace("\"favorite\": \"true\"", "\"favorite\": \"yes\"", StringComparison.Ordinal);
+    var json = GameJson.Replace(
+      "\"favorite\": \"true\"",
+      "\"favorite\": \"yes\"",
+      StringComparison.Ordinal
+    );
 
     Assert.Throws<JsonException>(() => DeserializeGame(json));
   }

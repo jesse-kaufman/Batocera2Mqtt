@@ -17,9 +17,12 @@ public sealed class AchievementsEventHandlers(Device device)
   public Task HandleAchievementsAsync(string[] data, CancellationToken stoppingToken)
   {
     var _ = stoppingToken;
-    device.Update(
-      null,
-      a => a with { LastAchievement = string.Join(", ", data), LastAchievementAt = DateTime.UtcNow }
+    device.Update(null, a =>
+      a with
+      {
+        LastAchievement = string.Join(", ", data),
+        LastAchievementAt = DateTime.UtcNow,
+      }
     );
 
     return Task.CompletedTask;

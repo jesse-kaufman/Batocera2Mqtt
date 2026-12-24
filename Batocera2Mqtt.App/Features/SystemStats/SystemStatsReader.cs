@@ -272,8 +272,7 @@ public sealed partial class SystemStatsReader(string sysRoot, string procRoot, s
 
       foreach (var input in inputs)
       {
-        var label =
-          ReadTrimmed(input[..^"_input".Length] + "_label")
+        var label = ReadTrimmed(input[..^"_input".Length] + "_label")
           ?? Path.GetFileName(input)[..^"_input".Length];
 
         var classified = Classify(chip, label);

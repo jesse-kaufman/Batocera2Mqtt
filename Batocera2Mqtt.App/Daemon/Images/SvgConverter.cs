@@ -63,14 +63,13 @@ public sealed partial class SvgConverter(ILogger<SvgConverter> logger)
 
       Directory.CreateDirectory(Path.GetDirectoryName(pngPath)!);
 
-      using var process =
-        Process.Start(
-          new ProcessStartInfo("rsvg-convert", args)
-          {
-            RedirectStandardError = true,
-            RedirectStandardInput = wrappedSvg is not null,
-          }
-        ) ?? throw new InvalidOperationException("Could not start rsvg-convert");
+      using var process = Process.Start(
+        new ProcessStartInfo("rsvg-convert", args)
+        {
+          RedirectStandardError = true,
+          RedirectStandardInput = wrappedSvg is not null,
+        }
+      ) ?? throw new InvalidOperationException("Could not start rsvg-convert");
 
       if (wrappedSvg is not null)
       {

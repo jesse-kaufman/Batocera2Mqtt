@@ -94,14 +94,13 @@ public sealed partial class CoverResizer(AppOptions options, ILogger<CoverResize
 
     try
     {
-      using var process =
-        Process.Start(
-          new ProcessStartInfo("ffmpeg", GetFfmpegArgs(tempPath, maxSize))
-          {
-            RedirectStandardInput = true,
-            RedirectStandardError = true,
-          }
-        ) ?? throw new InvalidOperationException("Could not start ffmpeg");
+      using var process = Process.Start(
+        new ProcessStartInfo("ffmpeg", GetFfmpegArgs(tempPath, maxSize))
+        {
+          RedirectStandardInput = true,
+          RedirectStandardError = true,
+        }
+      ) ?? throw new InvalidOperationException("Could not start ffmpeg");
 
       // Read stderr while writing stdin so neither pipe fills up and blocks ffmpeg.
       var stderrTask = process.StandardError.ReadToEndAsync(ct);

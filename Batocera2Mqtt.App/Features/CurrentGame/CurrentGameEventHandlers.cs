@@ -60,17 +60,15 @@ public sealed partial class CurrentGameEventHandlers(
     var platformId = args[0];
     var platform = await GetPlatformAsync(platformId, ct, refresh: true);
 
-    device.Update(
-      DeviceState.Idle,
-      a =>
-        (
-          WithPlatform(a, platformId, platform) with
-          {
-            SelectedGame = null,
-            SelectedCustomCollection = null,
-            Screensaver = false,
-          }
-        ).WithGame(null)
+    device.Update(DeviceState.Idle, a =>
+      (
+        WithPlatform(a, platformId, platform) with
+        {
+          SelectedGame = null,
+          SelectedCustomCollection = null,
+          Screensaver = false,
+        }
+      ).WithGame(null)
     );
 
     await images.PublishPlatformLogoAsync(
@@ -144,19 +142,17 @@ public sealed partial class CurrentGameEventHandlers(
   {
     var platform = await GetPlatformAsync(CustomCollectionsGroupId, ct);
 
-    device.Update(
-      DeviceState.Idle,
-      a =>
-        (
-          WithPlatform(a, CustomCollectionsGroupId, platform) with
-          {
-            RomPath = null,
-            RomFilename = null,
-            SelectedGame = null,
-            SelectedCustomCollection = name,
-            Screensaver = false,
-          }
-        ).WithGame(null)
+    device.Update(DeviceState.Idle, a =>
+      (
+        WithPlatform(a, CustomCollectionsGroupId, platform) with
+        {
+          RomPath = null,
+          RomFilename = null,
+          SelectedGame = null,
+          SelectedCustomCollection = name,
+          Screensaver = false,
+        }
+      ).WithGame(null)
     );
 
     // Unchanged while scrolling the collections list, so only published on backing out.
@@ -184,8 +180,7 @@ public sealed partial class CurrentGameEventHandlers(
     // game-start has no platform ID, so look the game up using the platform folder
     // from the ROM path, then fall back to whatever ES reports as running.
     var pathPlatformId = GetPlatformIdFromPath(romPath);
-    var game =
-      await api.GetGameAsync(pathPlatformId, GameId.FromPath(romPath), ct)
+    var game = await api.GetGameAsync(pathPlatformId, GameId.FromPath(romPath), ct)
       ?? await GetRunningGameAsync(romPath, ct);
 
     await UpdateGameAsync(
@@ -208,16 +203,14 @@ public sealed partial class CurrentGameEventHandlers(
   {
     LogParsedData("null", "not changed", "null", "not changed");
 
-    device.Update(
-      DeviceState.Idle,
-      a =>
-        a with
-        {
-          RomPath = null,
-          RomFilename = null,
-          CurrentGame = null,
-          LastGameEnd = DateTime.UtcNow,
-        }
+    device.Update(DeviceState.Idle, a =>
+      a with
+      {
+        RomPath = null,
+        RomFilename = null,
+        CurrentGame = null,
+        LastGameEnd = DateTime.UtcNow,
+      }
     );
 
     return images.PublishCurrentGameCoverAsync(null, ct);
@@ -250,23 +243,21 @@ public sealed partial class CurrentGameEventHandlers(
 
     LogParsedData(romPath, platformId, isPlaying ? name : "not changed", name);
 
-    device.Update(
-      state,
-      a =>
-        (
-          WithPlatform(a, platformId, platform) with
-          {
-            RomPath = romPath,
-            RomFilename = Path.GetFileName(romPath),
-            SelectedGame = name,
-            SelectedCustomCollection = null,
-            CurrentGame = isPlaying ? name : a.CurrentGame,
-            LastGameStart = isPlaying ? DateTime.UtcNow : a.LastGameStart,
-            // A game can't start from the screensaver, so it has ended even if
-            // ES didn't send screensaver-stop.
-            Screensaver = !isPlaying && a.Screensaver,
-          }
-        ).WithGame(game)
+    device.Update(state, a =>
+      (
+        WithPlatform(a, platformId, platform) with
+        {
+          RomPath = romPath,
+          RomFilename = Path.GetFileName(romPath),
+          SelectedGame = name,
+          SelectedCustomCollection = null,
+          CurrentGame = isPlaying ? name : a.CurrentGame,
+          LastGameStart = isPlaying ? DateTime.UtcNow : a.LastGameStart,
+          // A game can't start from the screensaver, so it has ended even if
+          // ES didn't send screensaver-stop.
+          Screensaver = !isPlaying && a.Screensaver,
+        }
+      ).WithGame(game)
     );
 
     var gameId = game?.Id ?? GameId.FromPath(romPath);
@@ -317,15 +308,13 @@ public sealed partial class CurrentGameEventHandlers(
     var gameId = GameId.FromPath(romPath);
     var game = await api.GetGameAsync(platformId, gameId, ct);
 
-    device.Update(
-      null,
-      a =>
-        a with
-        {
-          ScreensaverGame = NullIfEmpty(game?.Name) ?? NullIfEmpty(name),
-          ScreensaverPlatform = GetPlatformName(platformId, platform),
-          ScreensaverDetails = GetScreensaverDetails(game, platform),
-        }
+    device.Update(null, a =>
+      a with
+      {
+        ScreensaverGame = NullIfEmpty(game?.Name) ?? NullIfEmpty(name),
+        ScreensaverPlatform = GetPlatformName(platformId, platform),
+        ScreensaverDetails = GetScreensaverDetails(game, platform),
+      }
     );
 
     var coverTask = imageHelper.GetGameCoverAsync(platformId, gameId, ct);

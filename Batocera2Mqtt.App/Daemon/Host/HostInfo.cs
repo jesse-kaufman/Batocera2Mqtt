@@ -146,14 +146,13 @@ public sealed partial class HostInfo(ILogger<HostInfo> logger)
   {
     try
     {
-      using var process =
-        Process.Start(
-          new ProcessStartInfo("batocera-info")
-          {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-          }
-        ) ?? throw new InvalidOperationException("Could not start batocera-info");
+      using var process = Process.Start(
+        new ProcessStartInfo("batocera-info")
+        {
+          RedirectStandardOutput = true,
+          RedirectStandardError = true,
+        }
+      ) ?? throw new InvalidOperationException("Could not start batocera-info");
 
       // Read output before waiting, so a full pipe can't block the process.
       var stdout = process.StandardOutput.ReadToEndAsync();

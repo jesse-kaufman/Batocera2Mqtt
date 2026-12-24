@@ -25,9 +25,11 @@ public sealed partial class GameControllerEventHandlers(
     var devicePath = data[0];
     var name = nameResolver.Resolve(devicePath);
 
-    device.Update(
-      null,
-      a => a with { ConnectedControllers = a.ConnectedControllers.SetItem(devicePath, name) }
+    device.Update(null, a =>
+      a with
+      {
+        ConnectedControllers = a.ConnectedControllers.SetItem(devicePath, name),
+      }
     );
     return Task.CompletedTask;
   }
@@ -43,9 +45,11 @@ public sealed partial class GameControllerEventHandlers(
     var devicePath = data[0];
     LogParsedData(devicePath);
 
-    device.Update(
-      null,
-      a => a with { ConnectedControllers = a.ConnectedControllers.Remove(devicePath) }
+    device.Update(null, a =>
+      a with
+      {
+        ConnectedControllers = a.ConnectedControllers.Remove(devicePath),
+      }
     );
     return Task.CompletedTask;
   }

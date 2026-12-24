@@ -90,8 +90,7 @@ public sealed partial class ScreenCapture(ILogger<ScreenCapture> logger)
     if (display is not null)
       startInfo.Environment["DISPLAY"] = display;
 
-    using var process =
-      Process.Start(startInfo)
+    using var process = Process.Start(startInfo)
       ?? throw new InvalidOperationException($"Could not start {fileName}");
 
     try

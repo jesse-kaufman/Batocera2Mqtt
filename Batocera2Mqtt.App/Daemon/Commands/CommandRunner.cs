@@ -35,14 +35,13 @@ public sealed partial class CommandRunner(CommandOptions options, ILogger<Comman
 
     try
     {
-      using var process =
-        Process.Start(
-          new ProcessStartInfo("/bin/sh", ["-c", commandLine])
-          {
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-          }
-        ) ?? throw new InvalidOperationException($"Could not start: {commandLine}");
+      using var process = Process.Start(
+        new ProcessStartInfo("/bin/sh", ["-c", commandLine])
+        {
+          RedirectStandardOutput = true,
+          RedirectStandardError = true,
+        }
+      ) ?? throw new InvalidOperationException($"Could not start: {commandLine}");
 
       var stdout = await process.StandardOutput.ReadToEndAsync(stoppingToken);
       var stderr = await process.StandardError.ReadToEndAsync(stoppingToken);
