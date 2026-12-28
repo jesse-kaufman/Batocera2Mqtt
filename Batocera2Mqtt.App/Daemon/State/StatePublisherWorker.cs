@@ -1,21 +1,28 @@
 using System.Text.Json;
+using Batocera2Mqtt.Daemon.Mqtt;
 
 namespace Batocera2Mqtt.Daemon.State;
 
 /// <summary>
-/// Publishes device state changes to MQTT as they occur.
+/// Publishes device state changes to MQTT as they occur, and current state after reconnecting.
 /// </summary>
 /// <param name="device">Device holding current state.</param>
 /// <param name="publisher">Publisher for state payloads.</param>
+/// <param name="mqtt">MQTT connection, watched for reconnects.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class StatePublisherWorker(
   Device device,
   StatePublisher publisher,
+  MqttConnection mqtt,
   ILogger<StatePublisherWorker> logger
 ) : BackgroundService
 {
   protected override async Task ExecuteAsync(CancellationToken stoppingToken)
   {
+    mqtt.OnReconnect(ct =>
+      publisher.PublishAsync(new DeviceStatePayload(device.State, device.Attributes), ct)
+    );
+
     await foreach (var payload in device.Changes.ReadAllAsync(stoppingToken))
     {
       try

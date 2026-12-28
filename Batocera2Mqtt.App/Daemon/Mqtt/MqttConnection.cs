@@ -6,6 +6,12 @@ namespace Batocera2Mqtt.Daemon.Mqtt;
 
 public sealed partial class MqttConnection : IAsyncDisposable
 {
+  /// <summary>
+  /// Time limit for connecting. MQTTnet ignores its own timeout when given a
+  /// cancellable token, so without this an unresponsive broker hangs forever.
+  /// </summary>
+  private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(10);
+
   private readonly IMqttClient _client;
   private readonly MqttOptions _config;
   private readonly string _willTopic;
@@ -14,6 +20,9 @@ public sealed partial class MqttConnection : IAsyncDisposable
   private readonly SemaphoreSlim _gate = new(1, 1);
   private readonly CancellationTokenSource _shutdown = new();
   private readonly List<(string Topic, Func<string, Task> Handler)> _subscriptions = [];
+
+  private readonly List<Func<CancellationToken, Task>> _reconnectHandlers = [];
+  private bool _hasConnected;
 
   public MqttConnection(ILogger<MqttConnection> logger, MqttOptions config, string willTopic)
   {
@@ -44,35 +53,88 @@ public sealed partial class MqttConnection : IAsyncDisposable
     if (_client.IsConnected)
       return;
 
+    bool isReconnect;
+
     await _gate.WaitAsync(stoppingToken);
     try
     {
       if (_client.IsConnected)
         return;
 
+      isReconnect = _hasConnected;
+      await ConnectAsync(stoppingToken);
+      LogConnected(_config.Host);
+    }
+    finally
+    {
+      _gate.Release();
+    }
+
+    if (isReconnect)
+      await RunReconnectHandlersAsync(stoppingToken);
+  }
+
+  /// <summary>
+  /// Connects, subscribes and publishes availability. Call while holding the gate.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  /// <exception cref="MqttConnectionRejectedException"></exception>
+  private async Task ConnectAsync(CancellationToken ct)
+  {
+    using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
+    {
+      timeout.CancelAfter(ConnectTimeout);
+
       // A rejected connection comes back as a result code rather than an
       // exception, so it has to be checked explicitly — otherwise the failure
       // only surfaces later as a confusing "client is not connected" error.
-      var result = await _client.ConnectAsync(_options, stoppingToken);
+      var result = await _client.ConnectAsync(_options, timeout.Token);
 
       if (result.ResultCode != MqttClientConnectResultCode.Success)
       {
         LogConnectRejected(_config.Host, result.ResultCode);
         throw new MqttConnectionRejectedException(_config.Host, result.ResultCode);
       }
-
-      LogConnected(_config.Host);
-
-      await _client.PublishStringAsync(
-        _willTopic,
-        "online",
-        retain: true,
-        cancellationToken: stoppingToken
-      );
     }
-    finally
+
+    _hasConnected = true;
+
+    foreach (var (topic, _) in _subscriptions.ToArray())
+      await _client.SubscribeAsync(topic, cancellationToken: ct);
+
+    await _client.PublishStringAsync(_willTopic, "online", retain: true, cancellationToken: ct);
+  }
+
+  /// <summary>
+  /// Registers work to run after each reconnect, such as sending current data again.
+  /// </summary>
+  /// <param name="handler">Work to run.</param>
+  public void OnReconnect(Func<CancellationToken, Task> handler)
+  {
+    lock (_reconnectHandlers)
+      _reconnectHandlers.Add(handler);
+  }
+
+  /// <summary>
+  /// Runs each reconnect handler, logging any that fail.
+  /// </summary>
+  /// <param name="ct">Cancellation token.</param>
+  private async Task RunReconnectHandlersAsync(CancellationToken ct)
+  {
+    Func<CancellationToken, Task>[] handlers;
+    lock (_reconnectHandlers)
+      handlers = [.. _reconnectHandlers];
+
+    foreach (var handler in handlers)
     {
-      _gate.Release();
+      try
+      {
+        await handler(ct);
+      }
+      catch (Exception ex) when (ex is not OperationCanceledException)
+      {
+        LogReconnectHandlerFailed(ex);
+      }
     }
   }
 
@@ -127,17 +189,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
           if (_client.IsConnected)
             return;
 
-          await _client.ConnectAsync(_options, _shutdown.Token);
-
-          foreach (var (topic, _) in _subscriptions)
-            await _client.SubscribeAsync(topic, cancellationToken: _shutdown.Token);
-
-          await _client.PublishStringAsync(
-            _willTopic,
-            "online",
-            retain: true,
-            cancellationToken: _shutdown.Token
-          );
+          await ConnectAsync(_shutdown.Token);
         }
         finally
         {
@@ -145,6 +197,7 @@ public sealed partial class MqttConnection : IAsyncDisposable
         }
 
         LogReconnected(_config.Host);
+        await RunReconnectHandlersAsync(_shutdown.Token);
 
         return;
       }
@@ -256,6 +309,9 @@ public sealed partial class MqttConnection : IAsyncDisposable
 
   [LoggerMessage(Level = LogLevel.Warning, Message = "MQTT reconnect failed; retrying in {Delay}s")]
   private partial void LogReconnectFailed(Exception ex, double delay);
+
+  [LoggerMessage(Level = LogLevel.Error, Message = "Failed to resend data after reconnecting")]
+  private partial void LogReconnectHandlerFailed(Exception ex);
 
   [LoggerMessage(Level = LogLevel.Information, Message = "MQTT subscribed to {Topic}")]
   private partial void LogSubscribed(string topic);

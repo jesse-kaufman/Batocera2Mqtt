@@ -1,17 +1,20 @@
 using Batocera2Mqtt.Daemon.Discovery;
+using Batocera2Mqtt.Daemon.Mqtt;
 using Batocera2Mqtt.Features;
 
 namespace Batocera2Mqtt.Daemon.Startup;
 
 /// <summary>
-/// Handles sending discovery announcements on startup.
+/// Handles sending discovery announcements on startup and after reconnecting.
 /// </summary>
 /// <param name="features">List of classes implementing <see cref="IFeature"/>.</param>
 /// <param name="discovery">Discovery publisher.</param>
-/// <param name="logger">Logger./param>
+/// <param name="mqtt">MQTT connection, watched for reconnects.</param>
+/// <param name="logger">Logger.</param>
 public partial class DiscoveryAnnouncementWorker(
   IEnumerable<IFeature> features,
   DiscoveryPublisher discovery,
+  MqttConnection mqtt,
   ILogger<DiscoveryAnnouncementWorker> logger
 ) : BackgroundService
 {
@@ -28,13 +31,17 @@ public partial class DiscoveryAnnouncementWorker(
   ];
 
   /// <inheritdoc />
-  protected override Task ExecuteAsync(CancellationToken ct) =>
-    StartupRetry.RunAsync(
+  protected override Task ExecuteAsync(CancellationToken ct)
+  {
+    mqtt.OnReconnect(PublishAnnouncementsAsync);
+
+    return StartupRetry.RunAsync(
       PublishAnnouncementsAsync,
       "Publishing discovery announcements",
       logger,
       ct
     );
+  }
 
   /// <summary>
   /// Calls <c>AnnounceAsync()</c> on each class implementing <see cref="IFeature"/>.
